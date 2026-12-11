@@ -1,150 +1,278 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import Cover, { TypeBadges } from "./Cover";
-import { GENRES } from "@/lib/novels";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Cover from "./Cover";
 import { useAllNovels, novelHref } from "@/lib/store";
-import { PenIcon } from "./Icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "./Icons";
 
-function TopCard({ novel, rank }) {
+// 조회수: 만 단위로 줄여 보여 준다 (7,336 / 1.2만)
+export function shortViews(n) {
+  if (n >= 100000000) return `${(n / 100000000).toFixed(1).replace(/\.0$/, "")}억`;
+  if (n >= 10000) return `${(n / 10000).toFixed(1).replace(/\.0$/, "")}만`;
+  return n.toLocaleString("en-US");
+}
+
+const TABS = [
+  { id: "hot", label: "⚡ 지금핫한" },
+  { id: "rank", label: "실시간 랭킹" },
+  { id: "웹소설", label: "웹소설" },
+  { id: "웹툰", label: "웹툰" },
+  { id: "판타지", label: "판타지" },
+  { id: "로맨스판타지", label: "로맨스판타지" },
+  { id: "현대판타지", label: "현대판타지" },
+  { id: "무협", label: "무협" },
+  { id: "로맨스", label: "로맨스" },
+  { id: "SF", label: "SF" },
+  { id: "단편", label: "단편" },
+];
+
+function matches(n, tab) {
+  if (tab === "웹툰") return n.kind === "웹툰";
+  if (tab === "웹소설") return n.kind !== "웹툰";
+  if (tab === "단편") return /단편|모음|메모|끄적/.test(n.title);
+  return n.genres.includes(tab);
+}
+
+// 왼쪽 위 작은 표시들 (연재 중·새 작품·19금)
+function Badges({ novel, rank }) {
+  const fresh = novel.source === "writer";
   return (
-    <Link className="snap-start shrink-0 group flex flex-col w-[160px] md:w-[200px]" href={novelHref(novel)}>
-      <div className="relative h-[240px] md:h-[300px] rounded-lg overflow-hidden shadow-md mb-2.5">
-        <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-          <Cover novel={novel} />
-        </div>
+    <>
+      <div className="pointer-events-none absolute left-1 top-1 flex gap-0.5">
+        <span className="rounded-full bg-black/80 px-1.5 py-px text-[10px] font-bold leading-[14px] text-[#ffd200]">◷ 연재</span>
+        {(fresh || (rank && rank <= 3)) && (
+          <span className="rounded-full bg-[#ff3b30] px-1.5 py-px text-[10px] font-bold leading-[14px] text-white">{fresh ? "NEW" : "UP"}</span>
+        )}
       </div>
-      <div className="px-1 min-h-[20px] mb-1">
-        <TypeBadges novel={novel} />
+      {novel.adult && (
+        <span className="pointer-events-none absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-[#ff3b30] text-[9px] font-bold text-white">19</span>
+      )}
+    </>
+  );
+}
+
+// 그림 위에 제목을 얹은 세로 카드 (152×274 비율)
+export function TallCard({ novel, rank, sub }) {
+  return (
+    <Link href={novelHref(novel)} className="group relative block aspect-[152/274] overflow-hidden rounded-lg bg-muted">
+      <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
+        <Cover novel={novel} showTitle={false} />
       </div>
-      <div className="px-1 flex items-start gap-1.5">
-        <span
-          className={`text-2xl font-black leading-none shrink-0 select-none ${
-            rank <= 3 ? "text-primary" : "text-muted-foreground/30"
-          }`}
-        >
-          {rank}
-        </span>
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <h3 className="text-[15px] md:text-base font-bold leading-[1.15] md:leading-6 tracking-[-0.01em] line-clamp-2 text-foreground group-hover:text-primary transition-colors">
-            {novel.title}
-          </h3>
-          <p className="truncate text-[11px] leading-tight text-muted-foreground">{novel.author}</p>
-          <div className="flex flex-wrap items-center gap-0.5 pt-0.5">
-            {novel.genres.map((g) => (
-              <span
-                key={g}
-                className="rounded bg-primary/10 px-1.5 py-px text-[10px] font-medium leading-none tracking-[-0.01em] text-primary"
-              >
-                {g}
-              </span>
-            ))}
-          </div>
-        </div>
+      <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+      <Badges novel={novel} rank={rank} />
+      <div className="absolute inset-x-0 bottom-0 px-2 pb-2.5 text-center text-white">
+        <p className="line-clamp-2 text-[15px] font-bold leading-5 break-keep md:text-base">{novel.title}</p>
+        <p className="mt-1 text-[10px] text-white/80">{sub ?? shortViews(novel.views)}</p>
+        {rank && (
+          <span className="mt-1.5 inline-flex min-w-7 items-center justify-center rounded-full bg-white px-2 text-[11px] font-bold leading-4 text-black">{rank}</span>
+        )}
       </div>
     </Link>
   );
 }
 
-export function GridCard({ novel }) {
+// 작은 표지 + 아래 제목 (98×140)
+function SmallCard({ novel }) {
   return (
-    <div>
-      <Link
-        className="group flex flex-col h-full rounded-lg overflow-hidden border border-border bg-card shadow-sm hover:shadow-md hover:border-primary/50 transition-all"
-        href={novelHref(novel)}
-      >
-        <div className="relative aspect-[2/3] w-full bg-muted overflow-hidden">
-          <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-            <Cover novel={novel} />
-          </div>
+    <Link href={novelHref(novel)} className="group block w-[98px] shrink-0 snap-start">
+      <div className="relative h-[140px] overflow-hidden rounded-lg bg-muted">
+        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
+          <Cover novel={novel} showTitle={false} />
         </div>
-        <div className="p-3 flex flex-col flex-1">
-          <div className="min-h-[20px] mb-1">
-            <TypeBadges novel={novel} />
-          </div>
-          <h3 className="font-bold text-sm md:text-base leading-tight md:leading-6 group-hover:text-primary transition-colors line-clamp-2 mb-1">
-            {novel.title}
-          </h3>
-          <div className="mt-auto pt-2">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs text-muted-foreground truncate">{novel.author}</p>
-              <p className="text-[10px] text-muted-foreground opacity-60 shrink-0">조회 {novel.views.toLocaleString("en-US")}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {novel.genres.map((g) => (
-                <span key={g} className="bg-primary/10 text-primary text-[10px] font-medium px-1.5 py-0.5 rounded">
-                  {g}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Link>
+        <Badges novel={novel} />
+      </div>
+      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] break-keep">{novel.title}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{novel.kind === "웹툰" ? "웹툰" : "웹소설"}</p>
+    </Link>
+  );
+}
+
+function SectionHead({ title, onMore }) {
+  return (
+    <div className="mb-3 mt-8 flex items-center justify-between px-1">
+      <h2 className="text-base font-bold">{title}</h2>
+      {onMore && (
+        <button type="button" onClick={onMore} aria-label={`${title} 더 보기`} className="text-foreground/80 hover:text-foreground">
+          <ArrowRightIcon size={18} />
+        </button>
+      )}
     </div>
+  );
+}
+
+// 6열 줄 (휴대폰에서는 옆으로 넘기기)
+function CardRow({ items, ranked }) {
+  return (
+    <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
+      {items.map((n, i) => (
+        <li key={n.id} className="w-[38%] shrink-0 snap-start sm:w-[24%] md:w-auto">
+          <TallCard novel={n} rank={ranked ? i + 1 : undefined} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Hero({ items }) {
+  const track = useRef(null);
+  const step = (dir) => {
+    const el = track.current;
+    if (!el) return;
+    const w = el.firstElementChild?.getBoundingClientRect().width || el.clientWidth;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    if (dir > 0 && atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+    else el.scrollBy({ left: dir * (w + 6), behavior: "smooth" });
+  };
+  useEffect(() => {
+    const t = setInterval(() => step(1), 5000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="relative">
+      <div ref={track} className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto no-scrollbar scroll-smooth">
+        {items.map((n, i) => (
+          <Link
+            key={n.id}
+            href={novelHref(n)}
+            className="group relative aspect-square w-full shrink-0 snap-start overflow-hidden rounded-2xl bg-muted md:aspect-[464/460] md:w-[calc(50%-3px)]"
+          >
+            <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
+              <Cover novel={n} showTitle={false} />
+            </div>
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
+            <span className="absolute right-4 top-4 rounded-full bg-black/40 px-2 py-0.5 text-[11px] text-white">
+              {i + 1} / {items.length}
+            </span>
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+              <p className="mb-1 text-xs font-bold text-[#ffd200]">{n.kind === "웹툰" ? "웹툰" : "웹소설"} · {n.genres[0] || "추천"}</p>
+              <p className="text-2xl font-black leading-tight break-keep">{n.title}</p>
+              <p className="mt-2 line-clamp-2 text-sm text-white/85">{n.synopsis.replace(/\n/g, " ")}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => step(-1)}
+        aria-label="이전 배너"
+        className="absolute left-6 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/80 text-white md:grid"
+      >
+        <ArrowLeftIcon size={18} />
+      </button>
+      <button
+        type="button"
+        onClick={() => step(1)}
+        aria-label="다음 배너"
+        className="absolute right-6 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/80 text-white md:grid"
+      >
+        <ArrowRightIcon size={18} />
+      </button>
+    </div>
+  );
+}
+
+function Banner({ href, title, sub, tone, icon }) {
+  return (
+    <Link
+      href={href}
+      className={`mt-2 flex h-16 items-center justify-between rounded-lg px-4 text-white transition-opacity hover:opacity-90 ${tone}`}
+    >
+      <span>
+        <span className="block text-sm font-bold">{title}</span>
+        <span className="block text-xs text-white/70">{sub}</span>
+      </span>
+      <span className="text-3xl">{icon}</span>
+    </Link>
   );
 }
 
 export default function HomeView() {
   const { all } = useAllNovels();
-  const [genre, setGenre] = useState("전체");
-  const top = useMemo(() => [...all].sort((a, b) => b.views - a.views).slice(0, 10), [all]);
-  const shown = genre === "전체" ? all : all.filter((n) => n.genres.includes(genre));
+  const params = useSearchParams();
+  const router = useRouter();
+  const tab = params.get("tab") || "hot";
+  const setTab = (id) => router.replace(id === "hot" ? "/" : `/?tab=${encodeURIComponent(id)}`, { scroll: false });
+
+  const byViews = useMemo(() => [...all].sort((a, b) => b.views - a.views), [all]);
+  const pick = (f, n = 6) => {
+    const hit = byViews.filter(f);
+    return hit.length >= n ? hit.slice(0, n) : [...hit, ...byViews.filter((x) => !hit.includes(x))].slice(0, n);
+  };
+  const novels = byViews.filter((n) => n.kind !== "웹툰");
+  const filtered = tab === "hot" || tab === "rank" ? byViews : byViews.filter((n) => matches(n, tab));
 
   return (
-    <main className="min-h-screen pb-20 bg-background text-foreground transition-colors duration-300">
-      <section className="py-8">
-        <h2 className="text-2xl font-bold mb-6 px-4 md:px-8 flex items-center gap-2">
-          <span className="text-red-500 text-lg">●</span> 인기 TOP 10
-        </h2>
-        <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 px-4 md:px-8 pb-8 no-scrollbar" style={{ scrollBehavior: "smooth" }}>
-          {top.map((n, i) => (
-            <TopCard key={n.id} novel={n} rank={i + 1} />
-          ))}
-        </div>
-      </section>
-
-      <div className="container mx-auto px-4 mt-8">
-        <div className="w-full flex flex-col items-center justify-center my-8">
-          <div className="text-xs text-muted-foreground mb-1 uppercase tracking-widest opacity-50">Notice</div>
-          <Link
-            href="/studio/"
-            className="group w-full bg-muted/30 border border-dashed border-border flex flex-col md:flex-row items-center justify-center gap-2 md:gap-3 text-muted-foreground p-4 min-h-[100px] md:min-h-[250px] relative overflow-hidden hover:border-primary/60 transition-colors text-center"
-          >
-            <PenIcon size={16} className="text-primary" />
-            <span className="font-medium">집필실에서 쓰고, 여기서 바로 연재하세요</span>
-            <span className="text-xs opacity-50 group-hover:opacity-100 group-hover:text-primary transition">(작가 스튜디오 열기)</span>
-          </Link>
-        </div>
-      </div>
-
-      <section className="px-4 md:px-8 py-10">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-          <h2 className="text-2xl font-bold">작품 탐색</h2>
-          <div className="flex overflow-x-auto no-scrollbar gap-2 pb-2 md:pb-0">
-            {["전체", ...GENRES].map((g) => (
+    <main className="min-h-screen bg-background pb-20 text-foreground">
+      <div className="mx-auto max-w-[934px] px-4 md:px-0">
+        <ul className="-mx-4 flex gap-1.5 overflow-x-auto no-scrollbar px-4 py-1.5 md:mx-0 md:px-0">
+          {TABS.map((t) => (
+            <li key={t.id}>
               <button
-                key={g}
                 type="button"
-                onClick={() => setGenre(g)}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                  genre === g ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
+                onClick={() => setTab(t.id)}
+                className={`h-9 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors ${
+                  tab === t.id ? "bg-foreground font-bold text-background" : "border border-border bg-background text-foreground hover:border-foreground/40"
                 }`}
               >
-                {g}
+                {t.label}
               </button>
-            ))}
-          </div>
-        </div>
-        {shown.length === 0 ? (
-          <p className="py-20 text-center text-muted-foreground">‘{genre}’ 장르 작품이 아직 없어요.</p>
+            </li>
+          ))}
+        </ul>
+
+        {tab === "hot" ? (
+          <>
+            <Link href="/studio/" className="mt-8 mb-3 flex h-11 items-center justify-between rounded-lg bg-muted px-3 text-[13px] font-bold">
+              <span>✍️ 집필실에서 쓴 이야기를 바로 연재해 보세요</span>
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-foreground text-background">
+                <ArrowRightIcon size={14} />
+              </span>
+            </Link>
+            <Hero items={byViews.slice(0, 6)} />
+            <div className="mt-1">
+              <CardRow items={byViews.slice(6, 12)} />
+            </div>
+
+            <SectionHead title="실시간 랭킹" onMore={() => setTab("rank")} />
+            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0">
+              {byViews.slice(0, 12).map((n) => (
+                <li key={n.id}>
+                  <SmallCard novel={n} />
+                </li>
+              ))}
+            </ul>
+            <Banner href="/studio/" title="작가 스튜디오" sub="집필실 원고를 불러와 한 번에 연재해요" tone="bg-[#131313]" icon="🖋️" />
+
+            <SectionHead title="웹소설 인기작" onMore={() => setTab("웹소설")} />
+            <CardRow items={novels.slice(0, 6)} ranked />
+            <SectionHead title="추천 판타지 웹소설" onMore={() => setTab("판타지")} />
+            <CardRow items={pick((n) => n.genres.includes("판타지") || n.genres.includes("정통판타지"))} />
+            <Banner href="/spell/" title="맞춤법 검사기" sub="원고를 붙여 넣으면 틀린 표기와 띄어쓰기를 바로 고쳐 줘요" tone="bg-[#e13000]" icon="✏️" />
+            <SectionHead title="추천 로맨스판타지" onMore={() => setTab("로맨스판타지")} />
+            <CardRow items={pick((n) => n.genres.includes("로맨스판타지") || n.genres.includes("로맨스"))} />
+            <SectionHead title="추천 현대판타지" onMore={() => setTab("현대판타지")} />
+            <CardRow items={pick((n) => n.genres.includes("현대판타지"))} />
+            <SectionHead title="웹툰 · 단편 모음" onMore={() => setTab("웹툰")} />
+            <CardRow items={pick((n) => n.kind === "웹툰" || matches(n, "단편"))} />
+          </>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {shown.map((n) => (
-              <GridCard key={n.id} novel={n} />
-            ))}
-          </div>
+          <>
+            <SectionHead title={tab === "rank" ? "실시간 랭킹" : `${TABS.find((t) => t.id === tab)?.label || tab} 작품`} />
+            {filtered.length === 0 ? (
+              <p className="py-20 text-center text-muted-foreground">아직 작품이 없어요.</p>
+            ) : (
+              <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 md:grid-cols-6">
+                {filtered.map((n, i) => (
+                  <li key={n.id}>
+                    <TallCard novel={n} rank={tab === "rank" ? i + 1 : undefined} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
-      </section>
+      </div>
     </main>
   );
 }

@@ -1,6 +1,8 @@
 import "./globals.css";
 import Header from "@/components/Header";
 import CookieBanner from "@/components/CookieBanner";
+import Footer from "@/components/Footer";
+import { Suspense } from "react";
 
 export const metadata = {
   title: "Novels&Toons - 직접 쓰고 연재하는 나만의 AI 소설·웹툰",
@@ -19,8 +21,11 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased">
-        <Header />
+        <Suspense fallback={<div className="h-24" />}>
+          <Header />
+        </Suspense>
         {children}
+        <Footer />
         <CookieBanner />
       </body>
     </html>
