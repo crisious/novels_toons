@@ -1,0 +1,111 @@
+"use client";
+// 이 브라우저에 저장하는 것들: 연재 중인 작품, 작가 계정, 즐겨찾기, 조회수, 설정.
+import { useEffect, useState, useCallback } from "react";
+import { SEED_NOVELS, seedById } from "./novels";
+
+const KEYS = {
+  published: "mn_published_novels",
+  user: "mn_user",
+  accounts: "mn_accounts",
+  favorites: "mn_favorites",
+  views: "mn_views",
+  prefs: "mn_prefs",
+  cookie: "mn_cookie_consent",
+};
+export { KEYS };
+
+const EVT = "mn-store-change";
+
+export function readJSON(key, fallback) {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJSON(key, value) {
+  window.localStorage.setItem(key, JSON.stringify(value));
+  window.dispatchEvent(new CustomEvent(EVT, { detail: key }));
+}
+
+// 저장소가 바뀌면 다시 그리는 훅
+export function useStored(key, fallback) {
+  const [value, setValue] = useState(fallback);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const load = () => setValue(readJSON(key, fallback));
+    load();
+    setReady(true);
+    const onChange = (e) => {
+      if (!e.detail || e.detail === key) load();
+    };
+    const onStorage = (e) => {
+      if (e.key === key) load();
+    };
+    window.addEventListener(EVT, onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(EVT, onChange);
+      window.removeEventListener("storage", onStorage);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const set = useCallback((v) => writeJSON(key, typeof v === "function" ? v(readJSON(key, fallback)) : v), [key, fallback]);
+  return [value, set, ready];
+}
+
+const EMPTY_LIST = [];
+const EMPTY_OBJ = {};
+const DEFAULT_PREFS = { showSamples: true };
+
+export function usePublished() {
+  return useStored(KEYS.published, EMPTY_LIST);
+}
+export function useUser() {
+  return useStored(KEYS.user, null);
+}
+export function usePrefs() {
+  const [p, set, ready] = useStored(KEYS.prefs, DEFAULT_PREFS);
+  return [{ ...DEFAULT_PREFS, ...p }, set, ready];
+}
+export function useFavorites() {
+  return useStored(KEYS.favorites, EMPTY_LIST);
+}
+export function useViews() {
+  return useStored(KEYS.views, EMPTY_OBJ);
+}
+
+// 첫 화면에 보일 작품 전체: 연재한 작품이 먼저, 그다음 예시 작품
+export function useAllNovels() {
+  const [published] = usePublished();
+  const [prefs] = usePrefs();
+  const [views] = useViews();
+  const withViews = (n) => ({ ...n, views: (n.views || 0) + (views[n.id] || 0) });
+  const seeds = prefs.showSamples ? SEED_NOVELS : [];
+  return {
+    published: published.map(withViews),
+    seeds: seeds.map(withViews),
+    all: [...published.map(withViews), ...seeds.map(withViews)],
+  };
+}
+
+export function findNovel(id) {
+  return readJSON(KEYS.published, []).find((n) => n.id === id) || seedById(id);
+}
+
+export function countView(novelId) {
+  const v = readJSON(KEYS.views, {});
+  v[novelId] = (v[novelId] || 0) + 1;
+  writeJSON(KEYS.views, v);
+}
+
+// 작품 주소: 예시 작품은 미리 만든 /novel/아이디/, 연재 작품은 /work/?id=
+export function novelHref(n) {
+  return n.source === "seed" ? `/novel/${n.id}/` : `/work/?id=${encodeURIComponent(n.id)}`;
+}
+export function readHref(n, ep) {
+  return `/read/?n=${encodeURIComponent(n.id)}&e=${encodeURIComponent(ep.id)}`;
+}

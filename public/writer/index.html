@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>나의 집필실</title>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #ffffff; }
+        canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+        #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                   font-family: sans-serif; color: #71717a; font-size: 15px; }
+    </style>
+</head>
+<body>
+    <canvas id="the_canvas_id"></canvas>
+    <div id="loading">나의 집필실을 불러오는 중…</div>
+    <!-- 빌드된 웹 버전(pkg/)을 바로 불러온다. 다시 만들 때: build_web.ps1 -->
+    <script type="module">
+        import init from "./pkg/novel_like.js";
+        const loading = document.getElementById("loading");
+        init("./pkg/novel_like_bg.wasm")
+            .then(() => { loading.remove(); })
+            .catch((e) => {
+                console.error(e);
+                loading.textContent = "불러오지 못했어요: " + e;
+            });
+    </script>
+    <a href="../studio/" title="연재 사이트의 작가 스튜디오로" style="position:fixed;left:8px;bottom:8px;z-index:10;font:600 12px/1 sans-serif;color:#fff;background:#8b5cf6;padding:7px 11px;border-radius:9999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">← 연재 스튜디오</a>
+</body>
+</html>

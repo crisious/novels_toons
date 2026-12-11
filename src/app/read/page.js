@@ -1,0 +1,180 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeftIcon, ArrowRightIcon, ListIcon } from "@/components/Icons";
+import { countView, findNovel, novelHref, readHref, readJSON, usePrefs, writeJSON } from "@/lib/store";
+import { sampleBody } from "@/lib/novels";
+import { BASE_PATH } from "@/lib/base";
+
+// 회차 읽기 화면 (/read/?n=작품&e=회차). 원본의 읽기 화면은 기록하지 못해 같은 디자인 언어로 설계함.
+export default function ReadPage() {
+  const [q, setQ] = useState(null);
+  const [prefs, setPrefs] = usePrefs();
+  useEffect(() => {
+    const read = () => {
+      const p = new URLSearchParams(window.location.search);
+      setQ({ n: p.get("n"), e: p.get("e") });
+    };
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
+
+  const data = useMemo(() => {
+    if (!q) return null;
+    const novel = findNovel(q.n);
+    if (!novel) return { missing: true };
+    const idx = Math.max(0, novel.episodes.findIndex((e) => e.id === q.e));
+    const ep = novel.episodes[idx];
+    if (!ep) return { missing: true };
+    const paragraphs = ep.paragraphs || sampleBody(novel.id, ep.no);
+    return { novel, ep, idx, paragraphs, prev: novel.episodes[idx - 1], next: novel.episodes[idx + 1] };
+  }, [q]);
+
+  useEffect(() => {
+    if (!data || data.missing) return;
+    countView(data.novel.id);
+    countView(data.ep.id);
+    const last = readJSON("mn_last_read", {});
+    last[data.novel.id] = data.ep.id;
+    writeJSON("mn_last_read", last);
+    window.scrollTo(0, 0);
+  }, [data]);
+
+  if (!q) return <main className="min-h-screen" />;
+  if (!data || data.missing) {
+    return (
+      <main className="min-h-[70vh] flex flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="text-xl font-bold">회차를 찾을 수 없어요</p>
+        <Link href="/" className="px-6 py-2 rounded-full bg-primary text-primary-foreground font-bold">
+          첫 화면으로
+        </Link>
+      </main>
+    );
+  }
+  const { novel, ep, paragraphs, prev, next } = data;
+  const size = prefs.fontSize || 18;
+  const serif = prefs.serif ?? true;
+  const go = (target) => {
+    const url = readHref(novel, target);
+    window.history.pushState(null, "", BASE_PATH + url);
+    setQ({ n: novel.id, e: target.id });
+  };
+
+  return (
+    <main className="min-h-screen bg-background text-foreground pb-24">
+      <div className="sticky top-[133px] md:top-[85px] z-30 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="max-w-3xl mx-auto px-4 md:px-8 py-3 flex items-center gap-3">
+          <Link href={novelHref(novel)} className="p-2 -ml-2 rounded-full hover:bg-muted transition" aria-label="회차 목록">
+            <ListIcon size={20} />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted-foreground truncate">{novel.title}</p>
+            <p className="text-sm font-bold truncate">
+              {ep.no}회 {ep.title}
+            </p>
+          </div>
+          <div className="flex items-center gap-1 text-sm">
+            <button
+              type="button"
+              onClick={() => setPrefs({ ...prefs, serif: !serif })}
+              className="px-2.5 py-1 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
+              title="글꼴 바꾸기"
+            >
+              {serif ? "명조" : "고딕"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPrefs({ ...prefs, fontSize: Math.max(14, size - 1) })}
+              className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
+              aria-label="글자 작게"
+            >
+              가-
+            </button>
+            <button
+              type="button"
+              onClick={() => setPrefs({ ...prefs, fontSize: Math.min(26, size + 1) })}
+              className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
+              aria-label="글자 크게"
+            >
+              가+
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <article className="max-w-3xl mx-auto px-6 md:px-8 pt-12">
+        <header className="mb-12 text-center">
+          <p className="text-sm font-medium text-primary mb-2">
+            {ep.no}회{ep.label ? ` · ${ep.label}` : ""}
+          </p>
+          <h1 className="text-3xl md:text-4xl font-bold break-keep">{ep.title}</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {novel.author} · {ep.date}
+          </p>
+          {novel.source === "seed" && (
+            <p className="mt-6 inline-block text-xs text-muted-foreground bg-muted rounded-full px-3 py-1">
+              예시 작품이에요. 본문은 화면 확인용 예문입니다.
+            </p>
+          )}
+        </header>
+        <div
+          className={`reader-body leading-[1.9] ${serif ? "font-serif" : "font-sans"}`}
+          style={{ fontSize: `${size}px` }}
+        >
+          {paragraphs.map((p, i) =>
+            typeof p === "object" ? (
+              <div key={i} className="my-10 text-center text-muted-foreground tracking-[0.5em]">
+                * * *
+              </div>
+            ) : (
+              <p key={i}>{p}</p>
+            ),
+          )}
+        </div>
+        {ep.authorComment && (
+          <aside className="mt-12 p-6 rounded-xl bg-muted/60 border border-border">
+            <p className="text-sm font-bold mb-2">작가의 말</p>
+            <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{ep.authorComment}</p>
+          </aside>
+        )}
+        <nav className="mt-16 grid grid-cols-2 gap-4">
+          {prev ? (
+            <button
+              type="button"
+              onClick={() => go(prev)}
+              className="p-5 rounded-xl border border-border bg-card hover:border-primary transition text-left"
+            >
+              <span className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
+                <ArrowLeftIcon size={14} /> 이전 회차
+              </span>
+              <span className="block font-bold truncate">{prev.title}</span>
+            </button>
+          ) : (
+            <div />
+          )}
+          {next ? (
+            <button
+              type="button"
+              onClick={() => go(next)}
+              className="p-5 rounded-xl border border-border bg-card hover:border-primary transition text-right"
+            >
+              <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground mb-1">
+                다음 회차 <ArrowRightIcon size={14} />
+              </span>
+              <span className="block font-bold truncate">{next.title}</span>
+            </button>
+          ) : (
+            <Link
+              href={novelHref(novel)}
+              className="p-5 rounded-xl border border-dashed border-border text-right text-muted-foreground hover:border-primary transition"
+            >
+              <span className="block text-xs mb-1">마지막 회차예요</span>
+              <span className="block font-bold">회차 목록으로</span>
+            </Link>
+          )}
+        </nav>
+      </article>
+    </main>
+  );
+}
