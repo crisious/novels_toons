@@ -79,6 +79,26 @@ function DraftRow({ mv, published, onPublish }) {
   );
 }
 
+// 고른 그림을 2:3 비율로 잘라 작게 줄인 JPEG 데이터로 만든다 (브라우저 저장소에 넣을 수 있게)
+function fileToCover(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const W = 400, H = 600;
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const r = Math.max(W / img.width, H / img.height);
+      const w = img.width * r, h = img.height * r;
+      c.getContext("2d").drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => reject(new Error("그림 파일을 읽지 못했어요."));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
 function PublishedRow({ n, onChange, onRemove }) {
   const [open, setOpen] = useState(false);
   const [spell, setSpell] = useState(false);
@@ -160,6 +180,35 @@ function PublishedRow({ n, onChange, onRemove }) {
                   {g}
                 </button>
               ))}
+            </div>
+          </div>
+          <div>
+            <span className="block text-sm font-medium mb-1">표지 그림</span>
+            <div className="flex items-center gap-4">
+              <div className="relative w-16 h-24 rounded-md overflow-hidden shrink-0 shadow-sm">
+                <Cover novel={n} showTitle={false} />
+              </div>
+              <div className="space-y-2">
+                <label className={`${btnMuted} cursor-pointer`}>
+                  <UploadIcon size={14} /> 그림 고르기
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={async (e) => {
+                      const f = e.target.files[0];
+                      if (f) onChange({ ...n, coverImage: await fileToCover(f) });
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {n.coverImage && (
+                  <button type="button" className={`${btnMuted} ml-2`} onClick={() => onChange({ ...n, coverImage: null })}>
+                    그라데이션으로 되돌리기
+                  </button>
+                )}
+                <p className="text-[11px] text-muted-foreground">ComfyUI 등으로 만든 그림을 고르면 세로 2:3으로 맞춰 들어가요.</p>
+              </div>
             </div>
           </div>
           <label className="block">

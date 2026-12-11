@@ -1,4 +1,12 @@
 import { COVER_PAIRS } from "@/lib/novels";
+import { BASE_PATH } from "@/lib/base";
+
+// 표지 그림 주소: 직접 올린 그림(coverImage) > 미리 만든 그림(cover) > 없으면 그라데이션
+export function coverSrc(novel) {
+  if (novel.coverImage) return novel.coverImage;
+  if (novel.cover) return `${BASE_PATH}${novel.cover}`;
+  return null;
+}
 
 // 표지 그림 대신 쓰는 그라데이션 표지 (집필실 표지 색과 같은 8쌍)
 export function coverColors(hue = 0) {
@@ -7,6 +15,15 @@ export function coverColors(hue = 0) {
 
 export default function Cover({ novel, className = "", showTitle = true, large = false }) {
   const [a, b] = coverColors(novel.hue);
+  const src = coverSrc(novel);
+  if (src) {
+    return (
+      <div className={`absolute inset-0 overflow-hidden bg-muted ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={novel.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      </div>
+    );
+  }
   return (
     <div
       className={`absolute inset-0 overflow-hidden ${className}`}

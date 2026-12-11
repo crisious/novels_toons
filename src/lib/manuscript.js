@@ -116,6 +116,7 @@ export function toSiteNovel(mv, { author, previous, completedOnly = false } = {}
     genres: previous?.genres || [],
     views: previous?.views || 0,
     hue: typeof mv.cover_hue === "number" ? mv.cover_hue : 0,
+    coverImage: previous?.coverImage || null,
     adult: previous?.adult || false,
     aiAssisted: previous?.aiAssisted ?? true,
     synopsis: previous?.synopsisEdited ? previous.synopsis : mv.description || "",

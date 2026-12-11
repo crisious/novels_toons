@@ -257,6 +257,7 @@ export const SEED_NOVELS = RAW.map(([id, title, author, kind, genres, views, hue
   adult,
   synopsis,
   source: "seed",
+  cover: `/covers/${id}.jpg`, // scripts/gen_covers.py 로 ComfyUI에서 그린 표지
   episodes: makeEpisodes(id, epCount, style || "short", base || "2026-03-02"),
 }));
 
