@@ -1,0 +1,451 @@
+{
+ "id": "toon-cat-night",
+ "title": "고양이 편의점 야간조",
+ "author": "하루달하루",
+ "genres": [
+  "현대판타지"
+ ],
+ "hue": 2,
+ "synopsis": "새벽 2시가 지나면 손님이 달라지는 편의점. 첫 야간 알바를 시작한 하윤은 말하는 검은 고양이 점장 나비와 함께 구미호, 도깨비, 유령 같은 수상한 단골들을 맞는다. 따뜻하고 엉뚱한 심야 편의점 일상물.",
+ "style": "single full-frame anime-style illustration, clean line art, soft cel shading, warm night lighting, expressive characters",
+ "characters": {
+  "하윤": "a young Korean woman in her early twenties with a short chestnut-brown bob haircut, wearing a green convenience-store vest over a white t-shirt",
+  "나비": "a fluffy black cat with big yellow eyes wearing a small red collar with a name tag",
+  "구미호": "an elegant woman with fox ears and nine fluffy white fox tails, wearing a long beige coat",
+  "도깨비": "a burly friendly goblin with one small horn and a wooden club, wearing a blue tracksuit",
+  "유령": "a translucent pale ghost girl in an old-fashioned school uniform"
+ },
+ "cover": "{하윤} standing behind the counter of a glowing convenience store at night with {나비} on her shoulder, a fox woman and a goblin peeking through the glass door",
+ "episodes": [
+  {
+   "title": "새벽 2시의 손님",
+   "panels": [
+    {
+     "scene": "exterior of a small brightly lit convenience store on an empty city street at 2am, light rain",
+     "narr": "새벽 2시. 편의점 야간 알바 첫날."
+    },
+    {
+     "scene": "{하윤} at the counter yawning, {나비} sitting on the counter next to the register",
+     "say": [
+      [
+       "하윤",
+       "손님도 없는데… 이 고양이는 누구 거지?"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of {나비} looking up with a serious face",
+     "say": [
+      [
+       "나비",
+       "점장이다. 말 조심해, 신입."
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} jumping back in shock behind the counter, comic expression",
+     "say": [
+      [
+       "하윤",
+       "고, 고양이가 말을…!?"
+      ]
+     ]
+    },
+    {
+     "scene": "the automatic glass door opening, a tall mysterious figure with nine glowing fox tails stepping in through mist",
+     "narr": "그리고 진짜 손님이 왔다."
+    }
+   ]
+  },
+  {
+   "title": "구미호는 컵라면을 좋아해",
+   "panels": [
+    {
+     "scene": "{구미호} browsing the cup ramen shelf in the store",
+     "say": [
+      [
+       "구미호",
+       "매운 걸로 세 개. 봉지는 됐어."
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} nervously scanning cup ramen at the register",
+     "say": [
+      [
+       "하윤",
+       "아, 네! 포인트 적립하세요?"
+      ]
+     ]
+    },
+    {
+     "scene": "{구미호} smiling and placing a green leaf on the counter as payment",
+     "say": [
+      [
+       "구미호",
+       "이걸로 계산할게."
+      ]
+     ]
+    },
+    {
+     "scene": "{나비} whispering into {하윤}'s ear at the counter",
+     "say": [
+      [
+       "나비",
+       "받아. 새벽 손님은 다 그렇게 낸다."
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of a leaf in an open cash register glowing and turning into a gold coin",
+     "narr": "나뭇잎은 금화가 되었다."
+    }
+   ]
+  },
+  {
+   "title": "도깨비의 외상장부",
+   "panels": [
+    {
+     "scene": "{도깨비} at the counter with a huge pile of snacks",
+     "say": [
+      [
+       "도깨비",
+       "외상 달아 줘!"
+      ]
+     ]
+    },
+    {
+     "scene": "{나비} pulling a thick old leather ledger from under the counter",
+     "say": [
+      [
+       "나비",
+       "벌써 삼백 년째 외상이다."
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} reading the old ledger with wide eyes",
+     "say": [
+      [
+       "하윤",
+       "조선 시대부터…?"
+      ]
+     ]
+    },
+    {
+     "scene": "{도깨비} scratching his head sheepishly",
+     "say": [
+      [
+       "도깨비",
+       "대신 내가 밤길은 지켜 주잖아."
+      ]
+     ]
+    },
+    {
+     "scene": "{도깨비} standing guard under a street lamp outside the store, scaring away a dark shadowy figure",
+     "narr": "이상하게, 그 말은 사실이었다."
+    }
+   ]
+  },
+  {
+   "title": "유령은 계산대를 지나간다",
+   "panels": [
+    {
+     "scene": "{유령} floating sadly in front of the milk fridge",
+     "say": [
+      [
+       "유령",
+       "…우유 하나만 사고 싶어."
+      ]
+     ]
+    },
+    {
+     "scene": "a translucent hand passing through a milk carton, {하윤} watching in surprise",
+     "narr": "그녀는 아무것도 잡을 수 없었다."
+    },
+    {
+     "scene": "{하윤} kneeling and holding a milk carton out kindly",
+     "say": [
+      [
+       "하윤",
+       "제가 대신 들어 드릴게요."
+      ]
+     ]
+    },
+    {
+     "scene": "{유령} smiling softly with tears",
+     "say": [
+      [
+       "유령",
+       "고마워. 동생한테 주고 싶었어."
+      ]
+     ]
+    },
+    {
+     "scene": "a milk carton left on the doorstep of an old apartment at dawn",
+     "narr": "새벽 5시, 어느 집 앞에 우유가 놓였다."
+    }
+   ]
+  },
+  {
+   "title": "점장의 비밀",
+   "panels": [
+    {
+     "scene": "{나비} sitting alone on the rooftop of the store looking at the full moon",
+     "narr": "퇴근 시간, 점장은 옥상에 있었다."
+    },
+    {
+     "scene": "{하윤} climbing onto the rooftop holding two cans of tuna",
+     "say": [
+      [
+       "하윤",
+       "참치 캔, 점장님 몫이에요."
+      ]
+     ]
+    },
+    {
+     "scene": "{나비} looking away into the distance",
+     "say": [
+      [
+       "나비",
+       "…이 가게엔 원래 사람 점장이 있었다."
+      ]
+     ]
+    },
+    {
+     "scene": "an old faded photograph of an old man holding a black kitten in front of the same convenience store",
+     "narr": "할아버지와 고양이 한 마리."
+    },
+    {
+     "scene": "{하윤} and {나비} sitting side by side on the rooftop at sunrise",
+     "say": [
+      [
+       "하윤",
+       "그럼 이제 둘이서 지키면 되겠네요."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "정전",
+   "panels": [
+    {
+     "scene": "the dark store during a blackout, {하윤} holding a phone flashlight",
+     "say": [
+      [
+       "하윤",
+       "정전이라니, 하필 오늘…"
+      ]
+     ]
+    },
+    {
+     "scene": "shadowy creatures with glowing eyes pressing against the store windows from outside",
+     "narr": "불이 꺼지면, 그것들이 온다."
+    },
+    {
+     "scene": "{나비} with fur standing up and glowing golden eyes",
+     "say": [
+      [
+       "나비",
+       "계산대 아래 초, 켜!"
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} lighting many candles, warm light filling the store",
+     "say": [
+      [
+       "하윤",
+       "빛이 있으면 못 들어오는 거죠?"
+      ]
+     ]
+    },
+    {
+     "scene": "{도깨비} and {구미호} arriving outside and pushing the shadows away",
+     "narr": "단골들이 달려왔다."
+    }
+   ]
+  },
+  {
+   "title": "구미호의 부탁",
+   "panels": [
+    {
+     "scene": "{구미호} sitting at the window table with a cup of coffee, serious expression",
+     "say": [
+      [
+       "구미호",
+       "사람이 되고 싶은 건 아니야."
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of {구미호}'s hands holding an old ornate hairpin",
+     "say": [
+      [
+       "구미호",
+       "이걸 주인에게 돌려주고 싶어. 천 년 늦었지만."
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} searching on a laptop at the counter with {나비} beside her",
+     "say": [
+      [
+       "하윤",
+       "박물관에 같은 무늬가 있어요!"
+      ]
+     ]
+    },
+    {
+     "scene": "a museum glass case with a matching old hairpin, the fox woman's reflection on the glass",
+     "narr": "짝을 잃은 비녀 한 쌍."
+    },
+    {
+     "scene": "{구미호} smiling gently as two hairpins glow side by side",
+     "say": [
+      [
+       "구미호",
+       "이제야 갚았네."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "본사 감사",
+   "panels": [
+    {
+     "scene": "a man in a gray suit with a clipboard and tired eyes entering the store",
+     "say": [
+      [
+       "감사관",
+       "본사에서 나왔습니다."
+      ]
+     ]
+    },
+    {
+     "scene": "{나비} hiding inside a cardboard box with only its eyes visible",
+     "say": [
+      [
+       "나비",
+       "(평범한 고양이인 척해라.)"
+      ]
+     ]
+    },
+    {
+     "scene": "the man in a gray suit looking at gold coins in the register drawer",
+     "say": [
+      [
+       "감사관",
+       "이 금화는… 뭡니까?"
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} sweating with an awkward smile",
+     "say": [
+      [
+       "하윤",
+       "그, 그게… 기념주화요!"
+      ]
+     ]
+    },
+    {
+     "scene": "the man in a gray suit with a shadow on the wall showing small goblin horns, sheepish smile",
+     "say": [
+      [
+       "감사관",
+       "…저도 외상 좀 되나요?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "첫눈",
+   "panels": [
+    {
+     "scene": "snow falling over the glowing convenience store at night",
+     "narr": "첫눈이 오는 밤."
+    },
+    {
+     "scene": "many friendly spirit customers crowding the store happily, {도깨비} raising a cup ramen",
+     "say": [
+      [
+       "도깨비",
+       "오늘은 다 같이 컵라면이다!"
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} and {나비} serving steaming cup ramen to customers",
+     "say": [
+      [
+       "하윤",
+       "물 붓고 3분이에요!"
+      ]
+     ]
+    },
+    {
+     "scene": "{유령} holding a warm cup in both hands for the first time, surprised",
+     "say": [
+      [
+       "유령",
+       "…따뜻해."
+      ]
+     ]
+    },
+    {
+     "scene": "a cheerful group photo, {나비} sitting on {하윤}'s head among the spirit customers",
+     "narr": "이상한 가족사진 한 장."
+    }
+   ]
+  },
+  {
+   "title": "야간조는 계속된다",
+   "panels": [
+    {
+     "scene": "{하윤} standing in front of the store holding a contract paper",
+     "say": [
+      [
+       "하윤",
+       "본사에서 정직원 제안이 왔어요."
+      ]
+     ]
+    },
+    {
+     "scene": "{나비} pretending not to care, tail swishing",
+     "say": [
+      [
+       "나비",
+       "흥. 마음대로 해."
+      ]
+     ]
+    },
+    {
+     "scene": "{하윤} putting the green vest on again with a bright smile",
+     "say": [
+      [
+       "하윤",
+       "야간조로 해 달라고 했어요."
+      ]
+     ]
+    },
+    {
+     "scene": "{나비} leaping into {하윤}'s arms",
+     "say": [
+      [
+       "나비",
+       "…참치는 두 캔이다."
+      ]
+     ]
+    },
+    {
+     "scene": "store exterior at 2am again, the automatic door opening for a new strange guest",
+     "narr": "오늘 밤도, 새벽 2시의 손님을 기다린다."
+    }
+   ]
+  }
+ ]
+}

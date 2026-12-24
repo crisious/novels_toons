@@ -1,0 +1,367 @@
+"use client";
+import { useRef, useState } from "react";
+import { AGENT_KEY, DEFAULT_SETTINGS, PROVIDERS, draftSynopsis, textOf, writeEpisode, writeStoryboard } from "@/lib/agent";
+import { GENRES } from "@/lib/novels";
+import { KEYS, readJSON, useStored, writeJSON } from "@/lib/store";
+
+const btn = "inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition disabled:opacity-40";
+const btnPrimary = `${btn} bg-primary text-primary-foreground hover:opacity-90`;
+const btnMuted = `${btn} bg-muted text-muted-foreground hover:text-foreground`;
+const field = "w-full p-3 rounded-lg bg-background border border-input focus:ring-2 focus:ring-primary outline-none";
+
+const NEW = "__new__";
+
+function StepRow({ s }) {
+  const icon = s.status === "done" ? "✓" : s.status === "error" ? "!" : "…";
+  const tone = s.status === "done" ? "text-emerald-600" : s.status === "error" ? "text-red-500" : "text-foreground animate-pulse";
+  return (
+    <li className="flex gap-2 text-sm">
+      <span className={`w-4 shrink-0 font-bold ${tone}`}>{icon}</span>
+      <span className="min-w-0">
+        <span className="font-medium">{s.label}</span>
+        {s.detail && <span className="block truncate text-xs text-muted-foreground">{s.detail}</span>}
+      </span>
+    </li>
+  );
+}
+
+export default function AgentPanel({ user, published, setToast }) {
+  const [settings, setSettings] = useStored(AGENT_KEY, DEFAULT_SETTINGS);
+  const s = { ...DEFAULT_SETTINGS, ...settings };
+  const set = (patch) => setSettings({ ...s, ...patch });
+
+  const [target, setTarget] = useState(published[0]?.id || NEW);
+  const [newWork, setNewWork] = useState({ title: "", genres: [], premise: "" });
+  const [direction, setDirection] = useState("");
+  const [count, setCount] = useState(1);
+  const [autoPublish, setAutoPublish] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [steps, setSteps] = useState([]);
+  const [drafts, setDrafts] = useState([]); // { novelId, novelTitle, ep, published }
+  const [open, setOpen] = useState(null);
+  const [boardEps, setBoardEps] = useState(10);
+  const abort = useRef(null);
+
+  const targetNovel = published.find((n) => n.id === target);
+  const prov = PROVIDERS[s.provider];
+
+  const saveNovel = (novel) => {
+    const list = readJSON(KEYS.published, []);
+    const next = list.some((n) => n.id === novel.id) ? list.map((n) => (n.id === novel.id ? novel : n)) : [novel, ...list];
+    writeJSON(KEYS.published, next);
+  };
+
+  const publishDraft = (d) => {
+    const list = readJSON(KEYS.published, []);
+    const novel = list.find((n) => n.id === d.novelId);
+    if (!novel) return setToast("작품을 찾지 못했어요.");
+    const ep = { ...d.ep, no: novel.episodes.length + 1 };
+    saveNovel({ ...novel, aiAssisted: true, updatedAt: ep.date, episodes: [...novel.episodes, ep] });
+    setDrafts((all) => all.map((x) => (x === d ? { ...x, published: true } : x)));
+    setToast(`‘${novel.title}’ ${ep.no}화를 연재했어요.`);
+  };
+
+  const run = async () => {
+    setRunning(true);
+    setSteps([]);
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    const onStep = (st) =>
+      setSteps((all) => {
+        const i = all.findIndex((x) => x.key === `${st.no}-${st.id}`);
+        const row = { ...st, key: `${st.no}-${st.id}` };
+        return i >= 0 ? all.map((x, j) => (j === i ? row : x)) : [...all, row];
+      });
+    try {
+      // 대상 작품 준비 (새 작품이면 만들어 둔다)
+      let novel = targetNovel;
+      if (!novel) {
+        if (!newWork.title.trim()) throw new Error("새 작품 제목을 넣어 주세요.");
+        onStep({ no: 0, id: "synopsis", label: "작품 소개 쓰기", status: "run" });
+        const synopsis = newWork.premise.trim().length > 80
+          ? newWork.premise.trim()
+          : await draftSynopsis({ settings: s, title: newWork.title, genres: newWork.genres, premise: newWork.premise, signal: ctrl.signal });
+        onStep({ no: 0, id: "synopsis", label: "작품 소개 쓰기", status: "done", detail: synopsis });
+        const today = new Date();
+        novel = {
+          id: `ag-${Date.now().toString(36)}`,
+          source: "writer",
+          draftId: null,
+          title: newWork.title.trim(),
+          author: user?.name || "익명 작가",
+          kind: "소설",
+          genres: newWork.genres,
+          views: 0,
+          hue: Math.floor(Math.random() * 8),
+          adult: false,
+          aiAssisted: true,
+          synopsis,
+          synopsisEdited: true,
+          publishedAt: `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`,
+          episodes: [],
+        };
+        saveNovel(novel);
+        setTarget(novel.id);
+      }
+      // 회차를 차례로 쓴다. 앞에서 쓴 회차를 다음 회차의 맥락에 넣는다.
+      let work = { ...novel, episodes: [...novel.episodes] };
+      for (let i = 0; i < count; i++) {
+        const no = work.episodes.length + 1;
+        const ep = await writeEpisode({
+          settings: s,
+          novel: work,
+          direction: i === 0 ? direction : "",
+          signal: ctrl.signal,
+          onStep: (st) => onStep({ ...st, no }),
+        });
+        work = { ...work, episodes: [...work.episodes, ep] };
+        const d = { novelId: work.id, novelTitle: work.title, ep, published: autoPublish };
+        if (autoPublish) {
+          const fresh = readJSON(KEYS.published, []).find((n) => n.id === work.id) || work;
+          saveNovel({ ...fresh, aiAssisted: true, updatedAt: ep.date, episodes: [...fresh.episodes, { ...ep, no: fresh.episodes.length + 1 }] });
+        }
+        setDrafts((all) => [d, ...all]);
+      }
+      setToast(autoPublish ? `${count}화를 쓰고 바로 연재했어요.` : `${count}화 초안을 썼어요. 읽어 보고 연재해 주세요.`);
+    } catch (e) {
+      setToast(e.name === "AbortError" ? "에이전트를 멈췄어요." : e.message);
+    } finally {
+      setRunning(false);
+      abort.current = null;
+    }
+  };
+
+  // 웹툰 콘티 파일 만들기 (제작 도구 gen_webtoon.py 용)
+  const makeBoard = async () => {
+    const title = targetNovel?.title || newWork.title.trim();
+    if (!title) return setToast("작품을 고르거나 새 작품 제목을 넣어 주세요.");
+    setRunning(true);
+    setSteps([]);
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    try {
+      const board = await writeStoryboard({
+        settings: s,
+        title,
+        genres: targetNovel?.genres || newWork.genres,
+        premise: [targetNovel?.synopsis || newWork.premise, direction].filter(Boolean).join(" "),
+        episodes: boardEps,
+        signal: ctrl.signal,
+        onStep: (st) => setSteps((all) => { const i = all.findIndex((x) => x.key === st.id); const row = { ...st, key: st.id }; return i >= 0 ? all.map((x, j) => (j === i ? row : x)) : [...all, row]; }),
+      });
+      board.author = user?.name || "";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(board, null, 1)], { type: "application/json" }));
+      a.download = `${board.id}.json`;
+      a.click();
+      setToast(`콘티 ${board.episodes.length}화를 파일로 받았어요. scripts/webtoons 폴더에 넣고 제작 도구를 돌리세요.`);
+    } catch (e) {
+      setToast(e.name === "AbortError" ? "에이전트를 멈췄어요." : e.message);
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const ready = (prov.needsKey ? !!s.apiKey : true) && (s.provider === "anthropic" || !!s.model);
+
+  return (
+    <div className="space-y-6">
+      {/* 1. AI 연결 */}
+      <div className="rounded-xl border border-border p-5 space-y-3">
+        <p className="text-sm font-bold">1. AI 연결</p>
+        <div className="grid gap-3 md:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted-foreground">AI 종류</span>
+            <select
+              value={s.provider}
+              onChange={(e) => set({ provider: e.target.value, model: e.target.value === "anthropic" ? "claude-sonnet-5-5" : "" })}
+              className={field}
+            >
+              {Object.entries(PROVIDERS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs text-muted-foreground">모델</span>
+            {prov.models.length ? (
+              <select value={s.model} onChange={(e) => set({ model: e.target.value })} className={field}>
+                {prov.models.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            ) : (
+              <input value={s.model} onChange={(e) => set({ model: e.target.value })} placeholder="예: gpt-4o-mini, qwen2.5:14b" className={field} />
+            )}
+          </label>
+          {s.provider === "openai" && (
+            <label className="block md:col-span-2">
+              <span className="mb-1 block text-xs text-muted-foreground">서버 주소</span>
+              <input value={s.baseUrl} onChange={(e) => set({ baseUrl: e.target.value })} placeholder="https://api.openai.com/v1 또는 http://localhost:11434/v1" className={field} />
+            </label>
+          )}
+          <label className="block md:col-span-2">
+            <span className="mb-1 block text-xs text-muted-foreground">API 키 {prov.needsKey ? "" : "(로컬 서버면 비워 두세요)"}</span>
+            <input type="password" autoComplete="off" value={s.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder="sk-..." className={field} />
+          </label>
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          키는 이 브라우저에만 저장되고, 글을 쓸 때 고른 AI 서비스로만 바로 보내져요. 사용 요금은 그 서비스 계정으로 청구돼요.
+        </p>
+      </div>
+
+      {/* 2. 무엇을 쓸지 */}
+      <div className="rounded-xl border border-border p-5 space-y-3">
+        <p className="text-sm font-bold">2. 무엇을 쓸까요</p>
+        <select value={target} onChange={(e) => setTarget(e.target.value)} className={field}>
+          {published.map((n) => (
+            <option key={n.id} value={n.id}>
+              {n.title} — 다음 {n.episodes.length + 1}화 쓰기
+            </option>
+          ))}
+          <option value={NEW}>＋ 새 작품 시작하기</option>
+        </select>
+        {!targetNovel && (
+          <div className="space-y-3 rounded-lg bg-muted/50 p-4">
+            <input value={newWork.title} onChange={(e) => setNewWork({ ...newWork, title: e.target.value })} placeholder="새 작품 제목" className={field} />
+            <div className="flex flex-wrap gap-1.5">
+              {GENRES.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() =>
+                    setNewWork({ ...newWork, genres: newWork.genres.includes(g) ? newWork.genres.filter((x) => x !== g) : [...newWork.genres, g] })
+                  }
+                  className={`rounded-full px-3 py-1 text-xs ${newWork.genres.includes(g) ? "bg-foreground text-background" : "border border-border bg-background"}`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+            <textarea
+              rows={3}
+              value={newWork.premise}
+              onChange={(e) => setNewWork({ ...newWork, premise: e.target.value })}
+              placeholder="발상이나 줄거리 (짧으면 AI가 작품 소개를 써 줘요)"
+              className={`${field} resize-y`}
+            />
+          </div>
+        )}
+        <textarea
+          rows={3}
+          value={direction}
+          onChange={(e) => setDirection(e.target.value)}
+          placeholder="이번 회차에서 일어났으면 하는 일 (비워 두면 흐름에 맞게 이어 써요)"
+          className={`${field} resize-y`}
+        />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+          <label className="flex items-center gap-2">
+            분량
+            <select value={s.length} onChange={(e) => set({ length: Number(e.target.value) })} className="rounded-lg border border-input bg-background px-2 py-1.5">
+              {[2500, 4000, 5500].map((n) => (
+                <option key={n} value={n}>
+                  약 {n.toLocaleString("en-US")}자
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2">
+            회차 수
+            <select value={count} onChange={(e) => setCount(Number(e.target.value))} className="rounded-lg border border-input bg-background px-2 py-1.5">
+              {[1, 2, 3, 5].map((n) => (
+                <option key={n} value={n}>
+                  {n}화
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={autoPublish} onChange={(e) => setAutoPublish(e.target.checked)} />
+            다 쓰면 바로 연재
+          </label>
+        </div>
+      </div>
+
+      {/* 3. 실행 */}
+      <div className="flex flex-wrap items-center gap-3">
+        {running ? (
+          <button type="button" className={btnMuted} onClick={() => abort.current?.abort()}>
+            멈추기
+          </button>
+        ) : (
+          <button type="button" className={btnPrimary} disabled={!ready} onClick={run}>
+            ✨ 에이전트로 {count}화 쓰기
+          </button>
+        )}
+        {!running && (
+          <span className="flex items-center gap-1.5">
+            <button type="button" className={btnMuted} disabled={!ready} onClick={makeBoard}>
+              🎨 웹툰 콘티 파일 만들기
+            </button>
+            <select value={boardEps} onChange={(e) => setBoardEps(Number(e.target.value))} className="rounded-lg border border-input bg-background px-2 py-1.5 text-sm">
+              {[3, 5, 10].map((n) => (
+                <option key={n} value={n}>{n}화</option>
+              ))}
+            </select>
+          </span>
+        )}
+        {!ready && <span className="text-xs text-muted-foreground">먼저 AI 연결을 채워 주세요.</span>}
+        <span className="text-xs text-muted-foreground">회차마다 기획 → 집필 → 퇴고 → 맞춤법 → 요약 순서로 진행돼요.</span>
+      </div>
+
+      {steps.length > 0 && (
+        <ul className="space-y-1.5 rounded-xl bg-muted/50 p-4">
+          {steps.map((st) => (
+            <StepRow key={st.key} s={st} />
+          ))}
+        </ul>
+      )}
+
+      {drafts.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-bold">에이전트가 쓴 회차</p>
+          {drafts.map((d, i) => (
+            <div key={d.ep.id} className="rounded-xl border border-border">
+              <div className="flex flex-wrap items-center gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted-foreground">{d.novelTitle}</p>
+                  <p className="font-bold">
+                    {d.ep.no}화 {d.ep.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {d.ep.charCount.toLocaleString("en-US")}자 · {d.ep.summary}
+                  </p>
+                </div>
+                <button type="button" className={btnMuted} onClick={() => setOpen(open === i ? null : i)}>
+                  {open === i ? "접기" : "읽어 보기"}
+                </button>
+                {d.published ? (
+                  <span className="text-xs font-bold text-emerald-600">연재됨</span>
+                ) : (
+                  <>
+                    <button type="button" className={btnPrimary} onClick={() => publishDraft(d)}>
+                      연재하기
+                    </button>
+                    <button type="button" className={`${btnMuted} hover:text-red-500`} onClick={() => setDrafts((all) => all.filter((x) => x !== d))}>
+                      버리기
+                    </button>
+                  </>
+                )}
+              </div>
+              {open === i && (
+                <div className="max-h-[480px] overflow-y-auto whitespace-pre-wrap border-t border-border px-5 py-4 font-serif text-[15px] leading-8">
+                  {textOf(d.ep)}
+                </div>
+              )}
+            </div>
+          ))}
+          <p className="text-[11px] text-muted-foreground">
+            초안은 이 화면을 닫으면 사라져요. 마음에 드는 회차는 ‘연재하기’로 올려 두세요. 연재한 회차는 작품 페이지에서 ‘AI 협업’ 표시와 함께 보여요.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

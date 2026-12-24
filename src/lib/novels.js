@@ -1,3 +1,5 @@
+import TOONS from "./toons.json";
+
 // 예시 작품 목록. 제목·작가·줄거리·회차는 모두 이 사이트용으로 새로 지은 예문이다.
 // 자리(순서, 태그 수, 회차 수)는 원본 화면 구성에 맞췄다.
 
@@ -226,9 +228,6 @@ const RAW = [
   ["c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e513", "E급 수레꾼의 고양이는 버려진 고철을 금으로 바꾼다", "푸른여우", "소설", ["판타지", "웹소설"], 1934, 2, false, 37, "버려진 고철을 먹고 금을 내놓는 고양이와 E급 수레꾼의 성장기."],
   ["c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e514", "용의 탑으로 가는 마지막 견습직업", "MOONLIT", "소설", ["정통판타지", "웹소설"], 4086, 0, false, 55, "아무도 고르지 않던 마지막 견습직업으로 용의 탑을 오른다."],
   ["c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e515", "망하기 직전 게임회사를 물려받았다", "MOONLIT", "소설", ["현대판타지", "게임회사", "경영", "성장"], 547, 6, false, 24, "적자뿐인 게임회사를 물려받은 막내 개발자의 역전기."],
-  ["c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e516", "하루달 단편 그림", "하루달하루", "웹툰", ["현대판타지"], 111, 7, false, 5, "짧은 그림 이야기 모음."],
-  ["c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e517", "도요의 짧은 만화", "도요", "웹툰", ["SF", "게임", "미스터리", "대체역사", "라이트노벨", "판타지", "무협", "로맨스판타지", "현대판타지", "로맨스"], 101, 7, false, 7, "도요가 그린 짧은 만화들."],
-  ["c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e518", "웹툰 미리보기", "마리오넷", "웹툰", ["판타지", "현대판타지", "SF", "미스터리", "라이트노벨", "웹툰"], 88, 2, false, 3, "웹툰 연재를 시험해 보는 공간."],
   ["4acbb545-6d33-4c13-ba6a-f60917553fc6", "달그림자 검객과 붓도사", "푸른여우", "소설", ["현대판타지"], 7345, 0, false, 104,
     "검술을 물려받은 붓도사의 후손과\n도술을 물려받은 달그림자 검객의 후예가 벌이는\n가까운 미래의 서당 도술 활극", "short", "2026-02-19"],
   ["c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e519", "왕실 기록청에서 불사신을 은퇴시키는 법", "푸른여우", "소설", ["로맨스판타지"], 2310, 4, false, 48, "죽지 않는 기사를 은퇴시켜야 하는 기록청 서기관의 하루."],
@@ -274,6 +273,34 @@ export const TOP10_IDS = [
   "c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e520",
   "c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e510",
 ];
+
+// ComfyUI로 그린 웹툰 (scripts/gen_webtoon.py 가 toons.json 을 만든다)
+const TOON_VIEWS = { "toon-cat-night": 15420, "toon-star-boy": 9860, "toon-night-council": 12730 };
+const TOON_SEEDS = TOONS.map((t) => ({
+  id: t.id,
+  title: t.title,
+  author: t.author,
+  kind: "웹툰",
+  genres: t.genres,
+  views: TOON_VIEWS[t.id] || 3000,
+  hue: t.hue,
+  adult: false,
+  aiAssisted: true,
+  synopsis: t.synopsis,
+  source: "seed",
+  cover: `/covers/${t.id}.jpg`,
+  episodes: t.episodes.map((e, i) => ({
+    id: `${t.id}-ep${e.no}`,
+    no: e.no,
+    title: e.title,
+    images: e.images,
+    alt: e.alt,
+    ai: true,
+    views: Math.max(40, Math.round((TOON_VIEWS[t.id] || 3000) / 12 * Math.pow(0.9, i))),
+    date: `12/${11 + i}/2026`,
+  })),
+}));
+SEED_NOVELS.push(...TOON_SEEDS);
 
 export function seedById(id) {
   return SEED_NOVELS.find((n) => n.id === id) || null;

@@ -1,0 +1,384 @@
+{
+ "id": "toon-night-council",
+ "title": "학생회장은 밤에 검을 든다",
+ "author": "마리오넷",
+ "genres": [
+  "현대판타지",
+  "로맨스"
+ ],
+ "hue": 0,
+ "synopsis": "한빛고 학생회장 윤서린은 낮에는 완벽한 모범생, 밤에는 나쁜 소문을 먹고 자라는 그림자를 베는 검사다. 그 비밀을 첫날 알아챈 전학생 한도현이 엉겁결에 파트너가 되면서, 학교를 지키는 두 사람의 밤이 시작된다.",
+ "style": "single full-frame anime-style illustration, sharp clean line art, dramatic cel shading, cinematic lighting, high school setting",
+ "characters": {
+  "서린": "a Korean high school girl with long black hair in a high ponytail and sharp eyes, wearing a navy school blazer with a red armband on her left arm",
+  "도현": "a Korean high school boy with tousled silver hair and round glasses, wearing a navy school blazer with a loose tie",
+  "그림자": "a monster made of swirling black smoke with glowing red eyes"
+ },
+ "cover": "{서린} holding a glowing blue sword on a school rooftop at night, {도현} standing behind her holding a flashlight, a city skyline and full moon behind",
+ "episodes": [
+  {
+   "title": "완벽한 학생회장",
+   "panels": [
+    {
+     "scene": "a high school gate in the morning, students bowing as {서린} walks past",
+     "narr": "한빛고 학생회장 윤서린. 흠잡을 데가 없다."
+    },
+    {
+     "scene": "{서린} stopping a late student with a clipboard at the school gate",
+     "say": [
+      [
+       "서린",
+       "지각 3회째. 벌점이야."
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} entering a classroom as a transfer student, looking sleepy",
+     "say": [
+      [
+       "도현",
+       "전학 온 한도현. 잘 부탁…"
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} pointing at a sword hilt peeking out of a long bag beside {서린}'s desk",
+     "say": [
+      [
+       "도현",
+       "그거, 진검이지?"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of {서린} with cold sharp eyes",
+     "say": [
+      [
+       "서린",
+       "방과 후. 옥상으로 와."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "옥상의 약속",
+   "panels": [
+    {
+     "scene": "{서린} waiting on the school rooftop at sunset with arms crossed"
+    },
+    {
+     "scene": "{도현} arriving on the rooftop holding a melon bread",
+     "say": [
+      [
+       "도현",
+       "결투 신청이야?"
+      ]
+     ]
+    },
+    {
+     "scene": "{그림자} rising from the rooftop door behind {도현}",
+     "say": [
+      [
+       "서린",
+       "엎드려!"
+      ]
+     ]
+    },
+    {
+     "scene": "{서린} drawing a glowing blue sword and slashing {그림자} in a dynamic pose"
+    },
+    {
+     "scene": "{도현} sitting on the ground staring up in awe",
+     "say": [
+      [
+       "도현",
+       "…학생회장 업무가 이런 거였어?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "그림자는 소문을 먹는다",
+   "panels": [
+    {
+     "scene": "{서린} explaining in an empty student council room after school",
+     "say": [
+      [
+       "서린",
+       "그림자는 학교에 도는 나쁜 소문을 먹고 자라."
+      ]
+     ]
+    },
+    {
+     "scene": "many smartphone screens with glowing chat bubbles swirling into black smoke"
+    },
+    {
+     "scene": "{도현} adjusting his glasses thoughtfully",
+     "say": [
+      [
+       "도현",
+       "그럼 소문의 출처를 찾으면 되겠네."
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} typing fast on a laptop with lines of code on the screen"
+    },
+    {
+     "scene": "{서린} looking slightly impressed with arms crossed",
+     "say": [
+      [
+       "서린",
+       "…쓸모는 있네."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "도서관의 그림자",
+   "panels": [
+    {
+     "scene": "a school library at night with tall bookshelves and moonlight through windows",
+     "narr": "밤 10시, 잠긴 도서관."
+    },
+    {
+     "scene": "a giant {그림자} shaped like a librarian with many long arms between bookshelves"
+    },
+    {
+     "scene": "{서린} fighting with her glowing sword as books fly around",
+     "say": [
+      [
+       "서린",
+       "도현, 뒤!"
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} pointing a flashlight beam that freezes the shadow monster",
+     "say": [
+      [
+       "도현",
+       "빛에 약하다며!"
+      ]
+     ]
+    },
+    {
+     "scene": "{서린} and {도현} standing back to back in the library, breathing hard",
+     "say": [
+      [
+       "도현",
+       "우리, 좀 잘 맞는데?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "학생회장의 비밀",
+   "panels": [
+    {
+     "scene": "{서린} in a small apartment at night wrapping a bandage around her arm",
+     "narr": "아무도 모르는 학생회장의 밤."
+    },
+    {
+     "scene": "a framed photo of an older girl in the same school uniform holding a sword",
+     "say": [
+      [
+       "서린",
+       "언니가 하던 일이야."
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} at the apartment door holding a convenience store bag",
+     "say": [
+      [
+       "도현",
+       "약 사 왔어. 혼자 다 하지 마."
+      ]
+     ]
+    },
+    {
+     "scene": "{서린} turning away with slightly red ears",
+     "say": [
+      [
+       "서린",
+       "…들어와."
+      ]
+     ]
+    },
+    {
+     "scene": "{서린} and {도현} eating cup ramen together at a small table"
+    }
+   ]
+  },
+  {
+   "title": "축제 전야",
+   "panels": [
+    {
+     "scene": "students decorating the school yard with paper lanterns for a festival"
+    },
+    {
+     "scene": "{서린} giving orders with a clipboard",
+     "say": [
+      [
+       "서린",
+       "부스 배치, 30분 안에 끝내!"
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} hanging a lantern on a ladder, smiling down at {서린}",
+     "say": [
+      [
+       "도현",
+       "회장님, 웃으면 더 예쁠 텐데."
+      ]
+     ]
+    },
+    {
+     "scene": "{서린} throwing a clipboard at {도현}, comic expression"
+    },
+    {
+     "scene": "a dark cloud of black smoke gathering over the school at night",
+     "narr": "축제 전날 밤, 소문이 터졌다."
+    }
+   ]
+  },
+  {
+   "title": "가장 큰 소문",
+   "panels": [
+    {
+     "scene": "many smartphones showing a viral message with an angry red alert",
+     "narr": "‘학생회장은 사기꾼이다.’"
+    },
+    {
+     "scene": "students whispering in the hallway and glaring at {서린}"
+    },
+    {
+     "scene": "a huge {그림자} towering over the school gymnasium",
+     "say": [
+      [
+       "도현",
+       "저건… 서린이 너를 노리는 거야."
+      ]
+     ]
+    },
+    {
+     "scene": "{서린} trembling, her sword shaking in her hand",
+     "say": [
+      [
+       "서린",
+       "나 때문에… 학교가."
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} grabbing {서린}'s hand firmly",
+     "say": [
+      [
+       "도현",
+       "소문은 내가 끝낼게. 넌 검만 들어."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "진실 방송",
+   "panels": [
+    {
+     "scene": "{도현} speaking into a microphone in the school broadcasting room",
+     "say": [
+      [
+       "도현",
+       "지금부터 진짜 이야기를 할게."
+      ]
+     ]
+    },
+    {
+     "scene": "students in the hallway stopping to look up at the school speakers"
+    },
+    {
+     "scene": "a large screen showing a fake account profile being exposed",
+     "narr": "소문의 출처는 가짜 계정이었다."
+    },
+    {
+     "scene": "students looking ashamed and putting their phones down"
+    },
+    {
+     "scene": "the giant shadow monster weakening and cracking apart over the gymnasium"
+    }
+   ]
+  },
+  {
+   "title": "마지막 일격",
+   "panels": [
+    {
+     "scene": "{서린} leaping high above the gymnasium roof with her sword glowing bright",
+     "say": [
+      [
+       "서린",
+       "이번엔 혼자가 아니야!"
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} on the roof shining a big stage spotlight at the shadow monster"
+    },
+    {
+     "scene": "a glowing sword slashing through a shadow monster in a burst of light"
+    },
+    {
+     "scene": "the shadow monster dissolving into tiny lights like fireflies over the school"
+    },
+    {
+     "scene": "{도현} catching {서린} as she lands",
+     "say": [
+      [
+       "도현",
+       "…안 무거운 척해야 하나?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "축제의 밤",
+   "panels": [
+    {
+     "scene": "a school festival at night with paper lanterns and fireworks",
+     "narr": "축제는 무사히 열렸다."
+    },
+    {
+     "scene": "{서린} and {도현} sitting on the rooftop watching fireworks"
+    },
+    {
+     "scene": "{서린} handing a red armband to {도현}",
+     "say": [
+      [
+       "서린",
+       "학생회 부회장. 거절은 안 받아."
+      ]
+     ]
+    },
+    {
+     "scene": "{도현} grinning while putting on the red armband",
+     "say": [
+      [
+       "도현",
+       "야간 업무 포함이지?"
+      ]
+     ]
+    },
+    {
+     "scene": "{서린} and {도현} silhouetted against fireworks, a sword on her back",
+     "narr": "한빛고 학생회는 오늘 밤도 학교를 지킨다."
+    }
+   ]
+  }
+ ]
+}

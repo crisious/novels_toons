@@ -1,0 +1,579 @@
+[
+ {
+  "id": "toon-cat-night",
+  "title": "고양이 편의점 야간조",
+  "author": "하루달하루",
+  "genres": [
+   "현대판타지"
+  ],
+  "hue": 2,
+  "synopsis": "새벽 2시가 지나면 손님이 달라지는 편의점. 첫 야간 알바를 시작한 하윤은 말하는 검은 고양이 점장 나비와 함께 구미호, 도깨비, 유령 같은 수상한 단골들을 맞는다. 따뜻하고 엉뚱한 심야 편의점 일상물.",
+  "episodes": [
+   {
+    "no": 1,
+    "title": "새벽 2시의 손님",
+    "images": [
+     "/toons/toon-cat-night/ep01/01.jpg",
+     "/toons/toon-cat-night/ep01/02.jpg",
+     "/toons/toon-cat-night/ep01/03.jpg",
+     "/toons/toon-cat-night/ep01/04.jpg",
+     "/toons/toon-cat-night/ep01/05.jpg"
+    ],
+    "alt": [
+     "새벽 2시. 편의점 야간 알바 첫날.",
+     "손님도 없는데… 이 고양이는 누구 거지?",
+     "점장이다. 말 조심해, 신입.",
+     "고, 고양이가 말을…!?",
+     "그리고 진짜 손님이 왔다."
+    ]
+   },
+   {
+    "no": 2,
+    "title": "구미호는 컵라면을 좋아해",
+    "images": [
+     "/toons/toon-cat-night/ep02/01.jpg",
+     "/toons/toon-cat-night/ep02/02.jpg",
+     "/toons/toon-cat-night/ep02/03.jpg",
+     "/toons/toon-cat-night/ep02/04.jpg",
+     "/toons/toon-cat-night/ep02/05.jpg"
+    ],
+    "alt": [
+     "매운 걸로 세 개. 봉지는 됐어.",
+     "아, 네! 포인트 적립하세요?",
+     "이걸로 계산할게.",
+     "받아. 새벽 손님은 다 그렇게 낸다.",
+     "나뭇잎은 금화가 되었다."
+    ]
+   },
+   {
+    "no": 3,
+    "title": "도깨비의 외상장부",
+    "images": [
+     "/toons/toon-cat-night/ep03/01.jpg",
+     "/toons/toon-cat-night/ep03/02.jpg",
+     "/toons/toon-cat-night/ep03/03.jpg",
+     "/toons/toon-cat-night/ep03/04.jpg",
+     "/toons/toon-cat-night/ep03/05.jpg"
+    ],
+    "alt": [
+     "외상 달아 줘!",
+     "벌써 삼백 년째 외상이다.",
+     "조선 시대부터…?",
+     "대신 내가 밤길은 지켜 주잖아.",
+     "이상하게, 그 말은 사실이었다."
+    ]
+   },
+   {
+    "no": 4,
+    "title": "유령은 계산대를 지나간다",
+    "images": [
+     "/toons/toon-cat-night/ep04/01.jpg",
+     "/toons/toon-cat-night/ep04/02.jpg",
+     "/toons/toon-cat-night/ep04/03.jpg",
+     "/toons/toon-cat-night/ep04/04.jpg",
+     "/toons/toon-cat-night/ep04/05.jpg"
+    ],
+    "alt": [
+     "…우유 하나만 사고 싶어.",
+     "그녀는 아무것도 잡을 수 없었다.",
+     "제가 대신 들어 드릴게요.",
+     "고마워. 동생한테 주고 싶었어.",
+     "새벽 5시, 어느 집 앞에 우유가 놓였다."
+    ]
+   },
+   {
+    "no": 5,
+    "title": "점장의 비밀",
+    "images": [
+     "/toons/toon-cat-night/ep05/01.jpg",
+     "/toons/toon-cat-night/ep05/02.jpg",
+     "/toons/toon-cat-night/ep05/03.jpg",
+     "/toons/toon-cat-night/ep05/04.jpg",
+     "/toons/toon-cat-night/ep05/05.jpg"
+    ],
+    "alt": [
+     "퇴근 시간, 점장은 옥상에 있었다.",
+     "참치 캔, 점장님 몫이에요.",
+     "…이 가게엔 원래 사람 점장이 있었다.",
+     "할아버지와 고양이 한 마리.",
+     "그럼 이제 둘이서 지키면 되겠네요."
+    ]
+   },
+   {
+    "no": 6,
+    "title": "정전",
+    "images": [
+     "/toons/toon-cat-night/ep06/01.jpg",
+     "/toons/toon-cat-night/ep06/02.jpg",
+     "/toons/toon-cat-night/ep06/03.jpg",
+     "/toons/toon-cat-night/ep06/04.jpg",
+     "/toons/toon-cat-night/ep06/05.jpg"
+    ],
+    "alt": [
+     "정전이라니, 하필 오늘…",
+     "불이 꺼지면, 그것들이 온다.",
+     "계산대 아래 초, 켜!",
+     "빛이 있으면 못 들어오는 거죠?",
+     "단골들이 달려왔다."
+    ]
+   },
+   {
+    "no": 7,
+    "title": "구미호의 부탁",
+    "images": [
+     "/toons/toon-cat-night/ep07/01.jpg",
+     "/toons/toon-cat-night/ep07/02.jpg",
+     "/toons/toon-cat-night/ep07/03.jpg",
+     "/toons/toon-cat-night/ep07/04.jpg",
+     "/toons/toon-cat-night/ep07/05.jpg"
+    ],
+    "alt": [
+     "사람이 되고 싶은 건 아니야.",
+     "이걸 주인에게 돌려주고 싶어. 천 년 늦었지만.",
+     "박물관에 같은 무늬가 있어요!",
+     "짝을 잃은 비녀 한 쌍.",
+     "이제야 갚았네."
+    ]
+   },
+   {
+    "no": 8,
+    "title": "본사 감사",
+    "images": [
+     "/toons/toon-cat-night/ep08/01.jpg",
+     "/toons/toon-cat-night/ep08/02.jpg",
+     "/toons/toon-cat-night/ep08/03.jpg",
+     "/toons/toon-cat-night/ep08/04.jpg",
+     "/toons/toon-cat-night/ep08/05.jpg"
+    ],
+    "alt": [
+     "본사에서 나왔습니다.",
+     "(평범한 고양이인 척해라.)",
+     "이 금화는… 뭡니까?",
+     "그, 그게… 기념주화요!",
+     "…저도 외상 좀 되나요?"
+    ]
+   },
+   {
+    "no": 9,
+    "title": "첫눈",
+    "images": [
+     "/toons/toon-cat-night/ep09/01.jpg",
+     "/toons/toon-cat-night/ep09/02.jpg",
+     "/toons/toon-cat-night/ep09/03.jpg",
+     "/toons/toon-cat-night/ep09/04.jpg",
+     "/toons/toon-cat-night/ep09/05.jpg"
+    ],
+    "alt": [
+     "첫눈이 오는 밤.",
+     "오늘은 다 같이 컵라면이다!",
+     "물 붓고 3분이에요!",
+     "…따뜻해.",
+     "이상한 가족사진 한 장."
+    ]
+   },
+   {
+    "no": 10,
+    "title": "야간조는 계속된다",
+    "images": [
+     "/toons/toon-cat-night/ep10/01.jpg",
+     "/toons/toon-cat-night/ep10/02.jpg",
+     "/toons/toon-cat-night/ep10/03.jpg",
+     "/toons/toon-cat-night/ep10/04.jpg",
+     "/toons/toon-cat-night/ep10/05.jpg"
+    ],
+    "alt": [
+     "본사에서 정직원 제안이 왔어요.",
+     "흥. 마음대로 해.",
+     "야간조로 해 달라고 했어요.",
+     "…참치는 두 캔이다.",
+     "오늘 밤도, 새벽 2시의 손님을 기다린다."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "toon-night-council",
+  "title": "학생회장은 밤에 검을 든다",
+  "author": "마리오넷",
+  "genres": [
+   "현대판타지",
+   "로맨스"
+  ],
+  "hue": 0,
+  "synopsis": "한빛고 학생회장 윤서린은 낮에는 완벽한 모범생, 밤에는 나쁜 소문을 먹고 자라는 그림자를 베는 검사다. 그 비밀을 첫날 알아챈 전학생 한도현이 엉겁결에 파트너가 되면서, 학교를 지키는 두 사람의 밤이 시작된다.",
+  "episodes": [
+   {
+    "no": 1,
+    "title": "완벽한 학생회장",
+    "images": [
+     "/toons/toon-night-council/ep01/01.jpg",
+     "/toons/toon-night-council/ep01/02.jpg",
+     "/toons/toon-night-council/ep01/03.jpg",
+     "/toons/toon-night-council/ep01/04.jpg",
+     "/toons/toon-night-council/ep01/05.jpg"
+    ],
+    "alt": [
+     "한빛고 학생회장 윤서린. 흠잡을 데가 없다.",
+     "지각 3회째. 벌점이야.",
+     "전학 온 한도현. 잘 부탁…",
+     "그거, 진검이지?",
+     "방과 후. 옥상으로 와."
+    ]
+   },
+   {
+    "no": 2,
+    "title": "옥상의 약속",
+    "images": [
+     "/toons/toon-night-council/ep02/01.jpg",
+     "/toons/toon-night-council/ep02/02.jpg",
+     "/toons/toon-night-council/ep02/03.jpg",
+     "/toons/toon-night-council/ep02/04.jpg",
+     "/toons/toon-night-council/ep02/05.jpg"
+    ],
+    "alt": [
+     "",
+     "결투 신청이야?",
+     "엎드려!",
+     "",
+     "…학생회장 업무가 이런 거였어?"
+    ]
+   },
+   {
+    "no": 3,
+    "title": "그림자는 소문을 먹는다",
+    "images": [
+     "/toons/toon-night-council/ep03/01.jpg",
+     "/toons/toon-night-council/ep03/02.jpg",
+     "/toons/toon-night-council/ep03/03.jpg",
+     "/toons/toon-night-council/ep03/04.jpg",
+     "/toons/toon-night-council/ep03/05.jpg"
+    ],
+    "alt": [
+     "그림자는 학교에 도는 나쁜 소문을 먹고 자라.",
+     "",
+     "그럼 소문의 출처를 찾으면 되겠네.",
+     "",
+     "…쓸모는 있네."
+    ]
+   },
+   {
+    "no": 4,
+    "title": "도서관의 그림자",
+    "images": [
+     "/toons/toon-night-council/ep04/01.jpg",
+     "/toons/toon-night-council/ep04/02.jpg",
+     "/toons/toon-night-council/ep04/03.jpg",
+     "/toons/toon-night-council/ep04/04.jpg",
+     "/toons/toon-night-council/ep04/05.jpg"
+    ],
+    "alt": [
+     "밤 10시, 잠긴 도서관.",
+     "",
+     "도현, 뒤!",
+     "빛에 약하다며!",
+     "우리, 좀 잘 맞는데?"
+    ]
+   },
+   {
+    "no": 5,
+    "title": "학생회장의 비밀",
+    "images": [
+     "/toons/toon-night-council/ep05/01.jpg",
+     "/toons/toon-night-council/ep05/02.jpg",
+     "/toons/toon-night-council/ep05/03.jpg",
+     "/toons/toon-night-council/ep05/04.jpg",
+     "/toons/toon-night-council/ep05/05.jpg"
+    ],
+    "alt": [
+     "아무도 모르는 학생회장의 밤.",
+     "언니가 하던 일이야.",
+     "약 사 왔어. 혼자 다 하지 마.",
+     "…들어와.",
+     ""
+    ]
+   },
+   {
+    "no": 6,
+    "title": "축제 전야",
+    "images": [
+     "/toons/toon-night-council/ep06/01.jpg",
+     "/toons/toon-night-council/ep06/02.jpg",
+     "/toons/toon-night-council/ep06/03.jpg",
+     "/toons/toon-night-council/ep06/04.jpg",
+     "/toons/toon-night-council/ep06/05.jpg"
+    ],
+    "alt": [
+     "",
+     "부스 배치, 30분 안에 끝내!",
+     "회장님, 웃으면 더 예쁠 텐데.",
+     "",
+     "축제 전날 밤, 소문이 터졌다."
+    ]
+   },
+   {
+    "no": 7,
+    "title": "가장 큰 소문",
+    "images": [
+     "/toons/toon-night-council/ep07/01.jpg",
+     "/toons/toon-night-council/ep07/02.jpg",
+     "/toons/toon-night-council/ep07/03.jpg",
+     "/toons/toon-night-council/ep07/04.jpg",
+     "/toons/toon-night-council/ep07/05.jpg"
+    ],
+    "alt": [
+     "‘학생회장은 사기꾼이다.’",
+     "",
+     "저건… 서린이 너를 노리는 거야.",
+     "나 때문에… 학교가.",
+     "소문은 내가 끝낼게. 넌 검만 들어."
+    ]
+   },
+   {
+    "no": 8,
+    "title": "진실 방송",
+    "images": [
+     "/toons/toon-night-council/ep08/01.jpg",
+     "/toons/toon-night-council/ep08/02.jpg",
+     "/toons/toon-night-council/ep08/03.jpg",
+     "/toons/toon-night-council/ep08/04.jpg",
+     "/toons/toon-night-council/ep08/05.jpg"
+    ],
+    "alt": [
+     "지금부터 진짜 이야기를 할게.",
+     "",
+     "소문의 출처는 가짜 계정이었다.",
+     "",
+     ""
+    ]
+   },
+   {
+    "no": 9,
+    "title": "마지막 일격",
+    "images": [
+     "/toons/toon-night-council/ep09/01.jpg",
+     "/toons/toon-night-council/ep09/02.jpg",
+     "/toons/toon-night-council/ep09/03.jpg",
+     "/toons/toon-night-council/ep09/04.jpg",
+     "/toons/toon-night-council/ep09/05.jpg"
+    ],
+    "alt": [
+     "이번엔 혼자가 아니야!",
+     "",
+     "",
+     "",
+     "…안 무거운 척해야 하나?"
+    ]
+   },
+   {
+    "no": 10,
+    "title": "축제의 밤",
+    "images": [
+     "/toons/toon-night-council/ep10/01.jpg",
+     "/toons/toon-night-council/ep10/02.jpg",
+     "/toons/toon-night-council/ep10/03.jpg",
+     "/toons/toon-night-council/ep10/04.jpg",
+     "/toons/toon-night-council/ep10/05.jpg"
+    ],
+    "alt": [
+     "축제는 무사히 열렸다.",
+     "",
+     "학생회 부회장. 거절은 안 받아.",
+     "야간 업무 포함이지?",
+     "한빛고 학생회는 오늘 밤도 학교를 지킨다."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "toon-star-boy",
+  "title": "별을 줍는 소년",
+  "author": "도요",
+  "genres": [
+   "판타지"
+  ],
+  "hue": 2,
+  "synopsis": "등대가 꺼진 바닷가 마을. 열두 살 이준은 바닷가에 떨어진 말하는 별 반짝이를 줍는다. 등대를 다시 켜려면 떨어진 별 다섯 개가 더 필요하다. 조개 속, 갈매기 둥지, 폭풍 치는 바다를 지나 별을 모으는 소년의 모험.",
+  "episodes": [
+   {
+    "no": 1,
+    "title": "별이 떨어진 밤",
+    "images": [
+     "/toons/toon-star-boy/ep01/01.jpg",
+     "/toons/toon-star-boy/ep01/02.jpg",
+     "/toons/toon-star-boy/ep01/03.jpg",
+     "/toons/toon-star-boy/ep01/04.jpg",
+     "/toons/toon-star-boy/ep01/05.jpg"
+    ],
+    "alt": [
+     "등대가 꺼진 지 백 일째 되던 밤.",
+     "저기 떨어졌어!",
+     "",
+     "…여기 어디야?",
+     "별이… 말을 해!"
+    ]
+   },
+   {
+    "no": 2,
+    "title": "꺼진 등대",
+    "images": [
+     "/toons/toon-star-boy/ep02/01.jpg",
+     "/toons/toon-star-boy/ep02/02.jpg",
+     "/toons/toon-star-boy/ep02/03.jpg",
+     "/toons/toon-star-boy/ep02/04.jpg",
+     "/toons/toon-star-boy/ep02/05.jpg"
+    ],
+    "alt": [
+     "마을의 등대는 빛을 잃었다.",
+     "별빛이 없으면 다시 켤 수 없단다.",
+     "나 혼자로는 부족해.",
+     "그럼 떨어진 별을 더 모으자!",
+     "별은 다섯 개 더 떨어져 있었다."
+    ]
+   },
+   {
+    "no": 3,
+    "title": "조개 속의 별",
+    "images": [
+     "/toons/toon-star-boy/ep03/01.jpg",
+     "/toons/toon-star-boy/ep03/02.jpg",
+     "/toons/toon-star-boy/ep03/03.jpg",
+     "/toons/toon-star-boy/ep03/04.jpg",
+     "/toons/toon-star-boy/ep03/05.jpg"
+    ],
+    "alt": [
+     "저 큰 조개 안이야.",
+     "",
+     "할머니가 그랬어. 조개는 노래를 좋아한대.",
+     "",
+     "두 번째 별."
+    ]
+   },
+   {
+    "no": 4,
+    "title": "갈매기 도둑",
+    "images": [
+     "/toons/toon-star-boy/ep04/01.jpg",
+     "/toons/toon-star-boy/ep04/02.jpg",
+     "/toons/toon-star-boy/ep04/03.jpg",
+     "/toons/toon-star-boy/ep04/04.jpg",
+     "/toons/toon-star-boy/ep04/05.jpg"
+    ],
+    "alt": [
+     "야! 그거 돌려줘!",
+     "",
+     "조심해, 준아!",
+     "바꾸자. 빵 줄게.",
+     "세 번째 별. 값은 빵 하나."
+    ]
+   },
+   {
+    "no": 5,
+    "title": "폭풍",
+    "images": [
+     "/toons/toon-star-boy/ep05/01.jpg",
+     "/toons/toon-star-boy/ep05/02.jpg",
+     "/toons/toon-star-boy/ep05/03.jpg",
+     "/toons/toon-star-boy/ep05/04.jpg",
+     "/toons/toon-star-boy/ep05/05.jpg"
+    ],
+    "alt": [
+     "그날 밤, 폭풍이 왔다.",
+     "아버지 배가 아직 안 들어왔어!",
+     "",
+     "세 개로라도 해 볼래!",
+     "빛은 너무 약했다."
+    ]
+   },
+   {
+    "no": 6,
+    "title": "반짝의 결심",
+    "images": [
+     "/toons/toon-star-boy/ep06/01.jpg",
+     "/toons/toon-star-boy/ep06/02.jpg",
+     "/toons/toon-star-boy/ep06/03.jpg",
+     "/toons/toon-star-boy/ep06/04.jpg",
+     "/toons/toon-star-boy/ep06/05.jpg"
+    ],
+    "alt": [
+     "내 빛을 전부 쓸게.",
+     "그러면 넌 사라지잖아!",
+     "별은 누군가 길을 찾으라고 떨어지는 거야.",
+     "",
+     "배들이 돌아오기 시작했다."
+    ]
+   },
+   {
+    "no": 7,
+    "title": "빛이 꺼진 아침",
+    "images": [
+     "/toons/toon-star-boy/ep07/01.jpg",
+     "/toons/toon-star-boy/ep07/02.jpg",
+     "/toons/toon-star-boy/ep07/03.jpg",
+     "/toons/toon-star-boy/ep07/04.jpg",
+     "/toons/toon-star-boy/ep07/05.jpg"
+    ],
+    "alt": [
+     "폭풍이 지나간 아침.",
+     "등대 덕분에 살았다.",
+     "반짝아… 대답해.",
+     "별은 하늘에서 다시 빛을 받는단다.",
+     ""
+    ]
+   },
+   {
+    "no": 8,
+    "title": "하늘로 가는 길",
+    "images": [
+     "/toons/toon-star-boy/ep08/01.jpg",
+     "/toons/toon-star-boy/ep08/02.jpg",
+     "/toons/toon-star-boy/ep08/03.jpg",
+     "/toons/toon-star-boy/ep08/04.jpg",
+     "/toons/toon-star-boy/ep08/05.jpg"
+    ],
+    "alt": [
+     "제일 높은 산에서, 첫 별이 뜰 때.",
+     "",
+     "조금만 더…",
+     "모아 둔 별들이 길을 비췄다.",
+     ""
+    ]
+   },
+   {
+    "no": 9,
+    "title": "첫 별",
+    "images": [
+     "/toons/toon-star-boy/ep09/01.jpg",
+     "/toons/toon-star-boy/ep09/02.jpg",
+     "/toons/toon-star-boy/ep09/03.jpg",
+     "/toons/toon-star-boy/ep09/04.jpg",
+     "/toons/toon-star-boy/ep09/05.jpg"
+    ],
+    "alt": [
+     "반짝이한테 빛을 나눠 주세요!",
+     "",
+     "…준아?",
+     "",
+     "이번엔 내가 너한테 길을 찾았네."
+    ]
+   },
+   {
+    "no": 10,
+    "title": "다시 켜진 등대",
+    "images": [
+     "/toons/toon-star-boy/ep10/01.jpg",
+     "/toons/toon-star-boy/ep10/02.jpg",
+     "/toons/toon-star-boy/ep10/03.jpg",
+     "/toons/toon-star-boy/ep10/04.jpg",
+     "/toons/toon-star-boy/ep10/05.jpg"
+    ],
+    "alt": [
+     "그 뒤로 등대는 꺼지지 않았다.",
+     "",
+     "이제 네가 등대지기구나.",
+     "나는 등대의 심장!",
+     "또 떨어지면, 내가 주우러 갈게."
+    ]
+   }
+  ]
+ }
+]

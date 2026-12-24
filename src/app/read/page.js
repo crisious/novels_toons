@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ArrowRightIcon, ListIcon } from "@/components/Icons";
 import { countView, findNovel, novelHref, readHref, readJSON, usePrefs, writeJSON } from "@/lib/store";
 import { sampleBody } from "@/lib/novels";
 import { BASE_PATH } from "@/lib/base";
+import ToonImage from "@/components/ToonImage";
 
 // 회차 읽기 화면 (/read/?n=작품&e=회차). 원본의 읽기 화면은 기록하지 못해 같은 디자인 언어로 설계함.
 export default function ReadPage() {
@@ -27,8 +28,9 @@ export default function ReadPage() {
     const idx = Math.max(0, novel.episodes.findIndex((e) => e.id === q.e));
     const ep = novel.episodes[idx];
     if (!ep) return { missing: true };
-    const paragraphs = ep.paragraphs || sampleBody(novel.id, ep.no);
-    return { novel, ep, idx, paragraphs, prev: novel.episodes[idx - 1], next: novel.episodes[idx + 1] };
+    const isToon = !!ep.images?.length;
+    const paragraphs = isToon ? [] : ep.paragraphs || sampleBody(novel.id, ep.no);
+    return { novel, ep, idx, paragraphs, isToon, prev: novel.episodes[idx - 1], next: novel.episodes[idx + 1] };
   }, [q]);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export default function ReadPage() {
       </main>
     );
   }
-  const { novel, ep, paragraphs, prev, next } = data;
+  const { novel, ep, paragraphs, isToon, prev, next } = data;
   const size = prefs.fontSize || 18;
   const serif = prefs.serif ?? true;
   const go = (target) => {
@@ -63,7 +65,7 @@ export default function ReadPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground pb-24">
-      <div className="sticky top-[133px] md:top-[85px] z-30 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="border-b border-border bg-background">
         <div className="max-w-3xl mx-auto px-4 md:px-8 py-3 flex items-center gap-3">
           <Link href={novelHref(novel)} className="p-2 -ml-2 rounded-full hover:bg-muted transition" aria-label="회차 목록">
             <ListIcon size={20} />
@@ -71,10 +73,10 @@ export default function ReadPage() {
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground truncate">{novel.title}</p>
             <p className="text-sm font-bold truncate">
-              {ep.no}회 {ep.title}
+              {ep.no}화 {ep.title}
             </p>
           </div>
-          <div className="flex items-center gap-1 text-sm">
+          {!isToon && <div className="flex items-center gap-1 text-sm">
             <button
               type="button"
               onClick={() => setPrefs({ ...prefs, serif: !serif })}
@@ -99,25 +101,33 @@ export default function ReadPage() {
             >
               가+
             </button>
-          </div>
+          </div>}
         </div>
       </div>
 
       <article className="max-w-3xl mx-auto px-6 md:px-8 pt-12">
         <header className="mb-12 text-center">
           <p className="text-sm font-medium text-primary mb-2">
-            {ep.no}회{ep.label ? ` · ${ep.label}` : ""}
+            {ep.no}화{ep.label ? ` · ${ep.label}` : ""}
           </p>
           <h1 className="text-3xl md:text-4xl font-bold break-keep">{ep.title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">
             {novel.author} · {ep.date}
           </p>
-          {novel.source === "seed" && (
+          {novel.source === "seed" && !isToon && (
             <p className="mt-6 inline-block text-xs text-muted-foreground bg-muted rounded-full px-3 py-1">
               예시 작품이에요. 본문은 화면 확인용 예문입니다.
             </p>
           )}
         </header>
+        {isToon && (
+          <div className="-mx-6 md:mx-auto md:max-w-[720px]">
+            {ep.images.map((src, i) => (
+              <ToonImage key={src} src={src} alt={ep.alt?.[i] || `${ep.no}화 ${i + 1}번째 컷`} eager={i < 2} />
+            ))}
+            {novel.aiAssisted && <p className="mt-4 text-center text-xs text-muted-foreground">이 회차의 그림은 AI의 도움을 받아 만들었어요.</p>}
+          </div>
+        )}
         <div
           className={`reader-body leading-[1.9] ${serif ? "font-serif" : "font-sans"}`}
           style={{ fontSize: `${size}px` }}
@@ -146,7 +156,7 @@ export default function ReadPage() {
               className="p-5 rounded-xl border border-border bg-card hover:border-primary transition text-left"
             >
               <span className="flex items-center gap-1 text-xs text-muted-foreground mb-1">
-                <ArrowLeftIcon size={14} /> 이전 회차
+                <ArrowLeftIcon size={14} /> 이전 화
               </span>
               <span className="block font-bold truncate">{prev.title}</span>
             </button>
@@ -160,7 +170,7 @@ export default function ReadPage() {
               className="p-5 rounded-xl border border-border bg-card hover:border-primary transition text-right"
             >
               <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground mb-1">
-                다음 회차 <ArrowRightIcon size={14} />
+                다음 화 <ArrowRightIcon size={14} />
               </span>
               <span className="block font-bold truncate">{next.title}</span>
             </button>

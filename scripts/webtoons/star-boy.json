@@ -1,0 +1,393 @@
+{
+ "id": "toon-star-boy",
+ "title": "별을 줍는 소년",
+ "author": "도요",
+ "genres": [
+  "판타지"
+ ],
+ "hue": 2,
+ "synopsis": "등대가 꺼진 바닷가 마을. 열두 살 이준은 바닷가에 떨어진 말하는 별 반짝이를 줍는다. 등대를 다시 켜려면 떨어진 별 다섯 개가 더 필요하다. 조개 속, 갈매기 둥지, 폭풍 치는 바다를 지나 별을 모으는 소년의 모험.",
+ "style": "single full-frame anime-style illustration, soft watercolor-like cel shading, gentle storybook colors, seaside village",
+ "characters": {
+  "이준": "a 12-year-old Korean boy with messy black hair and freckles, wearing an oversized yellow raincoat and red rain boots",
+  "반짝": "a tiny round glowing star creature with a cute face and five soft rounded points, pale golden light",
+  "할머니": "an old Korean woman with white hair in a bun wearing a navy knitted cardigan",
+  "아빠": "a sturdy Korean fisherman in his forties with a short beard wearing an orange life vest"
+ },
+ "cover": "{이준} standing on a rocky shore at night holding {반짝} up toward a dark lighthouse on a cliff, shooting stars falling over the sea",
+ "episodes": [
+  {
+   "title": "별이 떨어진 밤",
+   "panels": [
+    {
+     "scene": "a seaside village at night, a shooting star falling into the sea, a dark lighthouse on a cliff",
+     "narr": "등대가 꺼진 지 백 일째 되던 밤."
+    },
+    {
+     "scene": "{이준} running along the beach at night holding a small lantern",
+     "say": [
+      [
+       "이준",
+       "저기 떨어졌어!"
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} crouching and finding {반짝} glowing among seaweed on the wet sand"
+    },
+    {
+     "scene": "close-up of {반짝} slowly opening its eyes",
+     "say": [
+      [
+       "반짝",
+       "…여기 어디야?"
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} holding {반짝} in both hands with an amazed face",
+     "say": [
+      [
+       "이준",
+       "별이… 말을 해!"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "꺼진 등대",
+   "panels": [
+    {
+     "scene": "an old dark lighthouse on a cliff under a stormy sky",
+     "narr": "마을의 등대는 빛을 잃었다."
+    },
+    {
+     "scene": "{할머니} sitting beside a giant broken lighthouse lens inside the lantern room",
+     "say": [
+      [
+       "할머니",
+       "별빛이 없으면 다시 켤 수 없단다."
+      ]
+     ]
+    },
+    {
+     "scene": "{반짝} glowing weakly on {이준}'s palm",
+     "say": [
+      [
+       "반짝",
+       "나 혼자로는 부족해."
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} clenching his fist with a determined face",
+     "say": [
+      [
+       "이준",
+       "그럼 떨어진 별을 더 모으자!"
+      ]
+     ]
+    },
+    {
+     "scene": "an old hand-drawn map of the coast with five glowing marks",
+     "narr": "별은 다섯 개 더 떨어져 있었다."
+    }
+   ]
+  },
+  {
+   "title": "조개 속의 별",
+   "panels": [
+    {
+     "scene": "tide pools at low tide, {이준} holding a net with {반짝} on his shoulder",
+     "say": [
+      [
+       "반짝",
+       "저 큰 조개 안이야."
+      ]
+     ]
+    },
+    {
+     "scene": "a giant clam shut tight on the rocks with light leaking from inside"
+    },
+    {
+     "scene": "{이준} singing to the giant clam, musical notes in the air",
+     "say": [
+      [
+       "이준",
+       "할머니가 그랬어. 조개는 노래를 좋아한대."
+      ]
+     ]
+    },
+    {
+     "scene": "the giant clam opening to reveal a small glowing blue star"
+    },
+    {
+     "scene": "a blue star and {반짝} floating together, glowing brighter",
+     "narr": "두 번째 별."
+    }
+   ]
+  },
+  {
+   "title": "갈매기 도둑",
+   "panels": [
+    {
+     "scene": "a big seagull snatching a glowing star from a fishing boat, {이준} reaching out",
+     "say": [
+      [
+       "이준",
+       "야! 그거 돌려줘!"
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} chasing the seagull along the wooden harbor docks"
+    },
+    {
+     "scene": "{이준} bravely climbing a rope ladder up a ship mast where the seagull sits",
+     "say": [
+      [
+       "반짝",
+       "조심해, 준아!"
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} offering a piece of bread to the seagull at the top of the mast",
+     "say": [
+      [
+       "이준",
+       "바꾸자. 빵 줄게."
+      ]
+     ]
+    },
+    {
+     "scene": "the seagull dropping the glowing star into {이준}'s hands",
+     "narr": "세 번째 별. 값은 빵 하나."
+    }
+   ]
+  },
+  {
+   "title": "폭풍",
+   "panels": [
+    {
+     "scene": "huge storm waves crashing against the seaside village at night",
+     "narr": "그날 밤, 폭풍이 왔다."
+    },
+    {
+     "scene": "small fishing boats with tiny lights lost on a dark stormy sea",
+     "say": [
+      [
+       "할머니",
+       "아버지 배가 아직 안 들어왔어!"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of {이준}'s shocked face in the pouring rain"
+    },
+    {
+     "scene": "{이준} running up the spiral stairs of the lighthouse holding three glowing stars",
+     "say": [
+      [
+       "이준",
+       "세 개로라도 해 볼래!"
+      ]
+     ]
+    },
+    {
+     "scene": "the lighthouse beam flickering weakly into the storm",
+     "narr": "빛은 너무 약했다."
+    }
+   ]
+  },
+  {
+   "title": "반짝의 결심",
+   "panels": [
+    {
+     "scene": "{반짝} floating up and glowing brighter inside the lantern room",
+     "say": [
+      [
+       "반짝",
+       "내 빛을 전부 쓸게."
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} reaching out to grab {반짝}",
+     "say": [
+      [
+       "이준",
+       "그러면 넌 사라지잖아!"
+      ]
+     ]
+    },
+    {
+     "scene": "{반짝} smiling gently with a soft glow",
+     "say": [
+      [
+       "반짝",
+       "별은 누군가 길을 찾으라고 떨어지는 거야."
+      ]
+     ]
+    },
+    {
+     "scene": "a brilliant lighthouse beam cutting through the storm clouds"
+    },
+    {
+     "scene": "fishing boats turning toward the bright lighthouse beam on rough waves",
+     "narr": "배들이 돌아오기 시작했다."
+    }
+   ]
+  },
+  {
+   "title": "빛이 꺼진 아침",
+   "panels": [
+    {
+     "scene": "a calm morning sea with broken branches scattered on the beach",
+     "narr": "폭풍이 지나간 아침."
+    },
+    {
+     "scene": "{아빠} hugging {이준} tightly on the dock",
+     "say": [
+      [
+       "아빠",
+       "등대 덕분에 살았다."
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} holding a tiny dim almost dark star creature in his palms",
+     "say": [
+      [
+       "이준",
+       "반짝아… 대답해."
+      ]
+     ]
+    },
+    {
+     "scene": "{할머니} placing a gentle hand on {이준}'s shoulder",
+     "say": [
+      [
+       "할머니",
+       "별은 하늘에서 다시 빛을 받는단다."
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} looking up at the morning sky with tears in his eyes"
+    }
+   ]
+  },
+  {
+   "title": "하늘로 가는 길",
+   "panels": [
+    {
+     "scene": "{이준} and {할머니} reading an old book by candlelight inside the lighthouse",
+     "say": [
+      [
+       "할머니",
+       "제일 높은 산에서, 첫 별이 뜰 때."
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} climbing a misty mountain path at dusk carrying a glass jar with a dim star inside"
+    },
+    {
+     "scene": "{이준} sitting exhausted on mountain rocks",
+     "say": [
+      [
+       "이준",
+       "조금만 더…"
+      ]
+     ]
+    },
+    {
+     "scene": "several small colorful glowing stars floating beside {이준}, lighting the mountain path",
+     "narr": "모아 둔 별들이 길을 비췄다."
+    },
+    {
+     "scene": "a mountain summit under a twilight sky, the first star appearing"
+    }
+   ]
+  },
+  {
+   "title": "첫 별",
+   "panels": [
+    {
+     "scene": "{이준} on the mountain summit lifting the glass jar toward the first evening star",
+     "say": [
+      [
+       "이준",
+       "반짝이한테 빛을 나눠 주세요!"
+      ]
+     ]
+    },
+    {
+     "scene": "a beam of starlight descending from the sky into the glass jar"
+    },
+    {
+     "scene": "{반짝} glowing brightly again and opening its eyes inside the jar",
+     "say": [
+      [
+       "반짝",
+       "…준아?"
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} hugging the glowing jar, crying and laughing"
+    },
+    {
+     "scene": "{이준} and {반짝} sitting on the summit under a sky full of stars",
+     "say": [
+      [
+       "반짝",
+       "이번엔 내가 너한테 길을 찾았네."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "다시 켜진 등대",
+   "panels": [
+    {
+     "scene": "the lighthouse shining brightly at night over a calm sea",
+     "narr": "그 뒤로 등대는 꺼지지 않았다."
+    },
+    {
+     "scene": "villagers on the harbor waving happily at the glowing lighthouse"
+    },
+    {
+     "scene": "{이준} and {할머니} polishing the big lighthouse lens together",
+     "say": [
+      [
+       "할머니",
+       "이제 네가 등대지기구나."
+      ]
+     ]
+    },
+    {
+     "scene": "{반짝} sitting in the center of the lighthouse lens, glowing",
+     "say": [
+      [
+       "반짝",
+       "나는 등대의 심장!"
+      ]
+     ]
+    },
+    {
+     "scene": "{이준} on the lighthouse balcony watching shooting stars over the sea",
+     "say": [
+      [
+       "이준",
+       "또 떨어지면, 내가 주우러 갈게."
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

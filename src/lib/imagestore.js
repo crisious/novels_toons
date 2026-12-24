@@ -1,0 +1,82 @@
+"use client";
+// 작가가 올린 웹툰 컷을 브라우저 IndexedDB에 저장한다 (브라우저 저장소 5MB 한도를 넘는 그림용).
+// 회차에는 "idb:<키>" 주소만 남기고, 그릴 때 꺼내 화면용 주소(blob:)로 바꾼다.
+const DB = "novels-toons-images";
+const STORE = "images";
+
+function open() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function tx(mode, fn) {
+  const db = await open();
+  return new Promise((resolve, reject) => {
+    const t = db.transaction(STORE, mode);
+    const out = fn(t.objectStore(STORE));
+    t.oncomplete = () => resolve(out?.result ?? out);
+    t.onerror = () => reject(t.error);
+  });
+}
+
+export const putImage = (key, blob) => tx("readwrite", (s) => s.put(blob, key));
+export const deleteImages = (prefix) =>
+  tx("readwrite", (s) => s.delete(IDBKeyRange.bound(prefix, prefix + "\uffff")));
+export async function getImage(key) {
+  const db = await open();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE).objectStore(STORE).get(key);
+    r.onsuccess = () => resolve(r.result || null);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+const cache = new Map();
+// "idb:키" → blob: 주소 (한 번 만든 주소는 다시 쓴다)
+export async function resolveImage(src) {
+  if (!src?.startsWith("idb:")) return src;
+  if (cache.has(src)) return cache.get(src);
+  const blob = await getImage(src.slice(4));
+  const url = blob ? URL.createObjectURL(blob) : null;
+  cache.set(src, url);
+  return url;
+}
+
+// 그림 파일을 웹툰 폭(720px)에 맞춰 줄인 JPEG 데이터로
+export function resizeToWidth(file, width = 720, quality = 0.86) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, width / img.width);
+      const w = Math.round(img.width * r), h = Math.round(img.height * r);
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(img.src);
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 줄이지 못했어요."))), "image/jpeg", quality);
+    };
+    img.onerror = () => reject(new Error(`${file.name}: 그림 파일이 아니에요.`));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// 첫 컷 가운데를 세로 2:3으로 잘라 작은 표지 데이터로
+export function coverFromBlob(blob) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const W = 400, H = 600, c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const r = Math.max(W / img.width, H / img.height);
+      c.getContext("2d").drawImage(img, (W - img.width * r) / 2, (H - img.height * r) / 2, img.width * r, img.height * r);
+      resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.src = URL.createObjectURL(blob);
+  });
+}

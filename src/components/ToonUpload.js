@@ -1,0 +1,225 @@
+"use client";
+import { useMemo, useRef, useState } from "react";
+import { GENRES } from "@/lib/novels";
+import { KEYS, readJSON, writeJSON } from "@/lib/store";
+import { coverFromBlob, deleteImages, putImage, resizeToWidth } from "@/lib/imagestore";
+
+const btn = "inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition disabled:opacity-40";
+const btnPrimary = `${btn} bg-primary text-primary-foreground hover:opacity-90`;
+const btnMuted = `${btn} bg-muted text-muted-foreground hover:text-foreground`;
+const field = "w-full p-3 rounded-lg bg-background border border-input focus:ring-2 focus:ring-primary outline-none";
+const NEW = "__new__";
+const IMG = /\.(jpe?g|png|webp|gif|avif)$/i;
+
+// 파일 이름 자연 정렬 (2.jpg < 10.jpg)
+const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+
+// "ep03" / "03화" / "3" 같은 폴더 이름 → 회차 제목
+function titleFromFolder(name, no) {
+  const m = name.match(/^(?:ep|episode)?\s*0*(\d+)\s*(?:화|회)?$/i);
+  if (m) return `${Number(m[1])}화`;
+  return name.replace(/^0*\d+[\s._-]+/, "") || `${no}화`;
+}
+
+function today() {
+  const d = new Date();
+  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+}
+
+export default function ToonUpload({ user, published, setToast }) {
+  const toons = useMemo(() => published.filter((n) => n.kind === "웹툰"), [published]);
+  const [target, setTarget] = useState(toons[0]?.id || NEW);
+  const [work, setWork] = useState({ title: "", genres: [], synopsis: "" });
+  const [epTitle, setEpTitle] = useState("");
+  const [files, setFiles] = useState([]); // 한 회차의 컷
+  const [groups, setGroups] = useState([]); // 폴더로 고른 여러 회차 [{ name, files }]
+  const [busy, setBusy] = useState(null); // { done, total }
+  const one = useRef(null);
+  const folder = useRef(null);
+  const current = toons.find((n) => n.id === target);
+
+  const pickOne = (list) => {
+    setGroups([]);
+    setFiles([...list].filter((f) => IMG.test(f.name)).sort((a, b) => natural(a.name, b.name)));
+  };
+  const pickFolder = (list) => {
+    setFiles([]);
+    const by = new Map();
+    for (const f of [...list].filter((f) => IMG.test(f.name))) {
+      const parts = (f.webkitRelativePath || f.name).split("/");
+      const dir = parts.length > 2 ? parts[parts.length - 2] : parts[0];
+      if (!by.has(dir)) by.set(dir, []);
+      by.get(dir).push(f);
+    }
+    setGroups([...by.entries()].sort((a, b) => natural(a[0], b[0])).map(([name, fs]) => ({ name, files: fs.sort((a, b) => natural(a.name, b.name)) })));
+  };
+
+  const ensureWork = () => {
+    if (current) return current;
+    if (!work.title.trim()) throw new Error("새 웹툰 제목을 넣어 주세요.");
+    const novel = {
+      id: `tw-${Date.now().toString(36)}`,
+      source: "writer",
+      draftId: null,
+      title: work.title.trim(),
+      author: user?.name || "익명 작가",
+      kind: "웹툰",
+      genres: work.genres,
+      views: 0,
+      hue: Math.floor(Math.random() * 8),
+      adult: false,
+      aiAssisted: false,
+      synopsis: work.synopsis.trim(),
+      synopsisEdited: true,
+      publishedAt: today(),
+      episodes: [],
+    };
+    writeJSON(KEYS.published, [novel, ...readJSON(KEYS.published, [])]);
+    setTarget(novel.id);
+    return novel;
+  };
+
+  const upload = async () => {
+    const batches = groups.length ? groups : files.length ? [{ name: epTitle, files, single: true }] : [];
+    if (!batches.length) return setToast("올릴 그림을 골라 주세요.");
+    try {
+      const novel = ensureWork();
+      const total = batches.reduce((s, b) => s + b.files.length, 0);
+      let done = 0;
+      setBusy({ done, total });
+      let fresh = readJSON(KEYS.published, []).find((n) => n.id === novel.id);
+      let cover = fresh.coverImage || null;
+      const added = [];
+      for (const b of batches) {
+        const no = fresh.episodes.length + added.length + 1;
+        const epId = `${novel.id}-t${Date.now().toString(36)}${no}`;
+        const images = [];
+        for (let i = 0; i < b.files.length; i++) {
+          const blob = await resizeToWidth(b.files[i]);
+          const key = `${novel.id}/${epId}/${String(i + 1).padStart(3, "0")}`;
+          await putImage(key, blob);
+          images.push(`idb:${key}`);
+          if (!cover && i === 0) cover = await coverFromBlob(blob);
+          setBusy({ done: ++done, total });
+        }
+        added.push({
+          id: epId,
+          no,
+          title: (b.single ? b.name.trim() : titleFromFolder(b.name, no)) || `${no}화`,
+          images,
+          views: 0,
+          date: today(),
+        });
+      }
+      fresh = readJSON(KEYS.published, []).find((n) => n.id === novel.id);
+      const updated = { ...fresh, coverImage: cover, updatedAt: today(), episodes: [...fresh.episodes, ...added] };
+      writeJSON(KEYS.published, readJSON(KEYS.published, []).map((n) => (n.id === novel.id ? updated : n)));
+      setToast(`‘${updated.title}’에 ${added.length}화(컷 ${total}장)를 올렸어요.`);
+      setFiles([]);
+      setGroups([]);
+      setEpTitle("");
+      if (one.current) one.current.value = "";
+      if (folder.current) folder.current.value = "";
+    } catch (e) {
+      setToast(e.message.includes("Quota") ? "브라우저 저장 공간이 모자라요. 그림 수를 줄여 주세요." : e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const removeEpisode = async (ep) => {
+    if (!window.confirm(`${ep.no}화 ‘${ep.title}’을 내릴까요?`)) return;
+    await deleteImages(`${current.id}/${ep.id}/`);
+    const eps = current.episodes.filter((e) => e.id !== ep.id).map((e, i) => ({ ...e, no: i + 1 }));
+    writeJSON(KEYS.published, readJSON(KEYS.published, []).map((n) => (n.id === current.id ? { ...n, episodes: eps } : n)));
+  };
+
+  const count = groups.length ? `${groups.length}화 · 컷 ${groups.reduce((s, g) => s + g.files.length, 0)}장` : files.length ? `컷 ${files.length}장` : "";
+
+  return (
+    <div className="space-y-5">
+      <select value={target} onChange={(e) => setTarget(e.target.value)} className={field}>
+        {toons.map((n) => (
+          <option key={n.id} value={n.id}>
+            {n.title} — 지금 {n.episodes.length}화
+          </option>
+        ))}
+        <option value={NEW}>＋ 새 웹툰 만들기</option>
+      </select>
+
+      {!current && (
+        <div className="space-y-3 rounded-lg bg-muted/50 p-4">
+          <input value={work.title} onChange={(e) => setWork({ ...work, title: e.target.value })} placeholder="웹툰 제목" className={field} />
+          <div className="flex flex-wrap gap-1.5">
+            {GENRES.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setWork({ ...work, genres: work.genres.includes(g) ? work.genres.filter((x) => x !== g) : [...work.genres, g] })}
+                className={`rounded-full px-3 py-1 text-xs ${work.genres.includes(g) ? "bg-foreground text-background" : "border border-border bg-background"}`}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+          <textarea rows={3} value={work.synopsis} onChange={(e) => setWork({ ...work, synopsis: e.target.value })} placeholder="작품 소개" className={`${field} resize-y`} />
+        </div>
+      )}
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="space-y-2 rounded-xl border border-dashed border-border p-4">
+          <p className="text-sm font-bold">한 회차 올리기</p>
+          <input value={epTitle} onChange={(e) => setEpTitle(e.target.value)} placeholder="회차 제목" className={field} />
+          <input ref={one} type="file" accept="image/*" multiple hidden onChange={(e) => pickOne(e.target.files)} />
+          <button type="button" className={btnMuted} onClick={() => one.current?.click()}>
+            컷 그림 고르기 (여러 장)
+          </button>
+          <p className="text-[11px] text-muted-foreground">파일 이름 순서(01, 02, …)대로 위에서 아래로 이어 붙여요.</p>
+        </div>
+        <div className="space-y-2 rounded-xl border border-dashed border-border p-4">
+          <p className="text-sm font-bold">여러 회차 한꺼번에</p>
+          <input ref={folder} type="file" multiple hidden webkitdirectory="" directory="" onChange={(e) => pickFolder(e.target.files)} />
+          <button type="button" className={btnMuted} onClick={() => folder.current?.click()}>
+            작품 폴더 고르기
+          </button>
+          <p className="text-[11px] text-muted-foreground">
+            회차마다 하위 폴더(ep01, ep02 …)에 컷을 넣은 폴더를 고르세요. 웹툰 제작 도구(gen_webtoon.py)가 만든 폴더를 그대로 쓸 수 있어요.
+          </p>
+        </div>
+      </div>
+
+      {(files.length > 0 || groups.length > 0) && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/50 p-3 text-sm">
+          <span className="font-medium">{count} 준비됨</span>
+          {groups.length > 0 && (
+            <span className="text-xs text-muted-foreground">{groups.map((g, i) => titleFromFolder(g.name, i + 1)).slice(0, 6).join(", ")}{groups.length > 6 ? " …" : ""}</span>
+          )}
+          <button type="button" className={`${btnPrimary} ml-auto`} disabled={!!busy} onClick={upload}>
+            {busy ? `올리는 중 ${busy.done}/${busy.total}` : "연재하기"}
+          </button>
+        </div>
+      )}
+
+      {current && current.episodes.length > 0 && (
+        <div>
+          <p className="mb-2 text-sm font-bold">올린 회차</p>
+          <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-lg border border-border">
+            {current.episodes.map((ep) => (
+              <li key={ep.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                <span className="min-w-0 truncate">
+                  {ep.no}화 {ep.title} <span className="text-xs text-muted-foreground">· 컷 {ep.images?.length || 0}장</span>
+                </span>
+                <button type="button" className="text-xs text-muted-foreground hover:text-red-500" onClick={() => removeEpisode(ep)}>
+                  내리기
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="text-[11px] text-muted-foreground">
+        컷 그림은 폭 720px로 줄여 이 브라우저에 저장돼요. 백업 파일에는 그림이 들어가지 않으니 원본 그림은 따로 보관해 주세요.
+      </p>
+    </div>
+  );
+}

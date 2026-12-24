@@ -22,14 +22,24 @@
 
 > 몇일 → **며칠** · 안되요 → **안 돼요** · 갈께요 → **갈게요** · 할수있다 → **할 수 있다** · 금새 → **금세** · 설겆이 → **설거지**
 
+### 웹툰 제작과 연재
+
+예시 웹툰 3편(각 10화·50컷)은 콘티 JSON → 로컬 ComfyUI 컷 생성 → 한글 말풍선·해설 합성 순서로 만들었습니다. 작가 스튜디오의 **AI 집필 에이전트**가 이 콘티 파일을 대신 써 주고, 완성된 컷은 **웹툰 올리기**에서 한 회차씩 또는 회차 폴더째 연재할 수 있습니다. 올린 컷은 폭 720px로 줄여 브라우저(IndexedDB)에 보관되며, 첫 컷으로 표지가 자동 생성됩니다.
+
+```sh
+python scripts/gen_webtoon.py                   # 콘티(scripts/webtoons/*.json)에서 비어 있는 컷만 생성
+python scripts/gen_webtoon.py --only cat-night  # 특정 작품만
+python scripts/gen_webtoon.py --letter-only     # 그림은 두고 말풍선만 다시 합성
+```
+
 ## 화면 구성
 
 | 화면 | 경로 | 주요 기능 |
 | --- | --- | --- |
 | 첫 화면 | `/` | 실시간 인기 TOP 10, 장르별 추천 서가, 키워드 검색, 다크 모드 전환 |
 | 작품 상세 | `/novel/…`, `/work/?id=…` | 표지 배너, 줄거리, 회차 목록, 즐겨찾기, 이어 읽기 |
-| 뷰어 | `/read/?n=…&e=…` | 나눔명조·프리텐다드 글꼴 전환, 글자 크기 조절, 이전·다음 회차 이동 |
-| 작가 스튜디오 | `/studio/` | 집필실 원고 연동, 연재·업데이트, 작품 정보·표지 편집, JSON 백업·복원 |
+| 뷰어 | `/read/?n=…&e=…` | 소설은 나눔명조·프리텐다드 글꼴 전환과 글자 크기 조절, 웹툰은 세로로 이어지는 컷, 이전·다음 화 이동 |
+| 작가 스튜디오 | `/studio/` | 집필실 원고 연동, 웹툰 올리기, AI 집필 에이전트(회차·웹툰 콘티 자동 작성), 작품 정보·표지 편집, JSON 백업·복원 |
 | 맞춤법 검사기 | `/spell/` | 붙여 넣은 원고의 표기·띄어쓰기 즉시 교정 |
 | 집필실 | `/writer/` | 회차·설정 위키 통합 웹 집필 환경 |
 | 계정 · 정책 | `/login/`, `/policy/` | 로컬 작가 계정 전환 및 운영 정책 안내 |
@@ -63,9 +73,12 @@ python scripts/gen_covers.py --only 3fc6 --force   # 특정 작품만 재생성
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router 페이지와 헤더·표지·검색·맞춤법 UI 컴포넌트
 - [`src/lib/manuscript.js`](src/lib/manuscript.js): 집필실 원고 → 독자용 연재 회차 변환기
+- [`src/lib/agent.js`](src/lib/agent.js): 기획→집필→퇴고→맞춤법→요약 AI 집필 에이전트와 웹툰 콘티 작성
+- [`src/lib/imagestore.js`](src/lib/imagestore.js): 작가가 올린 웹툰 컷의 IndexedDB 저장소
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): 콘티 → 컷 그림 → 말풍선 → 회차 폴더 제작 도구와 예시 콘티
 - [`src/lib/spell.js`](src/lib/spell.js): 한국어 표기·띄어쓰기 규칙 교정 엔진
 - [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): 브라우저 `localStorage` 저장소 및 기본 예시 작품 데이터
-- [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/): 내장 웹 집필실 및 작품 표지 에셋
+- [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/): 내장 웹 집필실, 작품 표지, 웹툰 컷 에셋
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs): 정적 호스팅 호환용 RSC 산출물 경로 보정 스크립트
 
 </details>
@@ -73,4 +86,5 @@ python scripts/gen_covers.py --only 3fc6 --force   # 특정 작품만 재생성
 ## 참고 사항
 
 - 작가 계정과 연재 작품은 **현재 브라우저에만** 저장됩니다. 다른 기기나 브라우저로 옮길 때는 작가 스튜디오의 **백업 파일 만들기 / 되살리기**를 사용하세요.
+- 작가가 올린 웹툰 컷은 백업 파일에 포함되지 않으니 원본 그림은 따로 보관하세요.
 - 첫 화면의 기본 예시 작품은 레이아웃 확인용 샘플이며, 스튜디오 설정에서 숨길 수 있습니다.

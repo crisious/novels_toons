@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Cover, { KindBadge } from "./Cover";
+import ToonImage from "./ToonImage";
 import { ArrowLeftIcon, EyeIcon, HeartIcon } from "./Icons";
 import { useFavorites, useStored, useViews, readHref } from "@/lib/store";
 
@@ -31,7 +32,7 @@ export default function NovelView({ novel }) {
             <div className="mb-2 flex flex-wrap justify-center gap-1 md:justify-start">
               <KindBadge kind={novel.kind} />
               {novel.adult && <span className="rounded-full bg-[#ff3b30] px-2 py-0.5 text-[10px] font-bold">19금</span>}
-              {novel.source === "writer" && <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">집필실 연재</span>}
+              {novel.source === "writer" && novel.draftId != null && <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">집필실 연재</span>}
               {novel.aiAssisted && <span className="rounded-full bg-[#ffd200] px-2 py-0.5 text-[10px] font-bold text-black">AI 협업</span>}
             </div>
             <h1 className="text-3xl font-black leading-tight break-keep md:text-4xl">{novel.title}</h1>
@@ -97,12 +98,19 @@ export default function NovelView({ novel }) {
                 <li key={ep.id} className="border-b border-border">
                   <Link href={readHref(novel, ep)} className="group flex items-center gap-4 py-3.5 transition-colors hover:bg-muted/60">
                     <div className="relative hidden h-[54px] w-[72px] shrink-0 overflow-hidden rounded sm:block">
-                      <Cover novel={novel} showTitle={false} />
+                      {ep.images?.[0] ? (
+                        <div className="absolute inset-0 overflow-hidden">
+                          <ToonImage src={ep.images[0]} alt="" className="h-full object-cover" />
+                        </div>
+                      ) : (
+                        <Cover novel={novel} showTitle={false} />
+                      )}
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="text-[15px] font-bold group-hover:underline">
                         {ep.title}
                         {ep.label ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{ep.label}</span> : null}
+                        {ep.ai ? <span className="ml-1.5 rounded bg-[#ffd200] px-1 text-[10px] font-bold text-black align-middle">AI</span> : null}
                       </h3>
                       <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{ep.no}화</span>

@@ -10,6 +10,9 @@ import { charCount, parseManuscript, publishableEpisodes, readWriterLibrary, STA
 import { BASE_PATH } from "@/lib/base";
 import { checkNovel, countManuscriptIssues, fixNovel } from "@/lib/spell";
 import { NovelSpellPanel, SpellChecker } from "@/components/SpellPanel";
+import AgentPanel from "@/components/AgentPanel";
+import ToonUpload from "@/components/ToonUpload";
+import { deleteImages } from "@/lib/imagestore";
 
 function Card({ title, desc, children, right }) {
   return (
@@ -304,6 +307,7 @@ export default function StudioPage() {
   const remove = (n) => {
     if (!window.confirm(`‘${n.title}’ 연재를 내릴까요? 집필실에 있는 원고는 그대로예요.`)) return;
     setPublished(readJSON(KEYS.published, []).filter((x) => x.id !== n.id));
+    deleteImages(`${n.id}/`).catch(() => {});
   };
 
   const exportBackup = () => {
@@ -446,6 +450,17 @@ export default function StudioPage() {
               ))}
             </ul>
           )}
+        </Card>
+
+        <Card title="웹툰 올리기" desc="컷 그림을 골라 회차로 연재해요. 작품 폴더를 고르면 여러 회차를 한 번에 올릴 수 있어요.">
+          <ToonUpload user={user} published={published} setToast={setToast} />
+        </Card>
+
+        <Card
+          title="AI 집필 에이전트"
+          desc="작품 소개와 지난 회차를 읽고 다음 회차를 기획·집필·퇴고까지 알아서 써 줘요. 새 작품을 처음부터 시작할 수도 있어요."
+        >
+          <AgentPanel user={user} published={published} setToast={setToast} />
         </Card>
 
         <Card title="맞춤법 검사기" desc="회차 원고나 작가의 말을 붙여 넣으면 자주 틀리는 표기와 띄어쓰기를 찾아 고쳐 줘요.">
