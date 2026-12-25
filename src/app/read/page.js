@@ -7,10 +7,25 @@ import { sampleBody } from "@/lib/novels";
 import { BASE_PATH } from "@/lib/base";
 import ToonImage from "@/components/ToonImage";
 
-// 회차 읽기 화면 (/read/?n=작품&e=회차). 원본의 읽기 화면은 기록하지 못해 같은 디자인 언어로 설계함.
+// 정적 회차 JSON 캐시 (다음 화 미리 불러오기 포함)
+const EP_CACHE = new Map();
+
+async function fetchEpisodeBody(novelId, epNo) {
+  const key = `${novelId}/${epNo}`;
+  if (EP_CACHE.has(key)) return EP_CACHE.get(key);
+  const res = await fetch(`${BASE_PATH}/novels/${encodeURIComponent(novelId)}/${epNo}.json`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  EP_CACHE.set(key, data);
+  return data;
+}
+
+// 회차 읽기 화면 (/read/?n=작품&e=회차)
 export default function ReadPage() {
   const [q, setQ] = useState(null);
   const [prefs, setPrefs] = usePrefs();
+  const [loaded, setLoaded] = useState(null); // { key, paragraphs, authorComment, charCount, error }
+
   useEffect(() => {
     const read = () => {
       const p = new URLSearchParams(window.location.search);
@@ -29,9 +44,37 @@ export default function ReadPage() {
     const ep = novel.episodes[idx];
     if (!ep) return { missing: true };
     const isToon = !!ep.images?.length;
-    const paragraphs = isToon ? [] : ep.paragraphs || sampleBody(novel.id, ep.no);
-    return { novel, ep, idx, paragraphs, isToon, prev: novel.episodes[idx - 1], next: novel.episodes[idx + 1] };
+    return { novel, ep, idx, isToon, prev: novel.episodes[idx - 1], next: novel.episodes[idx + 1] };
   }, [q]);
+
+  // 외부 정적 JSON 회차 본문 불러오기
+  useEffect(() => {
+    if (!data || data.missing || data.isToon || data.ep.paragraphs || !data.ep.hasBody) {
+      setLoaded(null);
+      return;
+    }
+    const key = `${data.novel.id}/${data.ep.no}`;
+    if (EP_CACHE.has(key)) {
+      const cached = EP_CACHE.get(key);
+      setLoaded({ key, ...cached });
+      if (data.next?.hasBody) fetchEpisodeBody(data.novel.id, data.next.no).catch(() => {});
+      return;
+    }
+    let alive = true;
+    setLoaded({ key, loading: true });
+    fetchEpisodeBody(data.novel.id, data.ep.no)
+      .then((body) => {
+        if (!alive) return;
+        setLoaded({ key, ...body });
+        if (data.next?.hasBody) fetchEpisodeBody(data.novel.id, data.next.no).catch(() => {});
+      })
+      .catch(() => {
+        if (alive) setLoaded({ key, error: true });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [data]);
 
   useEffect(() => {
     if (!data || data.missing) return;
@@ -54,7 +97,23 @@ export default function ReadPage() {
       </main>
     );
   }
-  const { novel, ep, paragraphs, isToon, prev, next } = data;
+  const { novel, ep, isToon, prev, next } = data;
+  const currentKey = `${novel.id}/${ep.no}`;
+  const external = loaded?.key === currentKey ? loaded : null;
+  const isLoading = Boolean(ep.hasBody && !ep.paragraphs && (!external || external.loading));
+  const paragraphs = isToon
+    ? []
+    : ep.paragraphs
+      ? ep.paragraphs
+      : ep.hasBody
+        ? external?.paragraphs || []
+        : sampleBody(novel.id, ep.no);
+  const authorComment = ep.authorComment || external?.authorComment || "";
+  const charCount =
+    external?.charCount ||
+    ep.charCount ||
+    paragraphs.reduce((acc, p) => acc + (typeof p === "string" ? p.length : 0), 0);
+  const isFinal = Boolean(novel.completed && !next);
   const size = prefs.fontSize || 18;
   const serif = prefs.serif ?? true;
   const go = (target) => {
@@ -76,32 +135,34 @@ export default function ReadPage() {
               {ep.no}화 {ep.title}
             </p>
           </div>
-          {!isToon && <div className="flex items-center gap-1 text-sm">
-            <button
-              type="button"
-              onClick={() => setPrefs({ ...prefs, serif: !serif })}
-              className="px-2.5 py-1 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
-              title="글꼴 바꾸기"
-            >
-              {serif ? "명조" : "고딕"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPrefs({ ...prefs, fontSize: Math.max(14, size - 1) })}
-              className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
-              aria-label="글자 작게"
-            >
-              가-
-            </button>
-            <button
-              type="button"
-              onClick={() => setPrefs({ ...prefs, fontSize: Math.min(26, size + 1) })}
-              className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
-              aria-label="글자 크게"
-            >
-              가+
-            </button>
-          </div>}
+          {!isToon && (
+            <div className="flex items-center gap-1 text-sm">
+              <button
+                type="button"
+                onClick={() => setPrefs({ ...prefs, serif: !serif })}
+                className="px-2.5 py-1 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
+                title="글꼴 바꾸기"
+              >
+                {serif ? "명조" : "고딕"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrefs({ ...prefs, fontSize: Math.max(14, size - 1) })}
+                className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
+                aria-label="글자 작게"
+              >
+                가-
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrefs({ ...prefs, fontSize: Math.min(26, size + 1) })}
+                className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition"
+                aria-label="글자 크게"
+              >
+                가+
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -109,12 +170,14 @@ export default function ReadPage() {
         <header className="mb-12 text-center">
           <p className="text-sm font-medium text-primary mb-2">
             {ep.no}화{ep.label ? ` · ${ep.label}` : ""}
+            {isFinal ? " · 완결" : ""}
           </p>
           <h1 className="text-3xl md:text-4xl font-bold break-keep">{ep.title}</h1>
           <p className="mt-3 text-sm text-muted-foreground">
             {novel.author} · {ep.date}
+            {!isToon && charCount > 0 ? ` · 약 ${charCount.toLocaleString("en-US")}자` : ""}
           </p>
-          {novel.source === "seed" && !isToon && (
+          {novel.source === "seed" && !isToon && !ep.hasBody && !ep.paragraphs && (
             <p className="mt-6 inline-block text-xs text-muted-foreground bg-muted rounded-full px-3 py-1">
               예시 작품이에요. 본문은 화면 확인용 예문입니다.
             </p>
@@ -128,24 +191,33 @@ export default function ReadPage() {
             {novel.aiAssisted && <p className="mt-4 text-center text-xs text-muted-foreground">이 회차의 그림은 AI의 도움을 받아 만들었어요.</p>}
           </div>
         )}
-        <div
-          className={`reader-body leading-[1.9] ${serif ? "font-serif" : "font-sans"}`}
-          style={{ fontSize: `${size}px` }}
-        >
-          {paragraphs.map((p, i) =>
-            typeof p === "object" ? (
-              <div key={i} className="my-10 text-center text-muted-foreground tracking-[0.5em]">
-                * * *
-              </div>
-            ) : (
-              <p key={i}>{p}</p>
-            ),
-          )}
-        </div>
-        {ep.authorComment && (
+        {isLoading ? (
+          <div className="py-20 text-center text-sm text-muted-foreground">원고를 불러오는 중이에요…</div>
+        ) : external?.error ? (
+          <div className="py-20 text-center text-sm text-muted-foreground">원고를 불러오지 못했어요. 새로고침해 주세요.</div>
+        ) : (
+          <div
+            className={`reader-body leading-[1.9] ${serif ? "font-serif" : "font-sans"}`}
+            style={{ fontSize: `${size}px` }}
+          >
+            {paragraphs.map((p, i) =>
+              typeof p === "object" ? (
+                <div key={i} className="my-10 text-center text-muted-foreground tracking-[0.5em]">
+                  * * *
+                </div>
+              ) : (
+                <p key={i}>{p}</p>
+              ),
+            )}
+          </div>
+        )}
+        {isFinal && !isLoading && (
+          <p className="mt-14 text-center text-sm font-bold tracking-[0.35em] text-muted-foreground">— 완 결 —</p>
+        )}
+        {authorComment && (
           <aside className="mt-12 p-6 rounded-xl bg-muted/60 border border-border">
             <p className="text-sm font-bold mb-2">작가의 말</p>
-            <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{ep.authorComment}</p>
+            <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{authorComment}</p>
           </aside>
         )}
         <nav className="mt-16 grid grid-cols-2 gap-4">
@@ -179,7 +251,7 @@ export default function ReadPage() {
               href={novelHref(novel)}
               className="p-5 rounded-xl border border-dashed border-border text-right text-muted-foreground hover:border-primary transition"
             >
-              <span className="block text-xs mb-1">마지막 회차예요</span>
+              <span className="block text-xs mb-1">{novel.completed ? "완결 화예요" : "마지막 회차예요"}</span>
               <span className="block font-bold">회차 목록으로</span>
             </Link>
           )}

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import Cover, { KindBadge } from "./Cover";
 import ToonImage from "./ToonImage";
 import { ArrowLeftIcon, EyeIcon, HeartIcon } from "./Icons";
@@ -9,9 +10,11 @@ export default function NovelView({ novel }) {
   const [favs, setFavs] = useFavorites();
   const [views] = useViews();
   const [lastRead] = useStored("mn_last_read", {});
+  const [desc, setDesc] = useState(false);
   const fav = favs.includes(novel.id);
   const totalViews = (novel.views || 0) + (views[novel.id] || 0);
   const eps = novel.episodes;
+  const shownEps = desc ? [...eps].reverse() : eps;
   const last = lastRead[novel.id] && eps.find((e) => e.id === lastRead[novel.id]);
   const first = last || eps[0];
 
@@ -24,18 +27,19 @@ export default function NovelView({ novel }) {
           <Cover novel={novel} showTitle={false} />
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/70" />
-        <div className="relative mx-auto flex max-w-[934px] flex-col items-center gap-6 px-4 py-10 md:flex-row md:items-end md:gap-8 md:px-0">
+        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 py-10 md:flex-row md:items-end md:gap-8 md:px-0">
           <div className="relative aspect-[2/3] w-44 shrink-0 overflow-hidden rounded-lg shadow-2xl md:w-[200px]">
             <Cover novel={novel} showTitle={false} />
           </div>
           <div className="min-w-0 flex-1 text-center md:text-left">
             <div className="mb-2 flex flex-wrap justify-center gap-1 md:justify-start">
               <KindBadge kind={novel.kind} />
+              {novel.completed && <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">완결</span>}
               {novel.adult && <span className="rounded-full bg-[#ff3b30] px-2 py-0.5 text-[10px] font-bold">19금</span>}
               {novel.source === "writer" && novel.draftId != null && <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">집필실 연재</span>}
               {novel.aiAssisted && <span className="rounded-full bg-[#ffd200] px-2 py-0.5 text-[10px] font-bold text-black">AI 협업</span>}
             </div>
-            <h1 className="text-3xl font-black leading-tight break-keep md:text-4xl">{novel.title}</h1>
+            <h1 className="text-3xl font-black leading-tight break-keep md:text-5xl">{novel.title}</h1>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-white/80 md:justify-start">
               <p className="font-medium text-white">{novel.author}</p>
               <span className="opacity-50">·</span>
@@ -44,7 +48,7 @@ export default function NovelView({ novel }) {
                 {totalViews.toLocaleString("en-US")}회 조회
               </span>
               <span className="opacity-50">·</span>
-              <span>{eps.length}화</span>
+              <span>{novel.completed ? `총 ${eps.length}화 완결` : `${eps.length}화`}</span>
             </div>
             {genres.length > 0 && <p className="mt-1 text-xs text-white/60">{genres.slice(0, 4).join(" · ")}</p>}
             <div className="mt-5 flex flex-wrap justify-center gap-2 md:justify-start">
@@ -74,54 +78,67 @@ export default function NovelView({ novel }) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[934px] px-4 py-8 md:px-0">
+      <div className="mx-auto max-w-4xl px-4 py-10 md:px-0">
         {novel.synopsis && (
-          <section className="mb-10">
-            <h2 className="mb-3 text-base font-bold">작품 소개</h2>
-            <p className="whitespace-pre-wrap rounded-lg bg-muted px-5 py-4 text-[15px] leading-relaxed text-foreground/80">{novel.synopsis}</p>
+          <section className="mb-12">
+            <h2 className="mb-3 text-xl font-bold">줄거리</h2>
+            <p className="whitespace-pre-wrap text-lg leading-relaxed text-foreground/80 md:text-[20px]">{novel.synopsis}</p>
           </section>
         )}
         <section>
-          <div className="mb-2 flex items-end justify-between">
-            <h2 className="text-base font-bold">
-              전체 <span className="text-muted-foreground">{eps.length}</span>
-            </h2>
-            <Link href="/" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-              <ArrowLeftIcon size={12} /> 작품 목록
-            </Link>
+          <div className="mb-5 flex items-center justify-between">
+            <div className="flex items-baseline gap-2">
+              <h2 className="text-xl font-bold">회차 목록</h2>
+              <span className="text-sm font-medium text-muted-foreground">총 {eps.length}화</span>
+            </div>
+            <div className="flex items-center gap-3">
+              {eps.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setDesc((d) => !d)}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  {desc ? "1화부터 보기" : "최신화부터 보기"}
+                </button>
+              )}
+              <Link href="/" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+                <ArrowLeftIcon size={12} /> 작품 목록
+              </Link>
+            </div>
           </div>
           {eps.length === 0 ? (
             <p className="py-10 text-center text-muted-foreground">아직 올라온 회차가 없어요.</p>
           ) : (
-            <ul className="border-t border-foreground/80">
-              {eps.map((ep) => (
-                <li key={ep.id} className="border-b border-border">
-                  <Link href={readHref(novel, ep)} className="group flex items-center gap-4 py-3.5 transition-colors hover:bg-muted/60">
-                    <div className="relative hidden h-[54px] w-[72px] shrink-0 overflow-hidden rounded sm:block">
-                      {ep.images?.[0] ? (
-                        <div className="absolute inset-0 overflow-hidden">
-                          <ToonImage src={ep.images[0]} alt="" className="h-full object-cover" />
-                        </div>
-                      ) : (
-                        <Cover novel={novel} showTitle={false} />
-                      )}
-                    </div>
+            <ul className="space-y-3">
+              {shownEps.map((ep) => (
+                <li key={ep.id}>
+                  <Link
+                    href={readHref(novel, ep)}
+                    className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-5 transition-colors hover:border-foreground/30 hover:bg-muted/40"
+                  >
+                    {ep.images?.[0] && (
+                      <div className="relative hidden h-[56px] w-[76px] shrink-0 overflow-hidden rounded sm:block">
+                        <ToonImage src={ep.images[0]} alt="" className="h-full object-cover" />
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[15px] font-bold group-hover:underline">
-                        {ep.title}
-                        {ep.label ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{ep.label}</span> : null}
+                      <p className="text-xs font-bold text-primary">
+                        {ep.no}화
+                        {ep.label ? <span className="ml-1.5 font-normal text-muted-foreground">{ep.label}</span> : null}
                         {ep.ai ? <span className="ml-1.5 rounded bg-[#ffd200] px-1 text-[10px] font-bold text-black align-middle">AI</span> : null}
-                      </h3>
-                      <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{ep.no}화</span>
-                        <span>{ep.date}</span>
-                        <span className="flex items-center gap-0.5">
-                          <EyeIcon size={12} />
-                          {(ep.views + (views[ep.id] || 0)).toLocaleString("en-US")}
-                        </span>
                       </p>
+                      <h3 className="mt-1 text-lg font-bold group-hover:underline break-keep">
+                        {ep.title}
+                      </h3>
                     </div>
-                    <span className="shrink-0 rounded-full border border-border px-3 py-1 text-xs font-bold">무료</span>
+                    <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+                      {ep.charCount ? <span className="hidden sm:inline">약 {ep.charCount.toLocaleString("en-US")}자</span> : null}
+                      <span className="flex items-center gap-1">
+                        <EyeIcon size={13} />
+                        {(ep.views + (views[ep.id] || 0)).toLocaleString("en-US")}
+                      </span>
+                      <span className="hidden sm:inline">{ep.date}</span>
+                    </div>
                   </Link>
                 </li>
               ))}

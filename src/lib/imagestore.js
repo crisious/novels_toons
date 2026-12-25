@@ -80,3 +80,34 @@ export function coverFromBlob(blob) {
     img.src = URL.createObjectURL(blob);
   });
 }
+
+// 저장된 그림 전부(또는 앞글자가 같은 것만)를 [키, blob] 목록으로 — 백업용
+export async function listImages(prefix = "") {
+  const db = await open();
+  return new Promise((resolve, reject) => {
+    const out = [];
+    const store = db.transaction(STORE).objectStore(STORE);
+    const range = prefix ? IDBKeyRange.bound(prefix, prefix + "\uffff") : undefined;
+    const req = store.openCursor(range);
+    req.onsuccess = () => {
+      const c = req.result;
+      if (!c) return resolve(out);
+      out.push([c.key, c.value]);
+      c.continue();
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export const blobToDataURL = (blob) =>
+  new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+
+export const dataURLToBlob = async (url) => (await fetch(url)).blob();
+
+// 한 장만 지우기 (컷 하나 빼기)
+export const deleteImage = (key) => tx("readwrite", (s) => s.delete(key));
