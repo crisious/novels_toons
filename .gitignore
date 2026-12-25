@@ -1,0 +1,9 @@
+node_modules
+.cache
+.next
+out
+public/type.woff2
+.qa
+public/covers/*.svg
+public/font.css
+public/Pretendard-License.txt
