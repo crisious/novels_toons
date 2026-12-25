@@ -34,13 +34,17 @@ function matches(n, tab) {
   return n.genres.includes(tab);
 }
 
-// 왼쪽 위 작은 표시들 (연재 중·새 작품·19금)
+// 왼쪽 위 작은 표시들 (연재 중·완결·새 작품·19금)
 function Badges({ novel, rank }) {
   const fresh = novel.source === "writer";
   return (
     <>
       <div className="pointer-events-none absolute left-1 top-1 flex gap-0.5">
-        <span className="rounded-full bg-black/80 px-1.5 py-px text-[10px] font-bold leading-[14px] text-[#ffd200]">◷ 연재</span>
+        {novel.completed ? (
+          <span className="rounded-full bg-black/80 px-1.5 py-px text-[10px] font-bold leading-[14px] text-[#34d399]">완결</span>
+        ) : (
+          <span className="rounded-full bg-black/80 px-1.5 py-px text-[10px] font-bold leading-[14px] text-[#ffd200]">◷ 연재</span>
+        )}
         {(fresh || (rank && rank <= 3)) && (
           <span className="rounded-full bg-[#ff3b30] px-1.5 py-px text-[10px] font-bold leading-[14px] text-white">{fresh ? "NEW" : "UP"}</span>
         )}
@@ -62,7 +66,7 @@ export function TallCard({ novel, rank, sub }) {
       <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
       <Badges novel={novel} rank={rank} />
       <div className="absolute inset-x-0 bottom-0 px-2 pb-2.5 text-center text-white">
-        <p className="line-clamp-2 text-[15px] font-bold leading-5 break-keep md:text-base">{novel.title}</p>
+        <p className="line-clamp-2 text-[15px] font-bold leading-5 break-keep [overflow-wrap:anywhere] md:text-base">{novel.title}</p>
         <p className="mt-1 text-[10px] text-white/80">{sub ?? shortViews(novel.views)}</p>
         {rank && (
           <span className="mt-1.5 inline-flex min-w-7 items-center justify-center rounded-full bg-white px-2 text-[11px] font-bold leading-4 text-black">{rank}</span>
@@ -82,8 +86,10 @@ function SmallCard({ novel }) {
         </div>
         <Badges novel={novel} />
       </div>
-      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] break-keep">{novel.title}</p>
-      <p className="mt-0.5 text-xs text-muted-foreground">{novel.kind === "웹툰" ? "웹툰" : "웹소설"}</p>
+      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] break-keep [overflow-wrap:anywhere]">{novel.title}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {novel.kind === "웹툰" ? "웹툰" : novel.completed ? "웹소설 · 완결" : "웹소설"}
+      </p>
     </Link>
   );
 }

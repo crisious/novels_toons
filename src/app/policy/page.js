@@ -16,7 +16,7 @@ export default function PolicyPage() {
         </div>
         <div className="p-8 rounded-2xl bg-card border border-border shadow-sm space-y-8">
           <section className="space-y-3">
-            <h2 className="text-xl font-bold flex items-center gap-2">🤖 AI 협업 작품에 대하여</h2>
+            <h2 className="text-xl font-bold flex items-center gap-2">🤖 AI 창작물에 대하여</h2>
             <p className="leading-relaxed text-muted-foreground">
               Novels&amp;Toons는 집필실에서 쓴 이야기를 연재하는 개인 서재예요.
               <br />

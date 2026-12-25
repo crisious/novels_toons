@@ -73,6 +73,11 @@ export function TypeBadges({ novel }) {
   return (
     <div className="flex flex-wrap gap-1">
       <KindBadge kind={novel.kind} />
+      {novel.completed && (
+        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold shadow-sm bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+          완결
+        </span>
+      )}
       {novel.adult && (
         <span className="rounded bg-primary/10 px-1.5 py-px text-[10px] font-medium leading-none tracking-[-0.01em] text-primary inline-flex items-center">
           19금

@@ -30,8 +30,8 @@ export default function Header() {
   };
   return (
     <>
-      <header className="sticky top-0 z-40 bg-background">
-        <div className="mx-auto flex max-w-[1154px] flex-wrap items-center gap-x-10 gap-y-3 px-4 pt-5 pb-3 md:h-24 md:flex-nowrap md:py-0">
+      <header className="sticky top-0 z-40 bg-background px-4 py-6 md:px-8">
+        <div className="mx-auto flex max-w-[1154px] flex-wrap items-center gap-x-10 gap-y-3 md:h-12 md:flex-nowrap">
           <h1 className="shrink-0 text-[22px] font-black tracking-[-0.04em]">
             <Link href="/" className="flex items-center gap-1.5">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-foreground text-[13px] font-black text-background">N</span>

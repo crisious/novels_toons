@@ -39,10 +39,10 @@ python scripts/gen_webtoon.py --letter-only     # 그림은 두고 말풍선만 
 | 첫 화면 | `/` | 실시간 인기 TOP 10, 장르별 추천 서가, 키워드 검색, 다크 모드 전환 |
 | 작품 상세 | `/novel/…`, `/work/?id=…` | 표지 배너, 줄거리, 회차 목록, 즐겨찾기, 이어 읽기 |
 | 뷰어 | `/read/?n=…&e=…` | 소설은 나눔명조·프리텐다드 글꼴 전환과 글자 크기 조절, 웹툰은 세로로 이어지는 컷, 이전·다음 화 이동 |
-| 작가 스튜디오 | `/studio/` | 집필실 원고 연동, 웹툰 올리기, AI 집필 에이전트(회차·웹툰 콘티 자동 작성), 작품 정보·표지 편집, JSON 백업·복원 |
+| 작가 스튜디오 | `/studio/` | 집필실 원고 연동, Markdown(.md·.txt) 원고를 서식에 맞춰 집필실 JSON으로 바꿔 바로 연재, 사이트에서 바로 새 웹소설 시작, 회차 관리(새 회차 쓰기·고치기·순서 바꾸기·내리기), 웹툰 올리기와 컷 편집, AI 집필 에이전트(연결 시험·초안 보관), 작품 정보·표지·완결 표시, 웹툰 그림까지 담는 JSON 백업·복원 |
 | 맞춤법 검사기 | `/spell/` | 붙여 넣은 원고의 표기·띄어쓰기 즉시 교정 |
 | 집필실 | `/writer/` | 회차·설정 위키 통합 웹 집필 환경 |
-| 계정 · 정책 | `/login/`, `/policy/` | 로컬 작가 계정 전환 및 운영 정책 안내 |
+| 계정 · 정책 | `/login/`, `/policy/` | 필명·비밀번호 확인·정책 동의를 거치는 계정 만들기, 로그인(소금값을 섞은 PBKDF2 저장), 비밀번호 바꾸기·계정 지우기, 계정별 작품 관리, 운영 정책 안내 |
 
 ## 로컬 빌드 및 표지 생성
 
@@ -58,6 +58,16 @@ GitHub Pages처럼 하위 경로에서 호스팅할 때는 `NEXT_PUBLIC_BASE_PAT
 
 ```sh
 NEXT_PUBLIC_BASE_PATH=/novels_toons npm run build
+```
+
+작가 스튜디오 기능 시험은 headless Chrome으로 돌립니다. 가짜 AI 서버와 정적 서버를 시험 안에서 띄웠다가 닫습니다.
+
+```sh
+node scripts/e2e/studio-e2e.mjs local          # 로그인·연재·웹툰·AI 에이전트·백업 (out/ 폴더 기준)
+node scripts/e2e/studio-manage-e2e.mjs         # 회차 관리·웹툰 컷 편집·그림 포함 백업
+node scripts/e2e/account-e2e.mjs               # 계정 만들기·로그인·비밀번호 바꾸기·계정 지우기·계정별 작품
+node scripts/e2e/md-import-e2e.mjs             # MD 원고 → 집필실 JSON 변환·바로 연재·다시 올려 업데이트·집필실로 보내기
+node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # 배포된 사이트
 ```
 
 <details>

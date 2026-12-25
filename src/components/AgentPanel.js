@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { AGENT_KEY, DEFAULT_SETTINGS, PROVIDERS, draftSynopsis, textOf, writeEpisode, writeStoryboard } from "@/lib/agent";
+import { AGENT_KEY, DEFAULT_SETTINGS, PROVIDERS, callLLM, draftSynopsis, textOf, writeEpisode, writeStoryboard } from "@/lib/agent";
 import { GENRES } from "@/lib/novels";
 import { KEYS, readJSON, useStored, writeJSON } from "@/lib/store";
 
@@ -25,7 +25,12 @@ function StepRow({ s }) {
   );
 }
 
-export default function AgentPanel({ user, published, setToast }) {
+const DRAFTS_KEY = "mn_agent_drafts";
+const NO_DRAFTS = [];
+
+export default function AgentPanel({ user, published: all, setToast }) {
+  // 웹툰은 글 회차를 이어 쓰지 않는다 (콘티 만들기에는 고를 수 있게 따로 둔다)
+  const published = all.filter((n) => n.kind !== "웹툰");
   const [settings, setSettings] = useStored(AGENT_KEY, DEFAULT_SETTINGS);
   const s = { ...DEFAULT_SETTINGS, ...settings };
   const set = (patch) => setSettings({ ...s, ...patch });
@@ -37,7 +42,10 @@ export default function AgentPanel({ user, published, setToast }) {
   const [autoPublish, setAutoPublish] = useState(false);
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState([]);
-  const [drafts, setDrafts] = useState([]); // { novelId, novelTitle, ep, published }
+  // 초안은 이 브라우저에 남겨 둔다 (화면을 닫아도 사라지지 않게) { novelId, novelTitle, ep, published }
+  const [drafts, saveDrafts] = useStored(DRAFTS_KEY, NO_DRAFTS);
+  const setDrafts = (fn) => saveDrafts((old) => (typeof fn === "function" ? fn(old || []) : fn));
+  const [probe, setProbe] = useState(null); // 연결 시험 결과
   const [open, setOpen] = useState(null);
   const [boardEps, setBoardEps] = useState(10);
   const abort = useRef(null);
@@ -57,7 +65,7 @@ export default function AgentPanel({ user, published, setToast }) {
     if (!novel) return setToast("작품을 찾지 못했어요.");
     const ep = { ...d.ep, no: novel.episodes.length + 1 };
     saveNovel({ ...novel, aiAssisted: true, updatedAt: ep.date, episodes: [...novel.episodes, ep] });
-    setDrafts((all) => all.map((x) => (x === d ? { ...x, published: true } : x)));
+    setDrafts((all) => all.map((x) => (x.ep.id === d.ep.id ? { ...x, published: true } : x)));
     setToast(`‘${novel.title}’ ${ep.no}화를 연재했어요.`);
   };
 
@@ -89,6 +97,7 @@ export default function AgentPanel({ user, published, setToast }) {
           draftId: null,
           title: newWork.title.trim(),
           author: user?.name || "익명 작가",
+          owner: user?.email,
           kind: "소설",
           genres: newWork.genres,
           views: 0,
@@ -164,6 +173,31 @@ export default function AgentPanel({ user, published, setToast }) {
 
   const ready = (prov.needsKey ? !!s.apiKey : true) && (s.provider === "anthropic" || !!s.model);
 
+  // AI 연결 시험: 짧은 질문 하나를 보내 답이 오는지 본다 (15초 안에)
+  const testConnection = async () => {
+    setProbe({ status: "run" });
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const out = await callLLM(s, "한 단어로만 답합니다.", "연결 시험입니다. ‘좋아요’라고만 답하세요.", { maxTokens: 20, signal: ctrl.signal });
+      setProbe({ status: "ok", text: out.trim().slice(0, 40) || "(빈 답)" });
+    } catch (e) {
+      const local = /localhost|127\.0\.0\.1|192\.168\./.test(s.baseUrl || "");
+      const why =
+        e.name === "AbortError"
+          ? "15초 안에 답이 없어요."
+          : e.message === "Failed to fetch"
+            ? "서버에 닿지 못했어요."
+            : e.message;
+      setProbe({
+        status: "error",
+        text: `${why}${local ? " 로컬 서버라면 브라우저가 묻는 ‘로컬 네트워크 접근’을 허용하고, Ollama는 OLLAMA_ORIGINS=* 로 켜 주세요." : ""}`,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* 1. AI 연결 */}
@@ -206,6 +240,13 @@ export default function AgentPanel({ user, published, setToast }) {
             <span className="mb-1 block text-xs text-muted-foreground">API 키 {prov.needsKey ? "" : "(로컬 서버면 비워 두세요)"}</span>
             <input type="password" autoComplete="off" value={s.apiKey} onChange={(e) => set({ apiKey: e.target.value })} placeholder="sk-..." className={field} />
           </label>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" className={btnMuted} disabled={!ready || probe?.status === "run"} onClick={testConnection}>
+            {probe?.status === "run" ? "확인 중…" : "연결 시험"}
+          </button>
+          {probe?.status === "ok" && <span className="text-xs font-bold text-emerald-600">연결됐어요 · 답: {probe.text}</span>}
+          {probe?.status === "error" && <span className="text-xs text-red-500">{probe.text}</span>}
         </div>
         <p className="text-[11px] text-muted-foreground">
           키는 이 브라우저에만 저장되고, 글을 쓸 때 고른 AI 서비스로만 바로 보내져요. 사용 요금은 그 서비스 계정으로 청구돼요.
@@ -344,7 +385,7 @@ export default function AgentPanel({ user, published, setToast }) {
                     <button type="button" className={btnPrimary} onClick={() => publishDraft(d)}>
                       연재하기
                     </button>
-                    <button type="button" className={`${btnMuted} hover:text-red-500`} onClick={() => setDrafts((all) => all.filter((x) => x !== d))}>
+                    <button type="button" className={`${btnMuted} hover:text-red-500`} onClick={() => setDrafts((all) => all.filter((x) => x.ep.id !== d.ep.id))}>
                       버리기
                     </button>
                   </>
@@ -358,7 +399,7 @@ export default function AgentPanel({ user, published, setToast }) {
             </div>
           ))}
           <p className="text-[11px] text-muted-foreground">
-            초안은 이 화면을 닫으면 사라져요. 마음에 드는 회차는 ‘연재하기’로 올려 두세요. 연재한 회차는 작품 페이지에서 ‘AI 협업’ 표시와 함께 보여요.
+            초안은 이 브라우저에 남아 있어요. 마음에 드는 회차는 ‘연재하기’로 올리고, 연재한 뒤에도 ‘연재 중인 작품 → 회차 관리’에서 고칠 수 있어요. 연재한 회차는 작품 페이지에서 ‘AI 협업’ 표시와 함께 보여요.
           </p>
         </div>
       )}

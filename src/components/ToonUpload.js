@@ -63,6 +63,7 @@ export default function ToonUpload({ user, published, setToast }) {
       draftId: null,
       title: work.title.trim(),
       author: user?.name || "익명 작가",
+      owner: user?.email,
       kind: "웹툰",
       genres: work.genres,
       views: 0,
@@ -218,7 +219,7 @@ export default function ToonUpload({ user, published, setToast }) {
         </div>
       )}
       <p className="text-[11px] text-muted-foreground">
-        컷 그림은 폭 720px로 줄여 이 브라우저에 저장돼요. 백업 파일에는 그림이 들어가지 않으니 원본 그림은 따로 보관해 주세요.
+        컷 그림은 폭 720px로 줄여 이 브라우저에 저장돼요. 다른 기기로 옮길 땐 사이트 설정의 백업 파일(그림 포함)을 쓰세요. 올린 회차의 제목·컷 순서는 위 ‘연재 중인 작품 → 회차 관리’에서 고쳐요.
       </p>
     </div>
   );

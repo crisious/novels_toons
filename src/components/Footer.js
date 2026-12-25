@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FooterAccount from "./FooterAccount";
 
 export default function Footer() {
   return (
@@ -8,7 +9,7 @@ export default function Footer() {
           <li><Link href="/policy/" className="font-bold text-foreground">이용약관 · 운영 정책</Link></li>
           <li><Link href="/spell/">맞춤법 검사기</Link></li>
           <li><Link href="/studio/">작가 스튜디오</Link></li>
-          <li><Link href="/login/">로그인</Link></li>
+          <FooterAccount />
         </ul>
         <p className="leading-5">
           Novels&amp;Toons는 집필실에서 쓴 웹소설·웹툰을 연재하는 개인 서재입니다. AI의 도움을 받은 작품도 함께 연재해요.
