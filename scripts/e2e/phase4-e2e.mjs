@@ -99,7 +99,8 @@ try {
       "작품 상세 SEO 메타 태그(description · og:title · og:image · twitter · canonical)",
       meta.description.includes(SEED_NOVEL.author) &&
         meta.ogTitle.includes(SEED_NOVEL.title) &&
-        meta.ogImage === `${SITE_URL}/covers/${SEED_NOVEL_ID}.jpg` &&
+        meta.ogImage === `${SITE_URL}/og/${SEED_NOVEL_ID}.jpg` &&
+        existsSync(join(OUT_DIR, "og", `${SEED_NOVEL_ID}.jpg`)) &&
         meta.twitterCard === "summary_large_image" &&
         meta.canonical === `${SITE_URL}/novel/${SEED_NOVEL_ID}/`,
       JSON.stringify(meta),

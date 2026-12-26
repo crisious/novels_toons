@@ -112,7 +112,7 @@ python scripts/gen_covers.py --force               # Regenerate all covers
 python scripts/gen_covers.py --only archive-of-ash-crown --force   # Regenerate a specific title
 ```
 
-The novel covers currently online are temporary typographic covers rendered with headless Chrome (`npm run covers:temp`). Replace a file under the same name to swap it.
+The novel covers currently online are temporary symbol covers rendered with headless Chrome (`npm run covers:temp`). To swap one, replace the file under the same name, then run `npm run covers:temp -- --og-only` to refresh the link preview images (`public/og/`).
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router pages and header, cover, search, spell-check, account, and episode-management UI components
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js): Converters from Writing Room and Markdown (`.md` / `.txt`) manuscripts to reader-ready episodes

@@ -196,6 +196,8 @@ export function validateCatalog({ works = OFFICIAL_WORKS, rootDir = DEFAULT_ROOT
     checkWork(work, fail);
     if (checkImage(`/covers/${work.id}.jpg`, `[${work.id}] 표지`, waiting)) stats.coversReady += 1;
 
+    if (isPublic && work.ogImage) checkImage(work.ogImage, `[${work.id}] 링크 미리보기`);
+
     const biblePath = join(rootDir, "docs", "bibles", `${work.id}.json`);
     if (existsSync(biblePath)) {
       const bible = readJson(biblePath);

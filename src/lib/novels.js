@@ -48,6 +48,7 @@ export const OFFICIAL_WORKS = CATALOG.map((w) => ({
   synopsis: w.synopsis,
   source: "official",
   cover: `/covers/${w.id}.jpg`,
+  ogImage: `/og/${w.id}.jpg`,
   episodes: NOVEL_EPISODES[w.id] || [],
 }));
 
@@ -105,6 +106,7 @@ const TOON_SEEDS = TOONS.map((t) => {
     synopsis: meta.synopsis || "",
     source: "official",
     cover: meta.cover !== undefined ? meta.cover : `/covers/${t.id}.jpg`,
+    ...(CATALOG_BY_ID.has(t.id) && t.cover === undefined ? { ogImage: `/og/${t.id}.jpg` } : {}),
     episodes: (t.episodes || []).map((e) => ({
       id: e.id || `${t.id}-ep${e.no}`,
       no: e.no,

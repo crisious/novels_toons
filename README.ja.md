@@ -112,7 +112,7 @@ python scripts/gen_covers.py --force               # すべての表紙を再生
 python scripts/gen_covers.py --only archive-of-ash-crown --force   # 指定作品のみ再生成
 ```
 
-現在公開中の小説の表紙は、ヘッドレス Chrome で描いた仮の表紙です（`npm run covers:temp`）。同じファイル名で置き換えれば差し替わります。
+現在公開中の小説の表紙は、ヘッドレス Chrome で描いた仮の表紙です（`npm run covers:temp`）。同じファイル名で置き換えてから `npm run covers:temp -- --og-only` を実行すると、リンクプレビュー画像（`public/og/`）も更新されます。
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/)：Next.js App Router ページおよびヘッダー・表紙・検索・スペルチェック・アカウント・エピソード管理 UI コンポーネント
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js)：執筆室原稿および Markdown（`.md`・`.txt`）→ 読者向け連載エピソード変換器

@@ -112,7 +112,7 @@ python scripts/gen_covers.py --force               # 전체 표지 재생성
 python scripts/gen_covers.py --only archive-of-ash-crown --force   # 특정 작품만 재생성
 ```
 
-지금 공개 중인 소설 표지는 헤드리스 Chrome으로 그린 임시 표지입니다(`npm run covers:temp`). 같은 파일 이름으로 바꾸면 교체됩니다.
+지금 공개 중인 소설 표지는 헤드리스 Chrome으로 그린 임시 표지입니다(`npm run covers:temp`). 같은 파일 이름으로 바꾼 뒤 `npm run covers:temp -- --og-only`를 실행하면 링크 미리보기 그림(`public/og/`)까지 교체됩니다.
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router 페이지와 헤더·표지·검색·맞춤법·계정·회차 관리 UI 컴포넌트
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js): 집필실 원고 및 Markdown(`.md`·`.txt`) → 독자용 연재 회차 변환기

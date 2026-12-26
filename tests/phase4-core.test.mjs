@@ -404,6 +404,7 @@ describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
     });
     assert.equal(novelMeta.alternates.canonical, `${SITE_URL}/novel/${allSeedIds[0]}/`);
     assert.equal(novelMeta.openGraph.images[0].url, `${SITE_URL}/covers/${allSeedIds[0]}.jpg`);
+    assert.equal(buildNovelMetadata({ id: "a", title: "가", cover: "/covers/a.jpg", ogImage: "/og/a.jpg" }).openGraph.images[0].url, `${SITE_URL}/og/a.jpg`);
     assert.equal(novelMeta.twitter.card, "summary_large_image");
     assert.ok(buildNovelDescription({ author: "작가A", genres: ["SF"], synopsis: "우주 이야기" }).includes("작가A"));
   });

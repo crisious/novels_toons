@@ -112,7 +112,7 @@ python scripts/gen_covers.py --force               # 重新生成全部封面
 python scripts/gen_covers.py --only archive-of-ash-crown --force   # 仅重新生成指定作品封面
 ```
 
-目前公开的小说封面是用无头 Chrome 绘制的临时封面（`npm run covers:temp`），以相同文件名替换即可更换。
+目前公开的小说封面是用无头 Chrome 绘制的临时封面（`npm run covers:temp`），以相同文件名替换后运行 `npm run covers:temp -- --og-only`，即可同时更新链接预览图（`public/og/`）。
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/)：Next.js App Router 页面及顶部栏、封面、搜索、拼写检查、账号与章节管理 UI 组件
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js)：写作室原稿与 Markdown（`.md`・`.txt`）→ 读者端连载章节转换器
