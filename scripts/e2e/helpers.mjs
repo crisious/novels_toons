@@ -6,7 +6,9 @@ export const E2E_DIR = dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = resolve(E2E_DIR, "../..");
 export const OUT_DIR = join(ROOT_DIR, "out");
 export const SAMPLES_DIR = join(E2E_DIR, "samples");
-export const TOONS_DIR = join(ROOT_DIR, "public", "toons");
+// 웹툰 올리기 시험용 그림 (공개 작품 데이터와 무관한 작은 이미지: 2화 × 3컷)
+export const TOON_FIXTURE_DIR = join(E2E_DIR, "fixtures", "toon");
+export const toonCut = (ep, n) => join(TOON_FIXTURE_DIR, `ep0${ep}`, `0${n}.jpg`);
 
 // 시험 공용: 새 계정 만들기 (필명·비밀번호 확인·정책 동의까지)
 export async function signup(b, base, email, password = "secret123", penName = null) {

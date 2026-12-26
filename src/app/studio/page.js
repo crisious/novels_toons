@@ -167,7 +167,8 @@ function PublishedRow({ n, onChange, onRemove, onExportPublish, setToast }) {
             <p className="text-xs text-muted-foreground mt-1">
               {n.kind || "소설"} · {n.author} · {n.episodes.length}화
               {scheduledCount > 0 ? ` (예약 ${scheduledCount}화)` : ""}
-              {n.completed ? " 완결" : ""} · 조회 {(n.views || 0).toLocaleString("en-US")} · {n.updatedAt} 갱신
+              {n.completed ? " 완결" : ""}
+              {n.views > 0 ? ` · 조회 ${n.views.toLocaleString("en-US")}` : ""} · {n.updatedAt} 갱신
             </p>
           </div>
         </div>
@@ -947,8 +948,8 @@ export default function StudioPage() {
           <div className="space-y-4">
             <label className="flex items-center justify-between gap-4 cursor-pointer">
               <span>
-                <span className="block font-medium">예시 작품 보이기</span>
-                <span className="block text-sm text-muted-foreground">끄면 첫 화면에 내가 연재한 작품만 보여요.</span>
+                <span className="block font-medium">공식 연재작 함께 표시</span>
+                <span className="block text-sm text-muted-foreground">끄면 첫 화면에 내 스튜디오 작품만 보여요.</span>
               </span>
               <input type="checkbox" checked={prefs.showSamples} onChange={(e) => setPrefs({ ...prefs, showSamples: e.target.checked })} className="w-5 h-5" />
             </label>

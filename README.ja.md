@@ -29,7 +29,7 @@
 
 ```sh
 python scripts/gen_webtoon.py                   # コンテ（scripts/webtoons/*.json）から未生成のコマのみ作成
-python scripts/gen_webtoon.py --only cat-night  # 特定作品のみ
+python scripts/gen_webtoon.py --only goblin-laundry  # 特定作品のみ
 python scripts/gen_webtoon.py --letter-only     # 絵はそのまま吹き出しのみ再合成
 ```
 
@@ -37,7 +37,7 @@ python scripts/gen_webtoon.py --letter-only     # 絵はそのまま吹き出し
 
 | 画面 | パス | 主な機能 |
 | --- | --- | --- |
-| トップ画面 | `/` | リアルタイム人気 TOP 10、全ジャンルフィルター（ミステリー・ライトノベル・ゲーム・スポーツ・代替歴史・短編を含む）、続きを読むクイック導線、19禁作品非表示フィルター、グローバル検索ショートカット（`⌘K`/`Ctrl+K`・`/`）・あらすじスニペット・矢印キー選択検索、ダークモード切替 |
+| トップ画面 | `/` | 編集者のおすすめ作品、このブラウザでよく読んだ作品、全ジャンルフィルター（ミステリー・ライトノベル・ゲーム・スポーツ・代替歴史・短編を含む）、続きを読むクイック導線、19禁作品非表示フィルター、グローバル検索ショートカット（`⌘K`/`Ctrl+K`・`/`）・あらすじスニペット・矢印キー選択検索、ダークモード切替 |
 | マイ書庫 | `/library/` | 最近読んだ作品の続きを読む（個別・全件削除、保存拒否時の案内と `/policy/` リンク）、お気に入り一覧・解除、19禁非表示フィルター |
 | 作品詳細 | `/novel/…`、`/work/?id=…` | 表紙バナー、あらすじ、エピソード一覧、お気に入り、続きを読む、19禁成人向け閲覧確認ゲート、作品別 OpenGraph・Twitter・Canonical SEO メタタグ |
 | ビューア | `/read/?n=…&e=…` | 上部読書進捗バー、話別スクロール位置の保存・復元、キーボード矢印（`←`/`→`）話移動、スライド目次ドロワー（`Esc` 閉じ）、フォント・文字サイズ・行間・本文幅・背景テーマ（標準／セピア／穏やかな夜間）調整、同一セッション重複閲覧数防止、ウェブトゥーン縦スクロール、19禁閲覧確認保護 |
@@ -68,12 +68,24 @@ NEXT_PUBLIC_BASE_PATH=/novels_toons npm run build
 
 ### 公開出版バンドルのリポジトリ反映
 
-作家スタジオ（`/studio/`）から個別または全体の連載作品を `novels-toons-publish-bundle.json` として書き出した後、以下のコマンドで静的ファイル（`public/novels/`、`public/toons/`、`public/covers/`）およびシード作品メタ（`src/lib/novels.js`、`src/lib/novels-episodes.json`、`src/lib/toons.json`）へ重複なく反映できます。
+作家スタジオ（`/studio/`）から個別または全体の連載作品を `novels-toons-publish-bundle.json` として書き出した後、以下のコマンドで静的ファイル（`public/novels/`、`public/toons/`、`public/covers/`）および公式連載作品メタ（`src/lib/novels.js`、`src/lib/novels-episodes.json`、`src/lib/toons.json`）へ重複なく反映できます。
 
 ```sh
 npm run publish:import -- novels-toons-publish-bundle.json --dry-run  # スキーマ・整合性の事前チェック
 npm run publish:import -- novels-toons-publish-bundle.json            # 静的アセットとメタを反映
 ```
+
+### 公式連載作品の品質検証
+
+作品メタと話数の連続性、小説本文の分量・重複・AI の作業報告文、ウェブトゥーンのコマと代替テキスト、表紙ファイルをすべて検査します。
+
+```sh
+npm run validate:catalog                            # 厳格モード（本文・画像の不足も失敗）
+npm run validate:catalog -- --allow-pending-assets  # 制作中：不足ファイルのみ保留として集計
+npm run sync:novels                                 # 小説本文から話一覧（題名・要約・文字数）を更新（-- --check：確認のみ）
+```
+
+準備中の作品は [`src/lib/catalog.json`](src/lib/catalog.json) でその作品の `published` を `true` にすると、トップ画面・検索・詳細ページ・sitemap にまとめて表示されます。非公開作品はデータとコンテだけを検査し、画像の不足は警告として表示します。
 
 E2E テストは macOS・Linux・Windows の headless Chrome（CDP）で動作し、テスト内で静的サーバーとモック AI サーバーを自動起動・終了します。Chrome の実行パスを明示したい場合は `CHROME_PATH` 環境変数を指定してください。
 
@@ -92,22 +104,25 @@ node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # 公�
 <details>
 <summary>ComfyUI による表紙一括生成とコード構成</summary>
 
-サンプル作品の表紙はローカルの ComfyUI（Z-Image Turbo）と [`scripts/cover-prompts.json`](scripts/cover-prompts.json) のプロンプトで生成します。
+公式連載作品の表紙はローカルの ComfyUI（Z-Image Turbo）と [`scripts/cover-prompts.json`](scripts/cover-prompts.json) のプロンプトで生成します。
 
 ```sh
 python scripts/gen_covers.py                       # 未生成の表紙のみ作成
 python scripts/gen_covers.py --force               # すべての表紙を再生成
-python scripts/gen_covers.py --only 3fc6 --force   # 指定作品のみ再生成
+python scripts/gen_covers.py --only archive-of-ash-crown --force   # 指定作品のみ再生成
 ```
+
+現在公開中の小説の表紙は、ヘッドレス Chrome で描いた仮の表紙です（`npm run covers:temp`）。同じファイル名で置き換えてから `npm run covers:temp -- --og-only` を実行すると、リンクプレビュー画像（`public/og/`）も更新されます。
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/)：Next.js App Router ページおよびヘッダー・表紙・検索・スペルチェック・アカウント・エピソード管理 UI コンポーネント
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js)：執筆室原稿および Markdown（`.md`・`.txt`）→ 読者向け連載エピソード変換器
 - [`src/lib/agent.js`](src/lib/agent.js)：企画→執筆→推敲→スペルチェック→要約の 5 段階 AI 執筆エージェントおよびウェブトゥーンコンテ生成
 - [`src/lib/imagestore.js`](src/lib/imagestore.js)：作家がアップロードしたウェブトゥーンコマの `IndexedDB` ストレージ
 - [`src/lib/account.js`](src/lib/account.js)：ソルト付き PBKDF2 によるローカルアカウント認証・管理
-- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/)：コンテ → コマ生成 → 吹き出し合成 → 話数フォルダ出力ツールとサンプルコンテ
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/)：コンテ → コマ生成 → 吹き出し合成 → 話数フォルダ出力ツールとウェブトゥーン3作品30話分のコンテ
 - [`src/lib/spell.js`](src/lib/spell.js)：韓国語の表記・分かち書きルールベース校正エンジン
-- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js)：ブラウザ `localStorage` 永続化・同意状態管理および初期サンプル作品データ
+- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js)：ブラウザ `localStorage` 永続化・同意状態管理および公式連載作品カタログ（[`catalog.json`](src/lib/catalog.json)）
+- [`docs/bibles/`](docs/bibles/)：公式連載10作品の設定集（口調・呼称、世界観、話ごとのプロット）
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/)：内蔵ウェブ執筆室・作品表紙・ウェブトゥーンコマアセット
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs)：静的ホスティング互換のための RSC 出力パス補正スクリプト
 
@@ -118,4 +133,4 @@ python scripts/gen_covers.py --only 3fc6 --force   # 指定作品のみ再生成
 - 作家アカウントと連載作品は**現在使用中のブラウザのみ**に保存されます。同一ブラウザで複数アカウントを切り替えても連載作品・AI 執筆設定（API キー）・AI 下書きはアカウントごとに隔離されます。別端末へ移行する際は、執筆室書庫・お気に入り・閲覧履歴も含む v2 **バックアップ作成／復元**をご利用ください。
 - JSON バックアップファイルには、`IndexedDB` に保存されたウェブトゥーンのコマ画像も Base64 データ URL として含まれ、一緒に復元されます。ただしブラウザ保存用に横幅 720px へのリサイズおよび JPEG 圧縮が適用されるため、高解像度の元画像は別途保管することをおすすめします。
 - AI 執筆エージェントは、ユーザーが自ら API キーやサーバー URL を入力して実行した場合にのみ、入力されたあらすじやエピソード文脈を選択した外部 LLM API へ直接送信します。
-- トップ画面の初期サンプル作品はレイアウト確認用であり、スタジオ設定から非表示にできます。
+- トップ画面には、このサイトが企画したオリジナル公式連載作品（ウェブ小説7作品・全80話）が並びます。ウェブトゥーン3作品は作画の準備中のため、まだ公開していません。閲覧数はこのブラウザで読んだ回数だけを数え、0のときは表示しません。おすすめ作品は `src/lib/catalog.json` の記載順で、ランキングではありません。スタジオ設定の **공식 연재작 함께 표시**（公式連載作品を一緒に表示）をオフにすると自分の作品だけを表示できます。

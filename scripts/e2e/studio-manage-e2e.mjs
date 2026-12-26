@@ -2,11 +2,11 @@
 import fs from "node:fs";
 import { join } from "node:path";
 import { launch } from "./cdp.mjs";
-import { OUT_DIR, TOONS_DIR, signup } from "./helpers.mjs";
+import { OUT_DIR, TOON_FIXTURE_DIR, signup, toonCut } from "./helpers.mjs";
 import { startMockAI } from "./mockai.mjs";
 import { serve } from "./serve.mjs";
 
-const IMG = (ep, n) => join(TOONS_DIR, "toon-cat-night", `ep0${ep}`, `0${n}.jpg`);
+const IMG = toonCut;
 const results = [];
 const ok = (name, cond, extra = "") => {
   results.push([cond ? "PASS" : "FAIL", name]);
@@ -214,7 +214,7 @@ try {
   });
 
   await step("폴더로 여러 회차 올리기", async () => {
-    await b.setFiles("input[webkitdirectory]", [join(TOONS_DIR, "toon-cat-night")]);
+    await b.setFiles("input[webkitdirectory]", [TOON_FIXTURE_DIR]);
     await b.sleep(800);
     const ready = await b.evaluate("document.body.innerText.match(/(\\d+)화 · 컷 (\\d+)장 준비됨/)?.[0] || ''");
     ok("폴더 회차 인식", /화 · 컷/.test(ready), ready);

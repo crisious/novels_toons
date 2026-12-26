@@ -2,15 +2,16 @@
 // 사용법: node scripts/e2e/phase2-e2e.mjs [사이트 주소]
 import fs from "node:fs";
 import { join } from "node:path";
+import { HIDDEN_WORKS, pickNovel } from "./catalog.mjs";
 import { launch } from "./cdp.mjs";
-import { OUT_DIR, TOONS_DIR, signup } from "./helpers.mjs";
+import { OUT_DIR, signup, toonCut } from "./helpers.mjs";
 import { serve } from "./serve.mjs";
 
-const IMG = (ep, n) => join(TOONS_DIR, "toon-cat-night", `ep0${ep}`, `0${n}.jpg`);
-const ADULT_SEED_ID = "c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e526";
-const ADULT_SEED_TITLE = "그 선비의 붓끝이 너무 다정하다";
-const NORMAL_SEED_ID = "4a64223d-7066-4226-ae8b-58f1dbd689fc";
-const NORMAL_SEED_TITLE = "등불 배달부는 예언자를 자처하지 않았다";
+const IMG = toonCut;
+const ADULT_SEED = pickNovel({ adult: true });
+const ADULT_SEED_ID = ADULT_SEED.id;
+const ADULT_SEED_TITLE = ADULT_SEED.title;
+const { id: NORMAL_SEED_ID, title: NORMAL_SEED_TITLE } = pickNovel();
 
 const results = [];
 const ok = (name, cond, extra = "") => {
@@ -197,6 +198,31 @@ try {
     await b.evaluate("localStorage.setItem('mn_cookie_consent', 'accepted'); dispatchEvent(new CustomEvent('mn-store-change', { detail: 'mn_cookie_consent' }))");
   });
 
+  await step("내려간 옛 작품·비공개 작품을 보관하던 독자", async () => {
+    const goneIds = ["4a64223d-7066-4226-ae8b-58f1dbd689fc", "toon-cat-night", ...HIDDEN_WORKS.map((n) => n.id)];
+    const errorsBefore = b.logs.filter((l) => l.startsWith("EXC")).length;
+    await b.evaluate(`(() => {
+      const ids = ${JSON.stringify(goneIds)};
+      localStorage.setItem('mn_favorites', JSON.stringify(ids));
+      localStorage.setItem('mn_last_read', JSON.stringify(Object.fromEntries(ids.map((id) => [id, id + '-ep1']))));
+    })()`);
+    await b.goto(`${BASE}/library/`);
+    await b.waitFor("!!document.querySelector('[data-testid=library-favorites]')");
+    ok("내 서재: 사라진 작품은 건너뛰고 빈 상태 표시", !(await b.evaluate("!!document.querySelector('[data-testid=continue-item],[data-testid=favorite-item]')")));
+    await b.goto(`${BASE}/`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-tabs]')");
+    ok("홈: 사라진 작품의 이어 읽기 숨김", !(await b.evaluate("!!document.querySelector('[data-testid=home-continue-reading]')")));
+    for (const id of goneIds) {
+      await b.goto(`${BASE}/read/?n=${id}&e=${id}-ep1`);
+      await b.waitFor("!!document.querySelector('[data-testid=episode-missing]')");
+    }
+    ok("뷰어: 옛 이어 읽기 주소는 안내 화면", await has("내려간 작품"));
+    const gone = await fetch(`${BASE}/novel/${goneIds[0]}/`);
+    ok("작품 상세: 옛 주소는 404 안내", gone.status === 404);
+    ok("화면 오류 없음", b.logs.filter((l) => l.startsWith("EXC")).length === errorsBefore);
+    await b.evaluate("localStorage.removeItem('mn_favorites'); localStorage.removeItem('mn_last_read')");
+  });
+
   await step("19금 필터 토글(홈·검색·내 서재) 및 열람 확인 게이트", async () => {
     await b.evaluate("sessionStorage.removeItem('mn_adult_verified')");
     await b.goto(`${BASE}/`);
@@ -208,14 +234,17 @@ try {
     ok("홈 19금 숨김 토글 활성화", (await ls("mn_prefs"))?.hideAdult === true);
 
     await b.click("제목, 작가를 입력하세요.");
-    await b.fill("[role=dialog] input[placeholder*='작품 제목']", "붓끝");
+    await b.fill("[role=dialog] input[placeholder*='작품 제목']", ADULT_SEED_TITLE);
     await b.sleep(300);
-    ok("검색 모달 19금 작품 숨김 적용", !(await has(ADULT_SEED_TITLE)));
+    // 검색어가 안내 문구에 그대로 되풀이되므로 화면 전체가 아니라 결과 목록에서 찾는다
+    const adultInResults = () =>
+      b.evaluate(`[...document.querySelectorAll('[data-testid=search-result-item]')].some((x) => x.innerText.includes(${JSON.stringify(ADULT_SEED_TITLE)}))`);
+    ok("검색 모달 19금 작품 숨김 적용", !(await adultInResults()));
 
     // 검색 모달에서 19금 숨김 해제 시 다시 나타남
     await b.click("", "[data-testid=search-hide-adult]");
     await b.sleep(300);
-    ok("검색 모달 19금 숨김 해제 시 표시", await has(ADULT_SEED_TITLE));
+    ok("검색 모달 19금 숨김 해제 시 표시", await adultInResults());
 
     // 성인 작품 상세 진입 시 열람 확인 게이트 표시 + 회차 목록/읽기 링크 가림
     await b.goto(`${BASE}/novel/${ADULT_SEED_ID}/`);
@@ -229,7 +258,7 @@ try {
     ok("게이트 돌아가기 버튼 동작", true);
 
     // /read/ 직접 진입 시에도 게이트 표시 후 19세 이상 확인으로 잠금 해제
-    await b.goto(`${BASE}/read/?n=${encodeURIComponent(ADULT_SEED_ID)}&e=c1a9e0f2-ep1`);
+    await b.goto(`${BASE}/read/?n=${encodeURIComponent(ADULT_SEED_ID)}&e=${encodeURIComponent(ADULT_SEED.episodes[0].id)}`);
     await b.waitFor("!!document.querySelector('[data-testid=adult-gate]')");
     ok("뷰어 직접 진입 시 19금 게이트 차단", await has("성인 콘텐츠 열람 확인"));
 

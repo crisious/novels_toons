@@ -14,7 +14,7 @@ import {
   usePrefs,
 } from "@/lib/store";
 import { formatPublishAt, isEpisodeVisible, visibleEpisodes } from "@/lib/schedule.mjs";
-import { sampleBody } from "@/lib/novels";
+import { isSceneBreak } from "@/lib/scene.mjs";
 import { BASE_PATH } from "@/lib/base";
 import ToonImage from "@/components/ToonImage";
 import AdultGate, { useAdultAccess } from "@/components/AdultGate";
@@ -312,6 +312,9 @@ export default function ReadPage() {
         <h1 className="text-xl font-bold">
           {data?.scheduled ? "아직 공개되지 않은 예약 회차예요" : "회차를 찾을 수 없어요"}
         </h1>
+        {!data?.scheduled && (
+          <p className="text-sm text-muted-foreground break-keep">주소가 바뀌었거나 연재가 끝나 내려간 작품일 수 있어요.</p>
+        )}
         {data?.scheduled && data?.publishAt && (
           <p className="text-sm text-muted-foreground">공개 예정 시각: {formatPublishAt(data.publishAt)}</p>
         )}
@@ -336,9 +339,7 @@ export default function ReadPage() {
     ? []
     : ep.paragraphs
       ? ep.paragraphs
-      : ep.hasBody
-        ? external?.paragraphs || []
-        : sampleBody(novel.id, ep.no);
+      : external?.paragraphs || [];
   const authorComment = ep.authorComment || external?.authorComment || "";
   const charCount =
     external?.charCount ||
@@ -539,9 +540,9 @@ export default function ReadPage() {
             {novel.author} · {ep.date}
             {!isToon && charCount > 0 ? ` · 약 ${charCount.toLocaleString("en-US")}자` : ""}
           </p>
-          {novel.source === "seed" && !isToon && !ep.hasBody && !ep.paragraphs && (
+          {!isToon && !ep.hasBody && !ep.paragraphs && (
             <p className="mt-6 inline-block text-xs text-muted-foreground bg-muted rounded-full px-3 py-1">
-              예시 작품이에요. 본문은 화면 확인용 예문입니다.
+              본문을 준비하고 있어요. 곧 공개할게요.
             </p>
           )}
         </header>
@@ -571,8 +572,8 @@ export default function ReadPage() {
             style={{ fontSize: `${size}px`, lineHeight: lineHeightValue }}
           >
             {paragraphs.map((p, i) =>
-              typeof p === "object" ? (
-                <div key={i} className="my-10 text-center text-muted-foreground tracking-[0.5em]">
+              isSceneBreak(p) ? (
+                <div key={i} role="separator" aria-label="장면 전환" className="my-10 text-center text-muted-foreground tracking-[0.5em]">
                   * * *
                 </div>
               ) : (
@@ -641,7 +642,7 @@ export default function ReadPage() {
               href={novelHref(novel)}
               className="p-5 rounded-xl border border-dashed border-border text-right text-muted-foreground hover:border-primary transition"
             >
-              <span className="block text-xs mb-1">{novel.completed ? "완결 화예요" : "마지막 회차예요"}</span>
+              <span className="block text-xs mb-1">{novel.completed ? "완결 화예요" : "연재 중인 최신 화예요"}</span>
               <span className="block font-bold">회차 목록으로</span>
             </Link>
           )}

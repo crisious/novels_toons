@@ -1,0 +1,806 @@
+{
+ "id": "toon-iron-chef-dungeon",
+ "title": "던전 앞 포장마차 1호점",
+ "author": "불판위의검",
+ "genres": [
+  "판타지",
+  "게임",
+  "라이트노벨"
+ ],
+ "adult": false,
+ "completed": false,
+ "hue": 5,
+ "date": "12/27/2026",
+ "synopsis": "은퇴한 방패 전사 강철이 거대 던전 입구에 포장마차를 열었다. 불판은 용의 불도 막아 낸 방패, 화력 담당은 약불을 모르는 견습 마법사, 설거지는 슬라임 담당. 배고픈 모험가를 살려 보내던 한 끼가 소문을 타고 던전 깊은 곳까지 퍼지더니, 급기야 층의 주인이 빈 그릇을 내민다. 뜨끈한 던전 요리 활극.",
+ "style": "single full-frame anime-style webtoon illustration, bold clean line art, vibrant cel shading, dynamic cooking action, warm firelight against cool dungeon stone, lighthearted fantasy adventure",
+ "characters": {
+  "강철": "Gangcheol, a broad-shouldered man in his mid thirties with short black hair, a light stubble and a scar across his right eyebrow, wearing a red bandana, a dark grey sleeveless work shirt and a white half apron",
+  "리라": "Lyra, a petite young woman of twenty with short messy orange hair and round goggles on her head, wearing a teal mage cape over a cream tunic and brown boots",
+  "말랑": "Mallang, a small translucent mint-green slime with a round cheerful face and a tiny paper-white chef hat",
+  "로크": "Roke, a tall lean swordsman in his late twenties with long silver hair tied low and tired blue eyes, wearing battered dark-blue plate armor",
+  "세드나": "Sedna, a strict woman in her early thirties with a tight black bun and thin-framed glasses, wearing a neat burgundy official uniform with a leather satchel",
+  "그라툼": "Gratum, a gigantic gentle stone golem with moss on its shoulders, glowing orange eyes and cracks of warm light across its chest"
+ },
+ "cover": "{강철} flipping sizzling food on a giant round iron shield used as a griddle at a small street food stall in front of a colossal dungeon gate at dusk, {리라} fanning magical flames, {말랑} bouncing on the counter, hungry adventurers gathering around",
+ "episodes": [
+  {
+   "title": "방패는 뜨거울 때 뒤집어라",
+   "panels": [
+    {
+     "scene": "a colossal ancient stone dungeon gate shaped like an open maw in a mountainside at sunset, tiny silhouettes of adventurers entering, one small red street food stall beside it, epic wide shot",
+     "narr": "던전 ‘아가리’ 앞. 살아서 나오면 다행인 곳."
+    },
+    {
+     "scene": "{강철} slamming a big round scratched iron shield onto a stone stove with sparks flying, confident grin, red tent behind him",
+     "narr": "여기에, 포장마차가 생겼다.",
+     "say": [
+      [
+       "강철",
+       "자, 1호점 개업이다!"
+      ]
+     ]
+    },
+    {
+     "scene": "empty wooden stools in front of the food stall while busy armored adventurers walk past without looking, {강철} standing awkwardly with tongs, comic mood",
+     "say": [
+      [
+       "강철",
+       "…손님이 없네."
+      ]
+     ]
+    },
+    {
+     "scene": "{리라} collapsed face-down on the ground in front of the stall with swirling dizzy eyes, her staff rolling away, dust puff",
+     "say": [
+      [
+       "리라",
+       "배고파서… 마법이… 안 나와…"
+      ],
+      [
+       "강철",
+       "첫 손님이냐, 첫 환자냐."
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of thick mushroom skewers sizzling on the round iron shield griddle, glossy brown glaze, sparks and steam, mouthwatering food illustration",
+     "narr": "방패의 열은 고르다. 용의 불도 막았으니까."
+    },
+    {
+     "scene": "{리라} biting into a mushroom skewer with sparkling eyes and flushed cheeks, tiny warm glowing particles rising around her body",
+     "say": [
+      [
+       "리라",
+       "히이익, 맛있어! 힘이 나요!"
+      ],
+      [
+       "강철",
+       "천천히 씹어."
+      ]
+     ]
+    },
+    {
+     "scene": "{리라} pointing her staff at the stove with excitement as a giant pillar of fire bursts through the red tent roof, {강철} with a soot-covered blank face",
+     "say": [
+      [
+       "리라",
+       "보답으로 불은 제가 볼게요!"
+      ],
+      [
+       "강철",
+       "약불!! 약불!!"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "약불이 제일 어렵다",
+   "panels": [
+    {
+     "scene": "{리라} sweating heavily while trying to shrink a flame at the tip of her finger, her orange hair singed at the ends, a row of charred skewers beside her",
+     "say": [
+      [
+       "리라",
+       "센불, 더 센불은 되는데요!"
+      ],
+      [
+       "강철",
+       "그건 화재라고 한다."
+      ]
+     ]
+    },
+    {
+     "scene": "{리라} sitting on a crate with her knees drawn up at dusk, looking down at her small smoking hands, melancholy mood",
+     "say": [
+      [
+       "리라",
+       "학교에선 불이 세서 쫓겨났어요."
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} crouching beside her and holding his big palm over a gentle simmering pot, warm orange light on both faces",
+     "say": [
+      [
+       "강철",
+       "센 불은 부수고, 약한 불은 기다린다."
+      ],
+      [
+       "강철",
+       "넌 기다려 본 적이 없는 거야."
+      ]
+     ]
+    },
+    {
+     "scene": "three nervous rookie adventurers in ill-fitting armor, two boys and a girl around twenty, trembling together before the dungeon gate",
+     "say": [
+      [
+       "신입",
+       "우리… 오늘은 그냥 갈까?"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of a bubbling clay pot of golden root vegetable soup with herbs, tiny perfectly steady blue flame beneath it, {리라}'s focused eyes reflected in the broth",
+     "narr": "세 시간. 처음으로 불이 얌전했다."
+    },
+    {
+     "scene": "the three rookie adventurers holding wooden bowls and exhaling in relief, soft golden aura around their shoulders, {강철} watching with folded arms",
+     "say": [
+      [
+       "신입",
+       "이상하다. 안 떨려요."
+      ],
+      [
+       "강철",
+       "갔다 와. 그릇은 갖다주고."
+      ]
+     ]
+    },
+    {
+     "scene": "{말랑} without a hat sitting inside a wooden dish tub happily absorbing a dirty plate, {리라} and {강철} staring down in disbelief",
+     "narr": "그날 밤, 설거지통이 말을 걸었다.",
+     "say": [
+      [
+       "말랑",
+       "냠?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "설거지하는 슬라임",
+   "panels": [
+    {
+     "scene": "{말랑} proudly holding up a sparkling clean plate that shines like a mirror, {리라} applauding with starry eyes",
+     "say": [
+      [
+       "리라",
+       "사장님! 식기세척 슬라임이에요!"
+      ],
+      [
+       "말랑",
+       "반짝!"
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} standing in front of the stall adjusting her glasses with a sharp glint, holding a wooden clipboard, wind blowing her uniform coat",
+     "say": [
+      [
+       "세드나",
+       "노점 감독관입니다. 위생 점검하죠."
+      ],
+      [
+       "강철",
+       "하필 지금…"
+      ]
+     ]
+    },
+    {
+     "scene": "{리라} and {강철} standing stiffly shoulder to shoulder to hide {말랑} behind them, nervous sweat, mint-green slime peeking between their legs",
+     "say": [
+      [
+       "세드나",
+       "뒤에 그건 뭡니까."
+      ],
+      [
+       "리라",
+       "수, 수세미요!"
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} running a white-gloved finger along a plate and staring at the spotless glove with quiet shock",
+     "say": [
+      [
+       "세드나",
+       "…먼지가 하나도 없군요."
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} eating a bright red spicy skewer with perfect composure while tears stream down and her face turns crimson, comic close-up",
+     "say": [
+      [
+       "세드나",
+       "맵지… 않습니다."
+      ],
+      [
+       "강철",
+       "물 줘라, 물."
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} placing a small white chef hat on {말랑} with a serious face, {말랑} glowing with joy",
+     "say": [
+      [
+       "세드나",
+       "모자 착용은 의무입니다."
+      ],
+      [
+       "말랑",
+       "말랑!"
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} looking back over her shoulder in the twilight, the dark dungeon gate looming behind her",
+     "say": [
+      [
+       "세드나",
+       "허가 심사는 서른 날 뒤입니다."
+      ],
+      [
+       "세드나",
+       "아, 5층에 며칠째 굶은 검객이 있다더군요."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "배달은 5층까지",
+   "panels": [
+    {
+     "scene": "{강철} strapping the round iron shield griddle to his back and tightening his apron before the dungeon entrance, {리라} carrying a large wrapped lunch box, {말랑} on her head",
+     "say": [
+      [
+       "강철",
+       "5층까지, 뛰지 말고 걷는다."
+      ],
+      [
+       "리라",
+       "첫 배달이다!"
+      ]
+     ]
+    },
+    {
+     "scene": "dim blue crystal cave corridor, {강철} grimacing and holding his right knee against a wall, {리라} looking back in concern",
+     "narr": "은퇴한 이유는, 아직 거기 있었다.",
+     "say": [
+      [
+       "리라",
+       "무릎… 다치신 거예요?"
+      ]
+     ]
+    },
+    {
+     "scene": "{로크} standing alone in a dark cavern surrounded by dozens of glowing red bat eyes, silver hair disheveled, sword arm trembling",
+     "say": [
+      [
+       "로크",
+       "하나 남았어… 하나만 더."
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} leaping in front of {로크} and blocking a swarm of shadow bats with the big round iron shield, sparks exploding, dynamic action pose",
+     "say": [
+      [
+       "강철",
+       "밥 왔다!"
+      ],
+      [
+       "로크",
+       "…뭐?"
+      ]
+     ]
+    },
+    {
+     "scene": "fried rice with golden egg tossed high above the red-hot shield griddle in a cave, {리라} controlling a neat ring of flame, bats fleeing from the light",
+     "narr": "불빛과 냄새. 박쥐는 둘 다 싫어한다."
+    },
+    {
+     "scene": "{로크} sitting against a rock and devouring fried rice while pretending to be cool, a grain of rice on his cheek, {말랑} staring closely at him",
+     "say": [
+      [
+       "로크",
+       "맛은… 나쁘지 않군."
+      ],
+      [
+       "말랑",
+       "밥풀!"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of {로크}'s gloved hand holding an old dented metal spoon with a small star-shaped notch on the handle, his blue eyes shaken",
+     "say": [
+      [
+       "로크",
+       "이 숟가락, 어디서 났어?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "형의 숟가락",
+   "panels": [
+    {
+     "scene": "flashback in cold blue tones, younger {강철} in full heavy armor with the round shield, sitting back to back with a smiling silver-haired young man in a green cloak inside a dark cave",
+     "narr": "내 마지막 원정. 식량은 사흘 전에 떨어졌다."
+    },
+    {
+     "scene": "flashback, the smiling silver-haired young man in a green cloak pushing his small bread portion toward {강철}, a dented spoon in his other hand",
+     "say": [
+      [
+       "로크 형",
+       "난 아까 먹었어. 진짜야."
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} bowing his head deeply on the wooden counter at night, {로크} standing with clenched fists and tears of anger",
+     "say": [
+      [
+       "강철",
+       "안 먹었더라. 내가 몰랐어."
+      ],
+      [
+       "로크",
+       "그걸 왜 이제 말해!"
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} silently pulling hand-made noodles over the counter with flour in the air, lantern light, solemn expression",
+     "narr": "그날 못 끓인 국수를, 매일 생각했다."
+    },
+    {
+     "scene": "close-up of a steaming bowl of clear broth noodles with green onion and a soft egg, the dented spoon resting beside it, soft moonlight",
+     "say": [
+      [
+       "강철",
+       "네 형이 좋아하던 거다. 싱겁게."
+      ]
+     ]
+    },
+    {
+     "scene": "{로크} eating noodles with his face hidden by silver hair, tears falling into the bowl, {리라} quietly placing a blanket on his shoulders",
+     "say": [
+      [
+       "로크",
+       "…진짜 싱겁네."
+      ],
+      [
+       "로크",
+       "한 그릇 더 줘, 아저씨."
+      ]
+     ]
+    },
+    {
+     "scene": "the dungeon gate glowing ominously at night with dust shaking off the stones, {강철}, {리라}, {로크} and {말랑} turning toward it in alarm",
+     "narr": "꼬르르르르륵.",
+     "say": [
+      [
+       "리라",
+       "방금… 던전이 배고프대요?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "허기 폭주",
+   "panels": [
+    {
+     "scene": "panicked adventurers running out of the shaking dungeon gate, falling pebbles and dust, {세드나} directing people with a raised arm",
+     "say": [
+      [
+       "세드나",
+       "10층 주인이 폭주합니다! 대피하세요!"
+      ]
+     ]
+    },
+    {
+     "scene": "a crowd of armored adventurers raising weapons and shouting in a torch-lit plaza, {강철} standing alone against them with his arms crossed",
+     "say": [
+      [
+       "모험가",
+       "토벌이다! 수백 년 묵은 놈이야!"
+      ],
+      [
+       "강철",
+       "수백 년 굶은 놈이겠지."
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} flipping rapidly through a very thick rule book, glasses gleaming, a triumphant tiny smile",
+     "say": [
+      [
+       "세드나",
+       "조항이 있습니다. ‘손님은 종족을 묻지 않는다.’"
+      ],
+      [
+       "리라",
+       "감독관님 최고!"
+      ]
+     ]
+    },
+    {
+     "scene": "market street at dusk, merchants throwing vegetables, huge pumpkins and sacks of grain onto a giant wooden cart, {말랑} bouncing on top",
+     "narr": "그날, 시장이 통째로 움직였다.",
+     "say": [
+      [
+       "말랑",
+       "무 하나 더!"
+      ]
+     ]
+    },
+    {
+     "scene": "{리라} standing before a massive iron cauldron on wheels and looking at her hands, {강철} placing his hand on her shoulder",
+     "say": [
+      [
+       "리라",
+       "약불, 이제 할 수 있는데…"
+      ],
+      [
+       "강철",
+       "오늘은 센불이다. 마음껏."
+      ]
+     ]
+    },
+    {
+     "scene": "{로크} drawing his sword and slicing giant pumpkins into perfect pieces in midair, silver hair flowing, dramatic light",
+     "say": [
+      [
+       "로크",
+       "칼은 이런 데 쓰는 거였군."
+      ]
+     ]
+    },
+    {
+     "scene": "{강철}, {리라}, {로크} and {말랑} pushing the giant cauldron cart at full speed through the closing stone dungeon gate, speed lines, sparks from the wheels",
+     "narr": "문이 닫히기 직전이었다.",
+     "say": [
+      [
+       "강철",
+       "배달 간다아아!"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "10층의 첫 손님",
+   "panels": [
+    {
+     "scene": "enormous cavern with {그라툼} roaring among falling boulders, tiny figures of the cooks and their cauldron cart below, epic scale",
+     "say": [
+      [
+       "리라",
+       "크, 크다…!"
+      ],
+      [
+       "강철",
+       "그릇은 큰 걸로 준비하길 잘했군."
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} bracing the round shield above his head against a falling boulder, teeth clenched, his right knee shaking, sparks and dust",
+     "say": [
+      [
+       "강철",
+       "끓을 때까지, 아무도 못 지나가!"
+      ]
+     ]
+    },
+    {
+     "scene": "{리라} with her cape blazing in wind, commanding a huge spiral of fire that wraps perfectly around the giant cauldron, determined shining eyes",
+     "narr": "부수는 불이 아니라, 살리는 불.",
+     "say": [
+      [
+       "리라",
+       "기다려… 기다려… 지금!"
+      ]
+     ]
+    },
+    {
+     "scene": "{말랑} floating in front of {그라툼}'s glowing eyes and gently touching the stone face, tender quiet moment amid settling dust",
+     "say": [
+      [
+       "말랑",
+       "추워. 얘, 추워."
+      ],
+      [
+       "로크",
+       "화난 게 아니었어?"
+      ]
+     ]
+    },
+    {
+     "scene": "a giant stone bowl full of steaming golden pumpkin porridge placed before {그라툼}, {강철} standing beside it and wiping sweat from his forehead",
+     "say": [
+      [
+       "강철",
+       "뜨거워. 불어서 먹어."
+      ]
+     ]
+    },
+    {
+     "scene": "{그라툼} holding the stone bowl with both hands, warm light spreading through the cracks of its chest, small flowers blooming on its mossy shoulders",
+     "say": [
+      [
+       "그라툼",
+       "따뜻한… 것… 처음."
+      ]
+     ]
+    },
+    {
+     "scene": "{그라툼} shyly holding out the empty stone bowl toward the tiny exhausted cooks lying on the floor, their faces laughing in disbelief",
+     "say": [
+      [
+       "그라툼",
+       "하나… 더."
+      ],
+      [
+       "강철",
+       "하하! 단골 하나 생겼네."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "심사일",
+   "panels": [
+    {
+     "scene": "empty overturned wooden crates and torn sacks around the stall at dawn, {리라} standing in shock with hands on her head",
+     "say": [
+      [
+       "리라",
+       "재료가… 하나도 없어요!"
+      ],
+      [
+       "강철",
+       "심사가 오늘 정오인데."
+      ]
+     ]
+    },
+    {
+     "scene": "a smug plump restaurant owner in a purple velvet coat smirking from a fancy balcony across the plaza, twirling his moustache",
+     "say": [
+      [
+       "식당 주인",
+       "노점 음식이야 뭐, 물이나 끓이라지."
+      ]
+     ]
+    },
+    {
+     "scene": "the three rookie adventurers now standing confidently in better-fitting armor, holding out a basket of dungeon mushrooms with bright smiles",
+     "say": [
+      [
+       "신입",
+       "그릇 갖다드리러 왔어요!"
+      ],
+      [
+       "신입",
+       "버섯도 조금요."
+      ]
+     ]
+    },
+    {
+     "scene": "a long line of diverse adventurers each holding one ingredient, carrots, eggs, rice sacks, fish, stretching across the sunny plaza, {강철} speechless",
+     "narr": "한 사람에 하나씩. 줄은 끝이 없었다."
+    },
+    {
+     "scene": "giant iron pot of steaming colorful mixed rice being opened, brilliant steam cloud, {강철}, {리라} and {로크} stirring together with big paddles",
+     "say": [
+      [
+       "강철",
+       "이름은… 모두의 솥밥."
+      ],
+      [
+       "로크",
+       "촌스러워. 좋네."
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} eating mixed rice upright at the counter with tears running down behind fogged glasses, writing on her clipboard",
+     "say": [
+      [
+       "세드나",
+       "위생 백 점. 맛은 심사 항목이 아닙니다만."
+      ],
+      [
+       "세드나",
+       "…만점입니다."
+      ]
+     ]
+    },
+    {
+     "scene": "{세드나} handing {강철} a rough stone-colored envelope sealed with moss, {리라} and {말랑} leaning in with curiosity",
+     "say": [
+      [
+       "세드나",
+       "그리고, 던전 안에서 온 겁니다."
+      ],
+      [
+       "강철",
+       "던전에서 편지가?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "던전 안의 빈자리",
+   "panels": [
+    {
+     "scene": "{그라툼} proudly showing a wide cozy cavern with a natural stone table and glowing crystals, a carefully swept empty spot in the middle",
+     "say": [
+      [
+       "그라툼",
+       "여기… 불의 사람… 자리."
+      ],
+      [
+       "리라",
+       "가게 터를 닦아 놨어요!"
+      ]
+     ]
+    },
+    {
+     "scene": "exhausted wounded adventurers sleeping on cold stone in a dark dungeon corridor, one of them holding an empty canteen, somber mood",
+     "narr": "10층까지 와서 굶는 사람이, 아직 많았다."
+    },
+    {
+     "scene": "{강철} sitting alone on the stall steps at night rubbing his knee, the shield leaning beside him, moonlight",
+     "say": [
+      [
+       "강철",
+       "무섭지. 또 누굴 굶길까 봐."
+      ]
+     ]
+    },
+    {
+     "scene": "{로크} sitting down next to {강철} and placing the dented spoon on the shield, both looking at the night sky",
+     "say": [
+      [
+       "로크",
+       "형은 안 굶긴 거야. 먹인 거지."
+      ],
+      [
+       "로크",
+       "나도 갈래. 재료는 내가 썬다."
+      ]
+     ]
+    },
+    {
+     "scene": "{리라} standing with hands on hips in front of the red stall, a perfectly small blue flame dancing on her fingertip, {말랑} imitating her pose",
+     "say": [
+      [
+       "리라",
+       "1호점은 저한테 맡기세요!"
+      ],
+      [
+       "강철",
+       "…약불 다 컸네, 리라."
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} lighting the first campfire in the 10th floor cavern with {그라툼}, {로크} and tired adventurers gathering around the warm glow",
+     "narr": "던전 안에, 처음으로 밥 냄새가 났다."
+    },
+    {
+     "scene": "close-up of a heavy ancient trapdoor in the cavern floor shaking with dust, orange firelight, everyone frozen with spoons in the air",
+     "narr": "똑. 똑. 똑.",
+     "say": [
+      [
+       "로크",
+       "아래에서… 노크를?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2호점, 개업 준비 중",
+   "panels": [
+    {
+     "scene": "a tiny round baby dragon with sky-blue scales and stubby wings peeking out from the trapdoor, holding an empty bowl on its head, big watery eyes",
+     "say": [
+      [
+       "꼬마 용",
+       "저기… 여기가 밥 주는 데예요?"
+      ],
+      [
+       "말랑",
+       "아기!"
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} kneeling down to the tiny sky-blue baby dragon at eye level with a soft smile, everyone behind him lowering their weapons",
+     "say": [
+      [
+       "강철",
+       "맞아. 뭐 먹고 싶어?"
+      ],
+      [
+       "꼬마 용",
+       "엄마가… 백 년째 못 먹었어요."
+      ]
+     ]
+    },
+    {
+     "scene": "cross-section fantasy view of the vast dungeon with many floors glowing below, small hungry silhouettes of monsters on each level, mysterious atmosphere",
+     "narr": "층마다, 배고픈 누군가가 있었다."
+    },
+    {
+     "scene": "{로크} sharpening kitchen knives, {그라툼} carrying stone tables and adventurers hanging lanterns in the cavern, lively opening preparation",
+     "say": [
+      [
+       "로크",
+       "2호점 메뉴는?"
+      ],
+      [
+       "강철",
+       "손님이 배고픈 걸로."
+      ]
+     ]
+    },
+    {
+     "scene": "split scene, {리라} grilling skewers for a cheering crowd at the red stall under sunset, {세드나} secretly smiling with a spicy skewer in the background",
+     "say": [
+      [
+       "리라",
+       "1호점도 만석입니다, 사장님!"
+      ]
+     ]
+    },
+    {
+     "scene": "{강철} raising the glowing hot round shield griddle above the campfire like a hero, warm firelight on every face in the cavern, triumphant",
+     "narr": "방패는 막는 물건인 줄 알았다. 아니, 나누는 거였다.",
+     "say": [
+      [
+       "강철",
+       "던전 2호점, 개업!"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of the sky-blue baby dragon's neck with a dented metal spoon with a star-shaped notch hanging on a string, {로크}'s shocked face reflected in it",
+     "say": [
+      [
+       "로크",
+       "그 숟가락… 누가 줬어?"
+      ],
+      [
+       "꼬마 용",
+       "20층 요리사 아저씨가요."
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

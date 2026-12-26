@@ -23,31 +23,22 @@ export function markAdultVerified() {
 }
 
 export function useAdultAccess(isAdult) {
-  const [verified, setVerified] = useState(!isAdult);
-  const [checked, setChecked] = useState(!isAdult);
+  const [session, setSession] = useState({ checked: false, verified: false });
 
   useEffect(() => {
-    if (!isAdult) {
-      setVerified(true);
-      setChecked(true);
-      return;
-    }
-    const sync = () => {
-      setVerified(isAdultVerified());
-      setChecked(true);
-    };
+    const sync = () => setSession({ checked: true, verified: isAdultVerified() });
     sync();
     window.addEventListener(ADULT_EVT, sync);
     return () => window.removeEventListener(ADULT_EVT, sync);
-  }, [isAdult]);
+  }, []);
 
   const confirm = () => {
     markAdultVerified();
-    setVerified(true);
-    setChecked(true);
+    setSession({ checked: true, verified: true });
   };
 
-  return { verified, checked, confirm };
+  // 작품 정보가 늦게 와서 isAdult가 나중에 true가 되어도, 확인 전에는 한 순간도 열리지 않게 그때그때 계산한다
+  return { verified: !isAdult || session.verified, checked: !isAdult || session.checked, confirm };
 }
 
 export default function AdultGate({ title, onConfirm }) {

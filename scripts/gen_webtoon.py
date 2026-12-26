@@ -3,18 +3,22 @@ public/toons/<작품id>/epNN/NN.jpg 로 저장하고, 사이트가 읽는 목록
 
 사용 (ComfyUI를 켜 둔 상태에서):
   python scripts/gen_webtoon.py                 # 모든 작품, 없는 컷만 그림
-  python scripts/gen_webtoon.py --only cat-night # 한 작품만
+  python scripts/gen_webtoon.py --only goblin-laundry # 한 작품만
   python scripts/gen_webtoon.py --letter-only    # 그림은 두고 말풍선만 다시 얹기
   python scripts/gen_webtoon.py --force          # 컷을 전부 다시 그림
+  python scripts/gen_webtoon.py --manifest-only  # 그림 없이 콘티대로 toons.json 만 갱신 (Pillow·ComfyUI 불필요)
 
 그린 원본 컷은 scripts/.cache/toons/ 에 남겨 두어 말풍선만 고칠 때 다시 그리지 않는다.
 """
 import glob, json, os, random, sys, time
-from PIL import Image, ImageDraw, ImageFont
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_covers import make  # noqa: E402  (ComfyUI Z-Image Turbo 호출)
-import gen_covers  # noqa: E402
+MANIFEST_ONLY = "--manifest-only" in sys.argv
+if not MANIFEST_ONLY:
+    from PIL import Image, ImageDraw, ImageFont
+
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from gen_covers import make  # noqa: E402  (ComfyUI Z-Image Turbo 호출)
+    import gen_covers  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -52,8 +56,15 @@ NO_TEXT = "full-bleed single scene, pure artwork, clean uncluttered background"
 
 
 def prompt_for(spec, scene):
-    for name, desc in spec["characters"].items():
-        scene = scene.replace("{" + name + "}", desc)
+    # 장면에는 이름만 쓰고, 등장한 인물의 외형 고정 시트("이름, 외형")는 문장 뒤에 한 번씩 붙인다.
+    notes = []
+    for name, sheet in spec["characters"].items():
+        tag = "{" + name + "}"
+        if tag in scene:
+            short, _, look = sheet.partition(", ")
+            scene = scene.replace(tag, short)
+            notes.append(f"{short} is {look}")
+    scene = ". ".join([scene, *notes])
     return f"{spec['style']}, {scene}, {NO_TEXT}"
 
 
@@ -136,13 +147,19 @@ def letter(raw_path, out_path, panel):
     img.save(out_path, "JPEG", quality=84, optimize=True, progressive=True)
 
 
+def alt_text(panel):
+    """화면 낭독기용 컷 설명: 해설과 대사를 읽는 순서대로 잇는다."""
+    says = [f"{who}: {text}" for who, text in panel.get("say", [])]
+    return " ".join(([panel["narr"]] if panel.get("narr") else []) + says)
+
+
 def build(spec_path, force=False, letter_only=False):
     spec = json.load(open(spec_path, encoding="utf-8"))
     slug = os.path.splitext(os.path.basename(spec_path))[0]
     wid = spec["id"]
     # 표지
     cover = os.path.join(PUBLIC, "covers", f"{wid}.jpg")
-    if not letter_only and (force or not os.path.exists(cover)):
+    if not MANIFEST_ONLY and not letter_only and (force or not os.path.exists(cover)):
         p = prompt_for(spec, spec["cover"]).replace("single full-frame anime-style illustration", "vertical cover artwork, anime-style illustration")
         gen_covers.W, gen_covers.H = 832, 1248
         img = make(p, random.Random(wid).randint(1, 2**31)).convert("RGB").resize((600, 900), Image.LANCZOS)
@@ -155,18 +172,20 @@ def build(spec_path, force=False, letter_only=False):
         for pi, panel in enumerate(ep["panels"], 1):
             raw = os.path.join(CACHE, slug, f"ep{ei:02d}_{pi:02d}.png")
             out = os.path.join(PUBLIC, "toons", wid, f"ep{ei:02d}", f"{pi:02d}.jpg")
-            if not letter_only and (force or not os.path.exists(raw)):
+            if not MANIFEST_ONLY and not letter_only and (force or not os.path.exists(raw)):
                 os.makedirs(os.path.dirname(raw), exist_ok=True)
                 t = time.time()
                 gen_covers.W, gen_covers.H = PW, PH
                 make(prompt_for(spec, panel["scene"]), random.Random(f"{wid}-{ei}-{pi}").randint(1, 2**31)).save(raw)
                 print(f"[{slug}] {ei}화 {pi}컷 {time.time() - t:4.1f}s", flush=True)
-            if os.path.exists(raw):
+            if not MANIFEST_ONLY and os.path.exists(raw):
                 letter(raw, out, panel)
-                images.append(f"/toons/{wid}/ep{ei:02d}/{pi:02d}.jpg")
-        eps.append({"no": ei, "title": ep["title"], "images": images,
-                    "alt": [p.get("narr") or " ".join(t for _, t in p.get("say", [])) for p in ep["panels"]]})
-    return {k: spec[k] for k in ["id", "title", "author", "genres", "hue", "synopsis"]} | {"episodes": eps}
+            # 아직 못 그린 컷도 목록에는 남긴다. 빠진 파일은 npm run validate:catalog 가 잡아낸다.
+            images.append(f"/toons/{wid}/ep{ei:02d}/{pi:02d}.jpg")
+        eps.append({"id": f"{wid}-ep{ei}", "no": ei, "title": ep["title"], "date": ep.get("date") or spec.get("date", ""),
+                    "views": 0, "images": images, "alt": [alt_text(p) for p in ep["panels"]]})
+    meta = {k: spec[k] for k in ["id", "title", "author", "genres", "adult", "completed", "hue", "synopsis"]}
+    return {**meta, "episodes": eps}
 
 
 def main():

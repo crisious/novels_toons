@@ -23,6 +23,8 @@ import {
   signIn,
   signOut,
 } from "../src/lib/account.js";
+import { SEED_NOVELS } from "../src/lib/novels.js";
+import { isSceneBreak } from "../src/lib/scene.mjs";
 import { addToWriterLibrary, parseMarkdownNovel, reportLines } from "../src/lib/markdown.js";
 import {
   KEYS,
@@ -363,12 +365,11 @@ describe("storage-core.mjs — countViewOnce session dedup and scroll position s
 
 describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
   const rootDir = process.cwd();
-  const episodesMap = JSON.parse(readFileSync(join(rootDir, "src/lib/novels-episodes.json"), "utf8"));
-  const toons = JSON.parse(readFileSync(join(rootDir, "src/lib/toons.json"), "utf8"));
-  const allSeedIds = [...Object.keys(episodesMap), ...toons.map((t) => t.id)];
+  const allSeedIds = SEED_NOVELS.map((n) => n.id);
 
-  it("generates canonical robots.txt, sitemap.xml with all 24 seed works, and OG/Twitter metadata", () => {
-    assert.equal(allSeedIds.length, 24);
+  it("generates canonical robots.txt, sitemap.xml with every catalog work, and OG/Twitter metadata", () => {
+    assert.ok(allSeedIds.length > 0);
+    assert.equal(new Set(allSeedIds).size, allSeedIds.length);
     assert.equal(toAbsoluteUrl("/"), `${SITE_URL}/`);
     assert.equal(toAbsoluteUrl("/covers/a.jpg"), `${SITE_URL}/covers/a.jpg`);
 
@@ -379,7 +380,7 @@ describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
     assert.ok(robotsTxt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`));
 
     const entries = buildSitemapEntries(allSeedIds);
-    assert.equal(entries.length, STATIC_ROUTES.length + 24);
+    assert.equal(entries.length, STATIC_ROUTES.length + allSeedIds.length);
     const xml = buildSitemapXml(allSeedIds);
     assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
     assert.ok(xml.includes("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"));
@@ -404,6 +405,7 @@ describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
     });
     assert.equal(novelMeta.alternates.canonical, `${SITE_URL}/novel/${allSeedIds[0]}/`);
     assert.equal(novelMeta.openGraph.images[0].url, `${SITE_URL}/covers/${allSeedIds[0]}.jpg`);
+    assert.equal(buildNovelMetadata({ id: "a", title: "가", cover: "/covers/a.jpg", ogImage: "/og/a.jpg" }).openGraph.images[0].url, `${SITE_URL}/og/a.jpg`);
     assert.equal(novelMeta.twitter.card, "summary_large_image");
     assert.ok(buildNovelDescription({ author: "작가A", genres: ["SF"], synopsis: "우주 이야기" }).includes("작가A"));
   });
@@ -427,5 +429,12 @@ describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
     for (const id of allSeedIds) {
       assert.ok(sitemapContent.includes(`<loc>${SITE_URL}/novel/${id}/</loc>`), `out/sitemap.xml missing ${id}`);
     }
+  });
+});
+
+describe("scene.mjs — scene break detection", () => {
+  it("accepts divider objects and star or dash lines, but not prose", () => {
+    for (const p of [{ divider: true }, "*", "* * *", "***", " * * * ", "---"]) assert.equal(isSceneBreak(p), true, JSON.stringify(p));
+    for (const p of ["", "*별표로 시작하는 문장", "“…….”", "4,212.", "—"]) assert.equal(isSceneBreak(p), false, JSON.stringify(p));
   });
 });

@@ -1,0 +1,699 @@
+{
+ "id": "toon-goblin-laundry",
+ "title": "도깨비 세탁소는 새벽에 연다",
+ "author": "달빛세탁",
+ "genres": [
+  "현대판타지",
+  "로맨스"
+ ],
+ "adult": false,
+ "completed": true,
+ "hue": 2,
+ "date": "12/27/2026",
+ "synopsis": "회사에서 잘린 비 오는 새벽, 나래는 골목 끝에서 불 켜진 세탁소를 발견한다. 무뚝뚝한 도깨비 주인 단오와 양말을 훔쳐 먹는 먼지 정령이 마음의 얼룩을 지워 주는 곳. 시급은 도토리, 계약은 백 일. 남의 슬픔을 빨아 널던 나래는 이름을 잃고 사라져 가는 단오의 비밀을 알게 된다. 포근한 심야 판타지 로맨스.",
+ "style": "single full-frame anime-style webtoon illustration, clean line art, soft cel shading, indigo night tones with warm amber lamplight, cozy modern Korean alley fantasy, expressive characters",
+ "characters": {
+  "나래": "Narae, a Korean woman in her mid twenties with shoulder-length wavy light-brown hair and a small beauty mark under her left eye, wearing an oversized mustard-yellow cardigan over a white shirt and blue jeans",
+  "단오": "Dano, a tall slim man who looks in his late twenties with short dark navy hair, amber eyes and one tiny ivory horn on his forehead, wearing a deep indigo apron over a black traditional-collar shirt with rolled sleeves",
+  "보풀": "Bopul, a palm-sized round fluffy white lint spirit with two black bead eyes and tiny stick arms",
+  "월백": "Wolbaek, a tall white rabbit spirit standing upright, wearing a neat grey vest and a pocket watch",
+  "저승이": "the Courier, a pale calm man in his thirties with a black baseball cap, a long black windbreaker and a large black delivery bag",
+  "할머니": "Grandmother, a small cheerful Korean woman in her seventies with short permed silver hair and a lavender knitted vest"
+ },
+ "cover": "{나래} and {단오} standing side by side in front of a glowing old laundry shop in a narrow alley just before dawn, {보풀} floating between them, wet white sheets and small blue goblin flames drifting overhead",
+ "episodes": [
+  {
+   "title": "새벽 세 시의 세탁소",
+   "panels": [
+    {
+     "scene": "{나래} walking alone in heavy night rain on a dark narrow alley, hugging a cardboard box of office belongings, streetlights reflecting on puddles, wide shot",
+     "narr": "회사에서 잘린 날, 하필 비가 왔다."
+    },
+    {
+     "scene": "{나래} stopping in surprise before an old wooden laundry shop glowing warm amber at the end of a dark alley, steam drifting from the door, seen from behind",
+     "narr": "이 골목에… 세탁소가 있었나?",
+     "say": [
+      [
+       "나래",
+       "지금 새벽 세 시인데?"
+      ]
+     ]
+    },
+    {
+     "scene": "interior of a cozy old laundry with three large copper washing tubs, white sheets hanging from the ceiling and floating blue flame lamps, {단오} ironing with his back turned",
+     "say": [
+      [
+       "단오",
+       "문 닫아. 비 들어와."
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of a mustard-yellow cardigan sleeve with a glowing blue watercolor-like stain spreading across the knit, a man's hand holding it gently",
+     "say": [
+      [
+       "단오",
+       "비 얼룩이 아니네. 슬픔이야."
+      ],
+      [
+       "나래",
+       "…네?"
+      ]
+     ]
+    },
+    {
+     "scene": "{보풀} popping out of a laundry basket with a striped sock on its head, {나래} leaping backward in comic shock with wide eyes",
+     "say": [
+      [
+       "보풀",
+       "손님이다! 양말 있어?"
+      ],
+      [
+       "나래",
+       "소, 솜이 말을 해!"
+      ]
+     ]
+    },
+    {
+     "scene": "medium shot of {단오} pushing back his navy hair and revealing the tiny ivory horn, calm deadpan expression, blue flames floating behind him",
+     "say": [
+      [
+       "단오",
+       "도깨비 처음 봐?"
+      ],
+      [
+       "단오",
+       "일자리 필요하지? 백 일만."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} signing a blank paper contract with a brush at a wooden counter, soft blue light rising from the paper onto her astonished face, {단오} watching with wide eyes",
+     "narr": "내 이름이, 파랗게 빛났다."
+    }
+   ]
+  },
+  {
+   "title": "시급은 도토리",
+   "panels": [
+    {
+     "scene": "{나래} holding up a single acorn between two fingers with an outraged face, {보풀} proudly presenting a small basket full of acorns on the laundry counter",
+     "say": [
+      [
+       "나래",
+       "시급이… 도토리요?"
+      ],
+      [
+       "보풀",
+       "큰 걸로 골랐어!"
+      ]
+     ]
+    },
+    {
+     "scene": "{월백} standing politely at the laundry door in moonlight, holding a folded white silk robe in both paws, soft mist behind him",
+     "narr": "첫 손님은 토끼였다.",
+     "say": [
+      [
+       "월백",
+       "보름까지 부탁드립니다."
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of a white silk robe laid on a wooden table with a shimmering golden stain near the chest, delicate fabric texture, warm lamp light",
+     "say": [
+      [
+       "단오",
+       "금색은 미련. 제일 안 빠져."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} leaning close to examine the inner seam of the white robe with a thoughtful professional look, {단오} glancing at her sideways",
+     "say": [
+      [
+       "나래",
+       "소매를 두 번 줄였어요. 누가 물려준 옷이죠?"
+      ]
+     ]
+    },
+    {
+     "scene": "{월백} lowering his long ears with a gentle sad smile, holding an open pocket watch, faint silhouette of an older rabbit glowing in moonlight behind him",
+     "say": [
+      [
+       "월백",
+       "스승님 옷입니다. 아직 안 맞지요."
+      ]
+     ]
+    },
+    {
+     "scene": "rooftop at night under a huge full moon, {나래} and {단오} hanging the glowing white robe on a clothesline, city lights far below",
+     "narr": "달빛에 말리면, 미련은 별이 된다."
+    },
+    {
+     "scene": "{월백} at the doorway turning back toward {단오} with a serious expression, {단오} in the foreground with his face in shadow and the horn slightly transparent",
+     "say": [
+      [
+       "월백",
+       "주인장, 올해가 백 년째지요?"
+      ],
+      [
+       "단오",
+       "…살펴 가세요."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "검은 가방의 배달부",
+   "panels": [
+    {
+     "scene": "{저승이} standing in the laundry doorway with his cap lowered, black delivery bag dripping with purple glowing droplets onto the wooden floor",
+     "say": [
+      [
+       "저승이",
+       "가방에서 자꾸 물이 새서요."
+      ],
+      [
+       "보풀",
+       "으앗, 보라색이다!"
+      ]
+     ]
+    },
+    {
+     "scene": "{단오} calmly touching the black bag with one finger, purple light rippling outward, {나래} watching nervously from behind his shoulder",
+     "say": [
+      [
+       "단오",
+       "후회야. 못 전한 게 있지?"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of {저승이}'s pale hands holding one worn blank envelope with frayed corners, soft purple glow",
+     "say": [
+      [
+       "저승이",
+       "열 번 갔는데, 늘 안 계셨습니다."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} grabbing the envelope with a determined smile and pulling on yellow rubber boots, {단오} looking startled beside a steaming copper tub",
+     "say": [
+      [
+       "나래",
+       "낮에 가면 되죠! 제가 갈게요."
+      ],
+      [
+       "단오",
+       "신입, 잠은 언제 자고…"
+      ]
+     ]
+    },
+    {
+     "scene": "early morning street with soft pink sky, {나래} handing the envelope to a middle-aged male street cleaner in an orange vest holding a broom, his eyes widening",
+     "narr": "아버지의 마지막 편지였다."
+    },
+    {
+     "scene": "close-up of the middle-aged street cleaner in an orange vest covering his eyes with one hand and smiling through tears, sunrise behind him, letter held to his chest",
+     "narr": "‘밥은 먹고 다니냐.’ 딱 한 줄."
+    },
+    {
+     "scene": "{저승이} tipping his cap with a faint smile at the laundry counter, holding out a small old parcel wrapped in yellow cloth toward {나래}",
+     "say": [
+      [
+       "저승이",
+       "그리고 이건, 직원분 앞입니다."
+      ],
+      [
+       "나래",
+       "저한테… 누가요?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "할머니의 노란 우비",
+   "panels": [
+    {
+     "scene": "{나래} unwrapping yellow cloth on the laundry floor and finding a tiny handmade yellow raincoat, her hands trembling, warm lamplight",
+     "narr": "일곱 살의 내가 입던 우비였다."
+    },
+    {
+     "scene": "flashback in soft golden tones, {할머니} at an old sewing machine smiling at a seven-year-old girl with wavy brown hair twirling in a yellow raincoat",
+     "say": [
+      [
+       "할머니",
+       "비 오는 날이 기다려지는 옷이지!"
+      ]
+     ]
+    },
+    {
+     "scene": "flashback, seven-year-old girl with wavy brown hair in a yellow raincoat jumping into a puddle with joy, {할머니} holding a umbrella and laughing, sparkling rain",
+     "narr": "그래서 나는 옷 만드는 사람이 됐다."
+    },
+    {
+     "scene": "close-up of the small yellow raincoat with blue, purple and gold glowing stains overlapping beautifully like watercolor",
+     "say": [
+      [
+       "보풀",
+       "예쁘다… 근데 아파 보여."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} hugging the small yellow raincoat tightly on the floor with tears in her eyes, {단오} crouching beside her and awkwardly offering a clean handkerchief",
+     "say": [
+      [
+       "나래",
+       "이거 지우면, 할머니도 옅어져요?"
+      ],
+      [
+       "단오",
+       "안 지워도 돼. 그것도 세탁이야."
+      ]
+     ]
+    },
+    {
+     "scene": "{단오} hanging the small yellow raincoat on the best spot by the window, dawn light passing through the fabric, {나래} smiling softly behind him",
+     "narr": "울던 자리에, 아침이 들었다."
+    },
+    {
+     "scene": "close-up of {나래}'s hand holding an old faded photograph taken from a raincoat pocket, showing a young smiling woman in a vest beside a tall man with a tiny horn in front of a laundry",
+     "say": [
+      [
+       "나래",
+       "사장님… 이거, 사장님이죠?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "이름을 잊어 가는 도깨비",
+   "panels": [
+    {
+     "scene": "{단오} staring at the old photograph under a blue flame lamp, unreadable lonely expression, {나래} sitting across the wooden table",
+     "say": [
+      [
+       "단오",
+       "여기서 일했어. 오십 년 전에."
+      ],
+      [
+       "나래",
+       "우리 할머니가요?!"
+      ]
+     ]
+    },
+    {
+     "scene": "flashback in sepia tones, a young Korean woman with bobbed black hair and a lavender vest scolding {단오} while holding a scorched shirt, comic mood",
+     "say": [
+      [
+       "할머니",
+       "다리미는 달래는 거라니까!"
+      ]
+     ]
+    },
+    {
+     "scene": "flashback, young Korean woman in a lavender vest on the rooftop at dawn making a wish with closed eyes, {단오} standing beside her with a wet sheet, golden sky",
+     "narr": "할머니의 소원은, 나였다."
+    },
+    {
+     "scene": "{나래} leaning forward with a warm teary smile, {단오} looking away and scratching his cheek",
+     "say": [
+      [
+       "나래",
+       "할머니 이름, 기억하세요?"
+      ],
+      [
+       "단오",
+       "…미안. 그게 안 나와."
+      ]
+     ]
+    },
+    {
+     "scene": "{보풀} hiding behind a stack of folded towels with guilty bead eyes, clutching something faintly glowing under its fluff",
+     "say": [
+      [
+       "보풀",
+       "나, 나는 아무것도 안 먹었어!"
+      ]
+     ]
+    },
+    {
+     "scene": "{단오} reaching for an old iron on the ironing board, his fingertips turning translucent like glass, dramatic close-up with cold blue light",
+     "narr": "처음엔, 김 때문인 줄 알았다."
+    },
+    {
+     "scene": "{단오}'s transparent hand passing straight through the iron handle, {나래} in the background dropping a laundry basket in shock, white sheets scattering",
+     "say": [
+      [
+       "나래",
+       "사장님, 손이…!"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "백 년째 되는 날",
+   "panels": [
+    {
+     "scene": "{월백} drinking tea at the laundry counter with grave eyes, an old broom leaning in the corner glowing faintly",
+     "say": [
+      [
+       "월백",
+       "이름을 못 찾으면, 물건으로 돌아갑니다."
+      ],
+      [
+       "나래",
+       "얼마나 남았어요?"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of an open pocket watch held in a white rabbit paw, ten tiny points of light around its rim, one fading out",
+     "narr": "열흘. 그게 전부였다."
+    },
+    {
+     "scene": "{단오} holding out a rolled paper contract to {나래} without looking at her, laundry sheets between them, cold blue mood",
+     "say": [
+      [
+       "단오",
+       "계약 끝. 이제 나오지 마."
+      ],
+      [
+       "나래",
+       "백 일 안 됐는데요."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} smoothing out a crumpled paper on the ironing board with an old iron, steam rising around her stubborn face",
+     "say": [
+      [
+       "나래",
+       "구겨지면 다리면 된댔어요. 할머니가."
+      ]
+     ]
+    },
+    {
+     "scene": "{단오} turning around with a shaken expression, eyes glistening amber in the steam",
+     "say": [
+      [
+       "단오",
+       "무서운 거야. 네가 나를 잊는 게."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} taking {단오}'s half-transparent hand with both of her hands, soft blue flames circling them, gentle close shot",
+     "say": [
+      [
+       "나래",
+       "그럼 안 잊게, 불러 봐요. 제 이름."
+      ],
+      [
+       "단오",
+       "…나래."
+      ]
+     ]
+    },
+    {
+     "scene": "wide shot of the narrow alley at dawn with red barrier tape strung across the old shops, {나래} and {보풀} staring at it from the laundry door",
+     "narr": "그날 아침, 골목에 붉은 줄이 쳐졌다."
+    }
+   ]
+  },
+  {
+   "title": "골목의 빨래 잔치",
+   "panels": [
+    {
+     "scene": "{나래} standing on a wooden crate in the alley with a rolled-up sketch in hand and fire in her eyes, {보풀} cheering on her shoulder",
+     "say": [
+      [
+       "나래",
+       "골목 빨래, 전부 해 드립니다!"
+      ],
+      [
+       "보풀",
+       "양말은 내가 할게!"
+      ]
+     ]
+    },
+    {
+     "scene": "festive night alley with hundreds of colorful clothes hanging between old rooftops, paper lanterns and blue goblin flames, villagers and small friendly spirits washing together, wide shot",
+     "narr": "그 새벽, 골목은 바다처럼 펄럭였다."
+    },
+    {
+     "scene": "{월백} and {저승이} side by side awkwardly scrubbing a giant blanket in a wooden tub, bubbles everywhere, comic mood",
+     "say": [
+      [
+       "저승이",
+       "휴무인데 왜 여기 있죠, 저는."
+      ],
+      [
+       "월백",
+       "힘을 빼세요. 비단입니다."
+      ]
+     ]
+    },
+    {
+     "scene": "an elderly shopkeeper man in a flat cap patting {단오} on the back with a grin, {단오} blushing with a bundle of sheets in his arms",
+     "say": [
+      [
+       "단오",
+       "저를… 기억하세요?"
+      ],
+      [
+       "어르신",
+       "그럼! 불 켜 주던 총각!"
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} writing nicknames with chalk marks shaped like small stars on a dark board, neighbors gathering around her and pointing cheerfully",
+     "narr": "등불 총각, 새벽 청년… 이름만 빼고 다 나왔다."
+    },
+    {
+     "scene": "{단오} and {나래} sharing a quiet moment sitting on the rooftop edge among fluttering sheets, their little fingers almost touching",
+     "say": [
+      [
+       "단오",
+       "이만하면 됐어. 충분해."
+      ],
+      [
+       "나래",
+       "저는 안 충분해요."
+      ]
+     ]
+    },
+    {
+     "scene": "a huge white blanket cover glowing on the rooftop at night, blue purple and gold stains flowing together into one bright abstract swirl, {나래} looking up in awe",
+     "narr": "모두의 얼룩이, 한곳으로 모였다."
+    }
+   ]
+  },
+  {
+   "title": "보풀이 삼킨 것",
+   "panels": [
+    {
+     "scene": "{보풀} sitting small in the middle of a large empty wooden table with drooping arms, {나래} and {단오} leaning in with worried faces",
+     "say": [
+      [
+       "보풀",
+       "내가 먹었어. 단오 이름."
+      ],
+      [
+       "나래",
+       "뭐라고?"
+      ]
+     ]
+    },
+    {
+     "scene": "flashback, snowy night long ago, {단오} sitting alone inside the dark laundry with a single blue flame, a tiny speck of white fluff appearing beside his hand",
+     "narr": "백 년 전, 단오는 혼자였다."
+    },
+    {
+     "scene": "flashback, tiny newborn {보풀} swallowing a small glowing golden light falling from {단오}'s chest, protective and innocent expression",
+     "say": [
+      [
+       "보풀",
+       "버리길래… 추울까 봐 품었어."
+      ]
+     ]
+    },
+    {
+     "scene": "{단오} gently holding {보풀} in both cupped hands, tender sad smile, warm light on his face",
+     "say": [
+      [
+       "단오",
+       "돌려주면, 너는?"
+      ],
+      [
+       "보풀",
+       "그냥 먼지. 원래 먼지였잖아."
+      ]
+     ]
+    },
+    {
+     "scene": "{단오} shaking his head firmly and pressing {보풀} to his chest, his horn nearly invisible, {나래} biting her lip",
+     "say": [
+      [
+       "단오",
+       "그럼 안 받아."
+      ],
+      [
+       "보풀",
+       "바보 도깨비!"
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} spreading the tiny yellow raincoat, scissors, needle and thread on the table under lamplight, intense focused expression",
+     "say": [
+      [
+       "나래",
+       "셋 다 사는 방법, 만들게요. 전 만드는 사람이니까."
+      ]
+     ]
+    },
+    {
+     "scene": "empty laundry at blue pre-dawn, an indigo apron folded neatly on the counter, the door slightly open, {나래} standing frozen with a needle in her hand",
+     "narr": "그런데 새벽, 앞치마만 남아 있었다."
+    }
+   ]
+  },
+  {
+   "title": "이름을 꿰매는 새벽",
+   "panels": [
+    {
+     "scene": "{나래} sewing furiously at an old sewing machine through the night, pieces of colorful stained fabric swirling around her in glowing light",
+     "narr": "천 조각마다, 그를 기억하는 마음이 있었다."
+    },
+    {
+     "scene": "{저승이} standing at the laundry door holding back the sunrise light with an open black umbrella, coat flapping",
+     "say": [
+      [
+       "저승이",
+       "배달 지연, 딱 한 시간입니다."
+      ],
+      [
+       "나래",
+       "고마워요!"
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of the small yellow raincoat glowing warmly, translucent golden figure of {할머니} smiling above it, {나래} looking up with tearful eyes",
+     "say": [
+      [
+       "할머니",
+       "우리 강아지, 우물가로 가 봐."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} running through the dawn alley holding a folded indigo apron, {보풀} clinging to her hair, motion lines, fluttering laundry above",
+     "say": [
+      [
+       "보풀",
+       "왼쪽! 버드나무 우물!"
+      ]
+     ]
+    },
+    {
+     "scene": "an old stone well under a huge willow tree in pale blue mist, {단오} sitting beside it almost completely transparent, an old broom lying at his feet",
+     "say": [
+      [
+       "단오",
+       "오지 말랬는데."
+      ],
+      [
+       "나래",
+       "저 말 안 듣는 거 알잖아요."
+      ]
+     ]
+    },
+    {
+     "scene": "{나래} tying the newly sewn indigo apron with a yellow lining around {단오}'s waist, their faces close, first sunlight touching the willow leaves",
+     "say": [
+      [
+       "나래",
+       "이름은 버린 게 아니라 맡긴 거래요."
+      ]
+     ]
+    },
+    {
+     "scene": "extreme close-up of {나래}'s face with tears and a brave smile, golden light rising from {보풀} on her shoulder, lips parted about to speak",
+     "narr": "나는 숨을 고르고, 그 이름을 불렀다."
+    }
+   ]
+  },
+  {
+   "title": "도깨비 세탁소는 새벽에 연다",
+   "panels": [
+    {
+     "scene": "brilliant golden light bursting around the willow tree at sunrise, {단오} solid again with his ivory horn shining, catching {나래} as she stumbles into a hug",
+     "say": [
+      [
+       "단오",
+       "…다시 불러 줘. 한 번만 더."
+      ]
+     ]
+    },
+    {
+     "scene": "{보풀} popping out from the yellow lining of the indigo apron pocket with arms raised, {나래} and {단오} staring then laughing",
+     "say": [
+      [
+       "보풀",
+       "나 안 없어졌다! 주머니에 살아!"
+      ],
+      [
+       "나래",
+       "안감에 자리 만들어 뒀지."
+      ]
+     ]
+    },
+    {
+     "scene": "sunny daytime alley with preserved old shops and flower pots, neighbors removing red tape and cheering, {월백} and {저승이} clapping among them",
+     "narr": "골목은, 남기로 했다."
+    },
+    {
+     "scene": "{나래} in a bright new workshop next to the laundry, pinning a self-designed yellow coat on a mannequin, sketches of clothes and sunlight around her",
+     "narr": "나는 다시, 내 옷을 만든다."
+    },
+    {
+     "scene": "rooftop at dawn, {단오} and {나래} sitting side by side with foreheads gently touching, white sheets fluttering, pink and gold sky",
+     "say": [
+      [
+       "단오",
+       "백 일째야. 소원은?"
+      ],
+      [
+       "나래",
+       "내일도 출근할래요."
+      ]
+     ]
+    },
+    {
+     "scene": "the small yellow raincoat hanging by the laundry window beside an old photograph in a frame, morning light, soft smiling reflection of {할머니} in the glass",
+     "narr": "구겨지면 다리면 된다. 옷도, 나도."
+    },
+    {
+     "scene": "rainy night alley, a drenched young man in a grey suit standing before the warm glowing laundry, {나래} opening the door with a bright smile, {단오} ironing in the background",
+     "narr": "새벽 세 시, 불이 켜진다.",
+     "say": [
+      [
+       "나래",
+       "어서 오세요. 비 들어와요!"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

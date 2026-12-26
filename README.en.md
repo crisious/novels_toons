@@ -29,7 +29,7 @@ In the **Webtoon Storyboard Studio**, authors can research topics via Korean Wik
 
 ```sh
 python scripts/gen_webtoon.py                   # Generate missing panels from scripts/webtoons/*.json
-python scripts/gen_webtoon.py --only cat-night  # Only one series
+python scripts/gen_webtoon.py --only goblin-laundry  # Only one series
 python scripts/gen_webtoon.py --letter-only     # Re-render speech bubbles/narration only
 ```
 
@@ -37,7 +37,7 @@ python scripts/gen_webtoon.py --letter-only     # Re-render speech bubbles/narra
 
 | Screen | Route | Key Features |
 | --- | --- | --- |
-| Home | `/` | Live Popular TOP 10, full genre filters (including Mystery, Light Novel, Game, Sports, Alternate History, Shorts), quick resume reading strip, 19+ hide filter, global search shortcuts (`⌘K`/`Ctrl+K`, `/`) with synopsis snippets and arrow-key navigation, dark mode toggle |
+| Home | `/` | Editor-picked works, your most-read works in this browser, full genre filters (including Mystery, Light Novel, Game, Sports, Alternate History, Shorts), quick resume reading strip, 19+ hide filter, global search shortcuts (`⌘K`/`Ctrl+K`, `/`) with synopsis snippets and arrow-key navigation, dark mode toggle |
 | My Library | `/library/` | Continue reading history (single/all clear, consent-declined notice with `/policy/` link), favorites shelf & removal, 19+ hide filter |
 | Series Detail | `/novel/…`, `/work/?id=…` | Cover banner, synopsis, episode list, favorites, resume reading, 19+ adult verification gate, per-work OpenGraph/Twitter/canonical SEO metadata |
 | Reader | `/read/?n=…&e=…` | Top reading progress bar, per-episode scroll position save & restore, `←`/`→` keyboard episode navigation, slide-over episode TOC drawer (`Esc` to close), font/size/line-height/width/theme (Default/Sepia/Calm Night) customization, per-session view deduplication, vertical webtoon panels, 19+ verification gate |
@@ -68,12 +68,24 @@ NEXT_PUBLIC_BASE_PATH=/novels_toons npm run build
 
 ### Importing Public Publish Bundles
 
-Export individual or all published works from the Author Studio (`/studio/`) as `novels-toons-publish-bundle.json`, then validate and import them into static assets (`public/novels/`, `public/toons/`, `public/covers/`) and seed metadata (`src/lib/novels.js`, `src/lib/novels-episodes.json`, `src/lib/toons.json`) without duplicates:
+Export individual or all published works from the Author Studio (`/studio/`) as `novels-toons-publish-bundle.json`, then validate and import them into static assets (`public/novels/`, `public/toons/`, `public/covers/`) and official series metadata (`src/lib/novels.js`, `src/lib/novels-episodes.json`, `src/lib/toons.json`) without duplicates:
 
 ```sh
 npm run publish:import -- novels-toons-publish-bundle.json --dry-run  # Validate schema and preview writes
 npm run publish:import -- novels-toons-publish-bundle.json            # Apply static files and metadata
 ```
+
+### Official Catalog Validation
+
+Checks every work's metadata and episode numbering, novel length, duplicate paragraphs and leftover AI report phrases, webtoon panels and alt text, and cover files.
+
+```sh
+npm run validate:catalog                            # Strict (missing text or art fails)
+npm run validate:catalog -- --allow-pending-assets  # In production: missing files are only counted as pending
+npm run sync:novels                                 # Rebuild the episode list (title, summary, length) from novel bodies (-- --check: preview)
+```
+
+To release a work in preparation, set its `published` value to `true` in [`src/lib/catalog.json`](src/lib/catalog.json); it then appears on the home screen, search, detail pages and sitemap together. For unpublished works only the data and storyboards are checked, and missing art is a warning.
 
 End-to-end tests run via headless Chrome (CDP) across macOS, Linux, and Windows, starting and closing local static and mock AI servers automatically. Set `CHROME_PATH` if your Chrome/Chromium binary is in a custom location.
 
@@ -92,22 +104,25 @@ node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # Agai
 <details>
 <summary>ComfyUI Batch Cover Generation & Code Structure</summary>
 
-Sample cover images are generated with local ComfyUI (Z-Image Turbo) and prompts in [`scripts/cover-prompts.json`](scripts/cover-prompts.json).
+Official series covers are generated with local ComfyUI (Z-Image Turbo) and prompts in [`scripts/cover-prompts.json`](scripts/cover-prompts.json).
 
 ```sh
 python scripts/gen_covers.py                       # Generate missing covers only
 python scripts/gen_covers.py --force               # Regenerate all covers
-python scripts/gen_covers.py --only 3fc6 --force   # Regenerate a specific title
+python scripts/gen_covers.py --only archive-of-ash-crown --force   # Regenerate a specific title
 ```
+
+The novel covers currently online are temporary symbol covers rendered with headless Chrome (`npm run covers:temp`). To swap one, replace the file under the same name, then run `npm run covers:temp -- --og-only` to refresh the link preview images (`public/og/`).
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router pages and header, cover, search, spell-check, account, and episode-management UI components
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js): Converters from Writing Room and Markdown (`.md` / `.txt`) manuscripts to reader-ready episodes
 - [`src/lib/agent.js`](src/lib/agent.js): 5-stage AI Writing Agent (Plan → Draft → Revise → Spellcheck → Summarize) and webtoon storyboard generator
 - [`src/lib/imagestore.js`](src/lib/imagestore.js): Browser `IndexedDB` image store for author-uploaded webtoon panels
 - [`src/lib/account.js`](src/lib/account.js): Salted PBKDF2 local account authentication and management
-- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): Storyboard → panel art → lettering → episode folder pipeline and sample storyboards
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): Storyboard → panel art → lettering → episode folder pipeline and storyboards for three webtoons (30 episodes)
 - [`src/lib/spell.js`](src/lib/spell.js): Rule-based Korean spelling and spacing correction engine
-- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): Browser `localStorage` persistence, consent state helpers, and built-in sample series data
+- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): Browser `localStorage` persistence, consent state helpers, and the official series catalog ([`catalog.json`](src/lib/catalog.json))
+- [`docs/bibles/`](docs/bibles/): Story bibles for the ten official series (voices, forms of address, world rules, per-episode plots)
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/): Embedded web Writing Room, series covers, and webtoon panel assets
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs): Path-flattening script for static hosting RSC compatibility
 
@@ -118,4 +133,4 @@ python scripts/gen_covers.py --only 3fc6 --force   # Regenerate a specific title
 - Author accounts and serialized works are stored **only in your current browser**. Works, AI settings (including API keys), and AI drafts are isolated per account even when sharing a browser. Use the v2 **Export / Restore Backup** (which also includes Writing Room drafts/wiki, favorites, and reading history) when moving devices.
 - JSON backup files also back up and restore author-uploaded webtoon panel images from `IndexedDB` as Base64 data URLs. Because panels are resized to 720px width and JPEG-compressed for browser storage, keep your high-resolution original artwork separately.
 - The AI Writing Agent sends entered synopsis and episode context directly to your chosen external LLM API only when you explicitly configure an API key or server URL and run it.
-- Default sample works on the home screen are provided for layout preview and can be hidden in Studio settings.
+- The home screen features original official series planned for this site (seven web novels, 80 episodes). Three webtoons are held back until their artwork is ready. View counts only cover reads in this browser and stay hidden at zero. Recommended works follow the order in `src/lib/catalog.json`, not a ranking. You can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.

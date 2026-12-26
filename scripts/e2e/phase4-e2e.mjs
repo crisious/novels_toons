@@ -3,20 +3,24 @@
 //   독서 맞춤 설정(테마/줄간격/본문 폭), 세션 중복 조회수 방지
 // - 홈/검색/배지: 전체 장르 필터(미스터리/게임 등) 및 단편 명시 속성, Cmd+K 및 `/` 검색 단축키, 줄거리 검색 스니펫,
 //   방향키+Enter 즉시 이동, Cover TypeBadges 집필실 배지 기준(draftId != null)
-// - SEO & 접근성: out/robots.txt, out/sitemap.xml(24개 시드 포함), 작품 상세 OG/Twitter/description/canonical,
+// - SEO & 접근성: out/robots.txt, out/sitemap.xml(카탈로그 전체 작품 포함), 작품 상세 OG/Twitter/description/canonical,
 //   전 라우트 단일 <h1> 및 header h1 제거 확인
 // - 집필실(/writer/): 친절한 WASM 로딩 오버레이 및 자동 숨김 확인
 // 사용법: node scripts/e2e/phase4-e2e.mjs [사이트 주소]
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { HIDDEN_WORKS, SEED_NOVELS, pickNovel } from "./catalog.mjs";
 import { launch } from "./cdp.mjs";
-import { OUT_DIR, ROOT_DIR } from "./helpers.mjs";
+import { OUT_DIR } from "./helpers.mjs";
+import { isSceneBreak } from "../../src/lib/scene.mjs";
 import { serve } from "./serve.mjs";
 
-const SEED_NOVEL_ID = "4a64223d-7066-4226-ae8b-58f1dbd689fc";
-const SEED_EP1_ID = "4a64223d-ep1";
-const SEED_EP2_ID = "4a64223d-ep2";
-const SEED_EP3_ID = "4a64223d-ep3";
+const SEED_NOVEL = pickNovel({ minEpisodes: 3 });
+const SEED_NOVEL_ID = SEED_NOVEL.id;
+const [SEED_EP1_ID, SEED_EP2_ID, SEED_EP3_ID] = SEED_NOVEL.episodes.map((e) => e.id);
+const MYSTERY_NOVEL = pickNovel({ genre: "미스터리" });
+// 제목·작가·장르에는 없고 줄거리에만 있는 구절로 줄거리 검색을 시험한다
+const SYNOPSIS_PHRASE = SEED_NOVEL.synopsis.split(/[.!?]\s+/)[1].slice(0, 12).trim();
 const SITE_URL = "https://crisious.github.io/novels_toons";
 
 const results = [];
@@ -50,9 +54,7 @@ try {
     })()`);
 
   await step("SEO 정적 파일(out/robots.txt · out/sitemap.xml) 및 HTTP 응답 검증", async () => {
-    const episodesMap = JSON.parse(readFileSync(join(ROOT_DIR, "src/lib/novels-episodes.json"), "utf8"));
-    const toons = JSON.parse(readFileSync(join(ROOT_DIR, "src/lib/toons.json"), "utf8"));
-    const allSeedIds = [...Object.keys(episodesMap), ...toons.map((t) => t.id)];
+    const allSeedIds = SEED_NOVELS.map((n) => n.id);
 
     const robotsFile = join(OUT_DIR, "robots.txt");
     const sitemapFile = join(OUT_DIR, "sitemap.xml");
@@ -73,10 +75,11 @@ try {
       sitemapText.includes(`<loc>${SITE_URL}${p}</loc>`),
     );
     ok(
-      "sitemap.xml HTTP 200 및 정적 경로 + 24개 시드 작품 URL 전부 포함",
-      sitemapRes.status === 200 && allSeedIds.length === 24 && allSeedIncluded && staticIncluded,
+      "sitemap.xml HTTP 200 및 정적 경로 + 카탈로그 작품 URL 전부 포함",
+      sitemapRes.status === 200 && allSeedIds.length > 0 && allSeedIncluded && staticIncluded,
       `seeds=${allSeedIds.length}`,
     );
+    ok("sitemap.xml에 비공개 작품 없음", HIDDEN_WORKS.every((n) => !sitemapText.includes(n.id)));
   });
 
   await step("작품 상세 OG/Twitter/Canonical/Description 메타 태그 및 전 라우트 단일 <h1> 검증", async () => {
@@ -95,9 +98,10 @@ try {
     })()`);
     ok(
       "작품 상세 SEO 메타 태그(description · og:title · og:image · twitter · canonical)",
-      meta.description.includes("MOONLIT") &&
-        meta.ogTitle.includes("등불 배달부는 예언자를 자처하지 않았다") &&
-        meta.ogImage === `${SITE_URL}/covers/${SEED_NOVEL_ID}.jpg` &&
+      meta.description.includes(SEED_NOVEL.author) &&
+        meta.ogTitle.includes(SEED_NOVEL.title) &&
+        meta.ogImage === `${SITE_URL}/og/${SEED_NOVEL_ID}.jpg` &&
+        existsSync(join(OUT_DIR, "og", `${SEED_NOVEL_ID}.jpg`)) &&
         meta.twitterCard === "summary_large_image" &&
         meta.canonical === `${SITE_URL}/novel/${SEED_NOVEL_ID}/`,
       JSON.stringify(meta),
@@ -232,6 +236,59 @@ try {
     );
   });
 
+  await step("공개 소설 전편: 첫 화·마지막 화 본문 · 장면 구분 · 이전/다음 · 끝 안내 · 성인 확인 (모바일·데스크톱)", async () => {
+    const novels = SEED_NOVELS.filter((n) => n.kind !== "웹툰");
+    const problems = [];
+    for (const width of [390, 1280]) {
+      await b.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+      for (const n of novels) {
+        const last = n.episodes.length - 1;
+        for (const idx of [0, last]) {
+          const ep = n.episodes[idx];
+          const at = `${n.id} ${ep.no}화 ${width}px`;
+          const bad = (cond, what) => cond || problems.push(`${at}: ${what}`);
+          await b.evaluate("sessionStorage.clear()");
+          await b.goto(`${BASE}/read/?n=${n.id}&e=${ep.id}`);
+          if (n.adult) {
+            await b.waitFor("!!document.querySelector('[data-testid=adult-gate]')", 10000);
+            await b.sleep(500);
+            bad(await b.evaluate("!document.querySelector('.reader-body') && !performance.getEntriesByType('resource').some((r) => r.name.includes('/novels/'))"), "성인 확인 전에 본문이 나오거나 내려받음");
+            bad(!(await b.evaluate(`(localStorage.getItem('mn_views') || '').includes(${JSON.stringify(ep.id)})`)) || width !== 390, "성인 확인 전에 조회수가 올라감");
+            await b.click("", "[data-testid=adult-gate-confirm]");
+          }
+          await b.waitFor("document.querySelectorAll('.reader-body p').length > 3", 10000);
+          const body = JSON.parse(readFileSync(join(OUT_DIR, "novels", n.id, `${ep.no}.json`), "utf8"));
+          const breaks = body.paragraphs.filter(isSceneBreak).length;
+          const got = await b.evaluate(`(() => {
+            const nav = document.querySelector('nav[aria-label="이전·다음 회차 이동"]').innerText;
+            return {
+              title: document.querySelector('h1').innerText,
+              paragraphs: [...document.querySelectorAll('.reader-body p')].map((p) => p.textContent),
+              breaks: document.querySelectorAll('.reader-body [role=separator]').length,
+              prev: nav.includes('이전 화'), next: nav.includes('다음 화'),
+              ongoing: nav.includes('연재 중'), done: document.querySelector('article').innerText.includes('— 완 결 —'),
+              overflow: document.documentElement.scrollWidth > innerWidth,
+            };
+          })()`);
+          bad(got.title === ep.title, `제목 ${got.title}`);
+          bad(JSON.stringify(got.paragraphs) === JSON.stringify(body.paragraphs.filter((p) => !isSceneBreak(p))), "문단이 본문 파일과 다름");
+          bad(breaks > 0 && got.breaks === breaks, `장면 구분 ${got.breaks}/${breaks}`);
+          bad(got.prev === idx > 0 && got.next === idx < last, "이전·다음 버튼");
+          bad(got.done === (idx === last && n.completed) && got.ongoing === (idx === last && !n.completed), "끝 안내");
+          bad(!got.overflow, "가로로 넘침");
+          if (idx === 0) {
+            await b.click("다음 화");
+            await b.waitFor(`location.search.includes(${JSON.stringify(n.episodes[1].id)}) && document.querySelector('h1')?.innerText === ${JSON.stringify(n.episodes[1].title)}`, 5000);
+            await b.click("이전 화");
+            await b.waitFor(`document.querySelector('h1')?.innerText === ${JSON.stringify(ep.title)}`, 5000);
+          }
+        }
+      }
+    }
+    await b.send("Emulation.clearDeviceMetricsOverride");
+    ok(`소설 ${novels.length}편의 첫 화·마지막 화를 두 폭에서 확인`, novels.length > 0 && problems.length === 0, problems.join(" / "));
+  });
+
   await step("홈 전체 장르 필터 · 단편 속성 · Cmd+K 및 `/` 검색 단축키 · 줄거리 검색 · 방향키 이동 · 배지 통일", async () => {
     await b.goto(`${BASE}/`);
     await b.waitFor("!!document.querySelector('[data-testid=home-tabs]')");
@@ -244,7 +301,52 @@ try {
     await b.waitFor("location.search.includes('%EB%AF%B8%EC%8A%A4%ED%84%B0%EB%A6%AC') || location.search.includes('미스터리')");
     await b.sleep(300);
     const mysteryText = await b.evaluate("document.querySelector('[data-testid=home-filtered-grid]')?.innerText || ''");
-    ok("미스터리 장르 필터 결과 표시", mysteryText.includes("야근 후 퇴마사는 생존 신호를 모은다"));
+    ok("미스터리 장르 필터 결과 표시", mysteryText.includes(MYSTERY_NOVEL.title));
+
+    // 비공개 작품은 홈 어디에도 없고, 빈 웹툰 탭은 안내를 보여 준다
+    await b.click("", "[data-testid=home-tab-웹툰]");
+    await b.sleep(300);
+    const toonTab = await b.evaluate("({ empty: !!document.querySelector('[data-testid=home-empty-tab]'), cards: document.querySelectorAll('[data-testid=home-filtered-grid] li').length })");
+    const publicToons = SEED_NOVELS.filter((n) => n.kind === "웹툰").length;
+    ok("웹툰 탭: 공개 작품 수와 일치하고 비었으면 준비 안내", toonTab.cards === publicToons && toonTab.empty === (publicToons === 0), JSON.stringify(toonTab));
+    await b.goto(`${BASE}/`);
+    const homeText = await b.text();
+    const hiddenPages = HIDDEN_WORKS.filter((n) => existsSync(join(OUT_DIR, "novel", n.id)));
+    ok("비공개 작품은 홈·정적 상세 경로에서 제외", HIDDEN_WORKS.every((n) => !homeText.includes(n.title)) && hiddenPages.length === 0);
+
+    // 근거 없는 순위 표시가 없고, 같은 작품 목록이 여러 줄로 반복되지 않으며, 조회수 0은 숨긴다
+    await b.evaluate("localStorage.removeItem('mn_views'); localStorage.removeItem('mn_last_read')");
+    await b.goto(`${BASE}/`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-recommended]')");
+    const rankWords = (await b.text()).match(/랭킹|TOP ?10|인기|지금 ?핫|순위|\bUP\b/g) || [];
+    ok("홈에 근거 없는 순위·인기 표시 없음", rankWords.length === 0, rankWords.join(", "));
+    const repeats = await b.evaluate(`(() => {
+      const seen = {};
+      for (const a of document.querySelectorAll('main ul a[href*="/novel/"]')) seen[a.getAttribute('href')] = (seen[a.getAttribute('href')] || 0) + 1;
+      return Object.values(seen);
+    })()`);
+    ok("홈 작품 줄에 같은 작품이 반복되지 않음", repeats.length === SEED_NOVELS.length && repeats.every((n) => n === 1), repeats.join(","));
+    await b.goto(`${BASE}/novel/${MYSTERY_NOVEL.id}/`);
+    ok("조회수가 0이면 상세·회차 목록에서 숨김", await b.evaluate("!!document.querySelector('h1') && !document.querySelector('[data-testid=novel-views], [data-testid=episode-views]')"));
+
+    // 내가 많이 읽은: 이 브라우저 기록만, 많이 읽은 순서로
+    await b.goto(`${BASE}/?tab=rank`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-empty-tab]')");
+    ok("많이 읽은 작품: 기록이 없으면 안내 표시", (await b.text()).includes("아직 읽은 기록이 없어요"));
+    const [less, more] = SEED_NOVELS;
+    await b.evaluate(`localStorage.setItem('mn_views', ${JSON.stringify(JSON.stringify({ [less.id]: 2, [more.id]: 5 }))})`);
+    await b.goto(`${BASE}/?tab=most-read`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-filtered-grid]')");
+    const mostRead = await b.evaluate("[...document.querySelectorAll('[data-testid=home-filtered-grid] li')].map((li) => li.innerText)");
+    ok(
+      "많이 읽은 작품: 이 브라우저 횟수 순으로 표시",
+      mostRead.length === 2 && mostRead[0].includes(more.title) && mostRead[0].includes("이 브라우저에서 5회") && mostRead[1].includes(less.title),
+      JSON.stringify(mostRead),
+    );
+    await b.goto(`${BASE}/novel/${more.id}/`);
+    await b.waitFor("!!document.querySelector('[data-testid=novel-views]')");
+    ok("조회수가 0보다 크면 상세에 표시", (await b.evaluate("document.querySelector('[data-testid=novel-views]').innerText")).includes("5회 조회"));
+    await b.goto(`${BASE}/`);
 
     // 2) 단편 명시 속성(isShort / genres:["단편"]) 우선 지원 + TypeBadges 집필실 배지 조건(draftId != null)
     await b.evaluate(`(() => {
@@ -320,10 +422,10 @@ try {
     );
 
     // 5) 줄거리(synopsis) 검색 스니펫 + ArrowDown/ArrowUp + Enter 즉시 이동
-    await b.fill("[role=dialog] input[placeholder*='작품 제목']", "서당 도술");
+    await b.fill("[role=dialog] input[placeholder*='작품 제목']", SYNOPSIS_PHRASE);
     await b.sleep(250);
     const snippetText = await b.evaluate("document.querySelector('[data-testid=search-synopsis-snippet]')?.innerText || ''");
-    ok("줄거리(synopsis) 검색 및 매칭 스니펫 표시", snippetText.includes("서당 도술"), snippetText);
+    ok("줄거리(synopsis) 검색 및 매칭 스니펫 표시", snippetText.includes(SYNOPSIS_PHRASE), snippetText);
 
     await b.fill("[role=dialog] input[placeholder*='작품 제목']", "판타지");
     await b.sleep(250);

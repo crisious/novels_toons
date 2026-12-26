@@ -30,7 +30,7 @@ export default function LibraryView() {
   const declined = consent === "declined";
   const hideAdult = !!prefs.hideAdult;
 
-  // 즐겨찾기·이어 읽기 대상은 예시 작품 숨김 설정과 무관하게 찾아준다 (단, 미래 예약 회차는 독자에게 숨긴다)
+  // 즐겨찾기·이어 읽기 대상은 공식 연재작 표시 설정과 무관하게 찾아준다 (단, 미래 예약 회차는 독자에게 숨긴다)
   const novelMap = useMemo(() => {
     const now = Date.now();
     const map = new Map();
@@ -217,7 +217,7 @@ export default function LibraryView() {
                   : "아직 즐겨찾기한 작품이 없어요. 작품 페이지에서 하트(즐겨찾기)를 눌러 모아 두세요."}
               </p>
               <Link href="/" className="inline-flex items-center gap-1.5 rounded-full bg-muted px-4 py-2 text-xs font-bold text-foreground hover:opacity-90">
-                인기 작품 보러 가기 <ArrowRightIcon size={14} />
+                추천 작품 보러 가기 <ArrowRightIcon size={14} />
               </Link>
             </div>
           ) : (
