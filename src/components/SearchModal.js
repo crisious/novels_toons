@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SearchIcon, XIcon } from "./Icons";
 import Cover, { TypeBadges } from "./Cover";
 import { useAllNovels, usePrefs, novelHref } from "@/lib/store";
+import { visibleEpisodes } from "@/lib/schedule.mjs";
 
 // 제목·작가·장르로 작품 찾기 (원본의 검색 화면은 기록하지 못해 직접 설계함)
 export default function SearchModal({ onClose }) {
@@ -84,7 +85,7 @@ export default function SearchModal({ onClose }) {
                       <TypeBadges novel={n} />
                       <p className="mt-1 font-bold text-sm truncate">{n.title}</p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {n.author} · {n.episodes.length}화
+                        {n.author} · {visibleEpisodes(n, Date.now()).length}화
                       </p>
                     </div>
                   </Link>

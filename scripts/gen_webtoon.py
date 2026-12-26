@@ -23,8 +23,31 @@ PUBLIC = os.path.join(ROOT, "public")
 MANIFEST = os.path.join(ROOT, "src", "lib", "toons.json")
 PW, PH = 768, 1024          # 그리는 크기 (3:4)
 OW, OH = 720, 960           # 사이트에 올리는 크기
-FONT = next((f for f in ["C:/Windows/Fonts/malgunbd.ttf", "C:/Windows/Fonts/malgun.ttf",
-                          "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf"] if os.path.exists(f)), None)
+FONT_CANDIDATES = [
+    # macOS 한글 시스템 폰트
+    "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+    "/System/Library/Fonts/Supplemental/AppleGothic.ttf",
+    "/Library/Fonts/NanumGothicBold.ttf",
+    # Linux Noto / Nanum 한글 폰트
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansKR-Bold.ttf",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+    # Windows 한글 폰트
+    "C:/Windows/Fonts/malgunbd.ttf",
+    "C:/Windows/Fonts/malgun.ttf",
+]
+
+
+def resolve_font_path():
+    env_font = os.environ.get("WEBTOON_FONT", "").strip()
+    if env_font and os.path.exists(env_font):
+        return env_font
+    return next((f for f in FONT_CANDIDATES if os.path.exists(f)), None)
+
+
+FONT = resolve_font_path()
 NO_TEXT = "full-bleed single scene, pure artwork, clean uncluttered background"
 
 
@@ -35,7 +58,13 @@ def prompt_for(spec, scene):
 
 
 def font(size):
-    return ImageFont.truetype(FONT, size) if FONT else ImageFont.load_default()
+    font_path = resolve_font_path()
+    if font_path:
+        try:
+            return ImageFont.truetype(font_path, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
 
 
 def wrap(draw, text, fnt, max_w):

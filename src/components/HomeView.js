@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Cover from "./Cover";
 import { useAllNovels, useLastRead, usePrefs, novelHref, readHref } from "@/lib/store";
+import { visibleEpisodes } from "@/lib/schedule.mjs";
 import { ArrowLeftIcon, ArrowRightIcon, BookIcon } from "./Icons";
 
 // 조회수: 만 단위로 줄여 보여 준다 (7,336 / 1.2만)
@@ -203,7 +204,18 @@ export default function HomeView() {
   const setTab = (id) => router.replace(id === "hot" ? "/" : `/?tab=${encodeURIComponent(id)}`, { scroll: false });
   const hideAdult = !!prefs.hideAdult;
 
-  const visibleAll = useMemo(() => (hideAdult ? all.filter((n) => !n.adult) : all), [all, hideAdult]);
+  const visibleAll = useMemo(() => {
+    const now = Date.now();
+    return all
+      .filter((n) => (!hideAdult || !n.adult))
+      .map((n) => {
+        const rawEps = n.episodes || [];
+        const visEps = visibleEpisodes(n, now);
+        if (rawEps.length > 0 && visEps.length === 0) return null;
+        return visEps.length === rawEps.length ? n : { ...n, episodes: visEps };
+      })
+      .filter(Boolean);
+  }, [all, hideAdult]);
   const byViews = useMemo(() => [...visibleAll].sort((a, b) => b.views - a.views), [visibleAll]);
   const recentReads = useMemo(() => {
     const byId = new Map(visibleAll.map((n) => [n.id, n]));

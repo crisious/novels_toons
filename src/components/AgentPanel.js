@@ -1,6 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_SETTINGS, PROVIDERS, callLLM, draftSynopsis, textOf, writeEpisode, writeStoryboard } from "@/lib/agent";
+import {
+  DEFAULT_SETTINGS,
+  PROVIDERS,
+  callLLM,
+  draftSynopsis,
+  findWriterWikiEntries,
+  textOf,
+  writeEpisode,
+  writeStoryboard,
+} from "@/lib/agent";
 import { agentDraftsKey, agentSettingsKey, getAccountScope, migrateLegacyAgentData } from "@/lib/agent-storage.mjs";
 import { GENRES } from "@/lib/novels";
 import { KEYS, readJSON, useStored, writeJSON } from "@/lib/store";
@@ -28,7 +37,7 @@ function StepRow({ s }) {
 
 const NO_DRAFTS = [];
 
-export default function AgentPanel({ user, published: all, setToast }) {
+export default function AgentPanel({ user, published: all, onStoryboardReady, setToast }) {
   // 웹툰은 글 회차를 이어 쓰지 않는다 (콘티 만들기에는 고를 수 있게 따로 둔다)
   const published = useMemo(() => all.filter((n) => n.kind !== "웹툰"), [all]);
   const scope = getAccountScope(user);
@@ -49,8 +58,11 @@ export default function AgentPanel({ user, published: all, setToast }) {
   const [direction, setDirection] = useState("");
   const [count, setCount] = useState(1);
   const [autoPublish, setAutoPublish] = useState(false);
+  const [useWiki, setUseWiki] = useState(true);
+  const [wikiTick, setWikiTick] = useState(0);
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState([]);
+  const [streamPreview, setStreamPreview] = useState(null); // { label, text }
   // 초안은 계정별로 격리해 이 브라우저에 남겨 둔다 (화면을 닫아도 사라지지 않게)
   const [drafts, saveDrafts] = useStored(draftsKey, NO_DRAFTS);
   const setDrafts = (fn) => saveDrafts((old) => (typeof fn === "function" ? fn(old || []) : fn));
@@ -60,6 +72,20 @@ export default function AgentPanel({ user, published: all, setToast }) {
   const abort = useRef(null);
   const prevScopeRef = useRef(scope);
   const prevCountRef = useRef(published.length);
+
+  // 집필실 서재가 갱신되면 위키 설정 건수도 다시 감지한다
+  useEffect(() => {
+    const bump = () => setWikiTick((v) => v + 1);
+    const onStorage = (e) => {
+      if (!e.key || e.key === "novel_like_library") bump();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", bump);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", bump);
+    };
+  }, []);
 
   // 계정 전환이나 작품 추가/삭제 시 대상 작품(target)을 유효한 목록으로 즉시 재동기화한다
   useEffect(() => {
@@ -83,7 +109,13 @@ export default function AgentPanel({ user, published: all, setToast }) {
   }, [scope, published, newWork.title]);
 
   const targetNovel = published.find((n) => n.id === target);
-  const prov = PROVIDERS[s.provider];
+  const prov = PROVIDERS[s.provider] || PROVIDERS.anthropic;
+
+  const detectedWikiEntries = useMemo(() => {
+    void wikiTick;
+    const candidate = targetNovel || (newWork.title.trim() ? { title: newWork.title.trim(), draftId: null } : null);
+    return candidate ? findWriterWikiEntries(candidate) : [];
+  }, [targetNovel, newWork.title, wikiTick]);
 
   const saveNovel = (novel) => {
     const list = readJSON(KEYS.published, []);
@@ -101,9 +133,14 @@ export default function AgentPanel({ user, published: all, setToast }) {
     setToast(`‘${novel.title}’ ${ep.no}화를 연재했어요.`);
   };
 
+  const handleStream = ({ label, text }) => {
+    setStreamPreview({ label, text });
+  };
+
   const run = async () => {
     setRunning(true);
     setSteps([]);
+    setStreamPreview(null);
     const ctrl = new AbortController();
     abort.current = ctrl;
     const onStep = (st) =>
@@ -118,9 +155,17 @@ export default function AgentPanel({ user, published: all, setToast }) {
       if (!novel) {
         if (!newWork.title.trim()) throw new Error("새 작품 제목을 넣어 주세요.");
         onStep({ no: 0, id: "synopsis", label: "작품 소개 쓰기", status: "run" });
-        const synopsis = newWork.premise.trim().length > 80
-          ? newWork.premise.trim()
-          : await draftSynopsis({ settings: s, title: newWork.title, genres: newWork.genres, premise: newWork.premise, signal: ctrl.signal });
+        const synopsis =
+          newWork.premise.trim().length > 80
+            ? newWork.premise.trim()
+            : await draftSynopsis({
+                settings: s,
+                title: newWork.title,
+                genres: newWork.genres,
+                premise: newWork.premise,
+                onStream: handleStream,
+                signal: ctrl.signal,
+              });
         onStep({ no: 0, id: "synopsis", label: "작품 소개 쓰기", status: "done", detail: synopsis });
         const today = new Date();
         novel = {
@@ -152,6 +197,8 @@ export default function AgentPanel({ user, published: all, setToast }) {
           settings: s,
           novel: work,
           direction: i === 0 ? direction : "",
+          useWiki,
+          onStream: handleStream,
           signal: ctrl.signal,
           onStep: (st) => onStep({ ...st, no }),
         });
@@ -172,12 +219,13 @@ export default function AgentPanel({ user, published: all, setToast }) {
     }
   };
 
-  // 웹툰 콘티 파일 만들기 (제작 도구 gen_webtoon.py 용)
+  // 웹툰 콘티 만들기 (콘티 스튜디오 편집기 전달 + JSON 다운로드)
   const makeBoard = async () => {
     const title = targetNovel?.title || newWork.title.trim();
     if (!title) return setToast("작품을 고르거나 새 작품 제목을 넣어 주세요.");
     setRunning(true);
     setSteps([]);
+    setStreamPreview(null);
     const ctrl = new AbortController();
     abort.current = ctrl;
     try {
@@ -187,23 +235,34 @@ export default function AgentPanel({ user, published: all, setToast }) {
         genres: targetNovel?.genres || newWork.genres,
         premise: [targetNovel?.synopsis || newWork.premise, direction].filter(Boolean).join(" "),
         episodes: boardEps,
+        onStream: handleStream,
         signal: ctrl.signal,
-        onStep: (st) => setSteps((all) => { const i = all.findIndex((x) => x.key === st.id); const row = { ...st, key: st.id }; return i >= 0 ? all.map((x, j) => (j === i ? row : x)) : [...all, row]; }),
+        onStep: (st) =>
+          setSteps((all) => {
+            const i = all.findIndex((x) => x.key === st.id);
+            const row = { ...st, key: st.id };
+            return i >= 0 ? all.map((x, j) => (j === i ? row : x)) : [...all, row];
+          }),
       });
       board.author = user?.name || "";
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(board, null, 1)], { type: "application/json" }));
-      a.download = `${board.id}.json`;
-      a.click();
-      setToast(`콘티 ${board.episodes.length}화를 파일로 받았어요. scripts/webtoons 폴더에 넣고 제작 도구를 돌리세요.`);
+      if (typeof onStoryboardReady === "function") {
+        onStoryboardReady(board);
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(board, null, 1)], { type: "application/json" }));
+        a.download = `${board.id}.json`;
+        a.click();
+        setToast(`콘티 ${board.episodes.length}화를 파일로 받았어요. scripts/webtoons 폴더에 넣고 제작 도구를 돌리세요.`);
+      }
     } catch (e) {
       setToast(e.name === "AbortError" ? "에이전트를 멈췄어요." : e.message);
     } finally {
       setRunning(false);
+      abort.current = null;
     }
   };
 
-  const ready = (prov.needsKey ? !!s.apiKey : true) && (s.provider === "anthropic" || !!s.model);
+  const ready = (prov.needsKey ? !!s.apiKey : true) && !!String(s.model || "").trim();
 
   // AI 연결 시험: 짧은 질문 하나를 보내 답이 오는지 본다 (15초 안에)
   const testConnection = async () => {
@@ -230,6 +289,14 @@ export default function AgentPanel({ user, published: all, setToast }) {
     }
   };
 
+  const handleProviderChange = (nextProvider) => {
+    const nextProv = PROVIDERS[nextProvider] || PROVIDERS.anthropic;
+    set({
+      provider: nextProvider,
+      model: nextProv.defaultModel ?? "",
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* 1. AI 연결 */}
@@ -240,8 +307,9 @@ export default function AgentPanel({ user, published: all, setToast }) {
             <span className="mb-1 block text-xs text-muted-foreground">AI 종류</span>
             <select
               value={s.provider}
-              onChange={(e) => set({ provider: e.target.value, model: e.target.value === "anthropic" ? "claude-sonnet-5-5" : "" })}
+              onChange={(e) => handleProviderChange(e.target.value)}
               className={field}
+              data-testid="agent-provider"
             >
               {Object.entries(PROVIDERS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -250,18 +318,36 @@ export default function AgentPanel({ user, published: all, setToast }) {
               ))}
             </select>
           </label>
-          <label className="block">
-            <span className="mb-1 block text-xs text-muted-foreground">모델</span>
-            {prov.models.length ? (
-              <select value={s.model} onChange={(e) => set({ model: e.target.value })} className={field}>
+          <div className="block">
+            <label className="block">
+              <span className="mb-1 block text-xs text-muted-foreground">모델 (추천 선택 또는 직접 입력)</span>
+              <input
+                value={s.model}
+                onChange={(e) => set({ model: e.target.value })}
+                placeholder={prov.placeholder || "모델 이름 입력"}
+                data-testid="agent-model-input"
+                className={field}
+              />
+            </label>
+            {prov.models.length > 0 && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5" data-testid="agent-model-chips">
                 {prov.models.map((m) => (
-                  <option key={m}>{m}</option>
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => set({ model: m })}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
+                      s.model === m
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-muted/60 text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {m}
+                  </button>
                 ))}
-              </select>
-            ) : (
-              <input value={s.model} onChange={(e) => set({ model: e.target.value })} placeholder="예: gpt-4o-mini, qwen2.5:14b" className={field} />
+              </div>
             )}
-          </label>
+          </div>
           {s.provider === "openai" && (
             <label className="block md:col-span-2">
               <span className="mb-1 block text-xs text-muted-foreground">서버 주소</span>
@@ -354,6 +440,20 @@ export default function AgentPanel({ user, published: all, setToast }) {
             <input type="checkbox" checked={autoPublish} onChange={(e) => setAutoPublish(e.target.checked)} />
             다 쓰면 바로 연재
           </label>
+          <label className="flex cursor-pointer items-center gap-2" data-testid="agent-wiki-status">
+            <input
+              type="checkbox"
+              checked={useWiki}
+              onChange={(e) => setUseWiki(e.target.checked)}
+              data-testid="agent-use-wiki"
+            />
+            <span>
+              집필실 위키 연동{" "}
+              <span className={`text-xs font-bold ${detectedWikiEntries.length > 0 ? "text-primary" : "text-muted-foreground"}`}>
+                ({detectedWikiEntries.length > 0 ? `설정 ${detectedWikiEntries.length}건 감지` : "감지된 설정 없음"})
+              </span>
+            </span>
+          </label>
         </div>
       </div>
 
@@ -371,7 +471,7 @@ export default function AgentPanel({ user, published: all, setToast }) {
         {!running && (
           <span className="flex items-center gap-1.5">
             <button type="button" className={btnMuted} disabled={!ready} onClick={makeBoard}>
-              🎨 웹툰 콘티 파일 만들기
+              🎨 웹툰 콘티 만들어 편집기로 보내기
             </button>
             <select value={boardEps} onChange={(e) => setBoardEps(Number(e.target.value))} className="rounded-lg border border-input bg-background px-2 py-1.5 text-sm">
               {[3, 5, 10].map((n) => (
@@ -390,6 +490,24 @@ export default function AgentPanel({ user, published: all, setToast }) {
             <StepRow key={st.key} s={st} />
           ))}
         </ul>
+      )}
+
+      {streamPreview?.text && (
+        <div className="rounded-xl border border-primary/40 bg-muted/30 p-4 space-y-2" data-testid="agent-stream-preview">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-primary">
+              {running ? `실시간 생성 미리보기 · ${streamPreview.label}` : `마지막 생성 미리보기 · ${streamPreview.label}`}
+            </span>
+            {!running && (
+              <button type="button" className="text-muted-foreground underline" onClick={() => setStreamPreview(null)}>
+                닫기
+              </button>
+            )}
+          </div>
+          <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words font-serif text-xs leading-6 text-foreground/90">
+            {streamPreview.text}
+          </pre>
+        </div>
       )}
 
       {drafts.length > 0 && (

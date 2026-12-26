@@ -7,6 +7,7 @@ import { KEYS, readHref, readJSON, writeJSON } from "@/lib/store";
 import { toParagraphs } from "@/lib/agent";
 import { checkText, fixAll } from "@/lib/spell";
 import { coverFromBlob, deleteImage, deleteImages, getImage, putImage, resizeToWidth } from "@/lib/imagestore";
+import { DAY_MS, WEEK_MS, formatPublishAt, isEpisodeScheduled } from "@/lib/schedule.mjs";
 
 const btn = "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition disabled:opacity-40";
 const btnPrimary = `${btn} bg-primary text-primary-foreground hover:opacity-90`;
@@ -72,6 +73,7 @@ function NovelEditor({ novel, ep, onDone, onDirtyChange, setToast }) {
   const [label, setLabel] = useState(initLabel);
   const [body, setBody] = useState(initBody);
   const [comment, setComment] = useState(initComment);
+  const [scheduleOption, setScheduleOption] = useState(() => (isEpisodeScheduled(ep) ? "keep" : "immediate"));
   const [autoSpell, setAutoSpell] = useState(true);
   const loadedDraft = useRef(false);
 
@@ -143,10 +145,29 @@ function NovelEditor({ novel, ep, onDone, onDirtyChange, setToast }) {
     const paragraphs = toParagraphs(text);
     if (!paragraphs.some((p) => typeof p === "string")) return setToast("본문을 써 주세요.");
     const fixedNote = autoSpell && text !== body ? " 맞춤법도 고쳤어요." : "";
+    const nextPublishAt =
+      scheduleOption === "keep"
+        ? ep?.publishAt ?? null
+        : scheduleOption === "daily"
+          ? Date.now() + DAY_MS
+          : scheduleOption === "weekly"
+            ? Date.now() + WEEK_MS
+            : null;
     const { ok } = saveNovel(novel.id, (n) => {
       if (ep) {
         const eps = n.episodes.map((e) =>
-          e.id === ep.id ? { ...e, title: title.trim() || e.title, label, paragraphs, authorComment: comment, charCount: bodyChars(text), editedAt: today() } : e,
+          e.id === ep.id
+            ? {
+                ...e,
+                title: title.trim() || e.title,
+                label,
+                paragraphs,
+                authorComment: comment,
+                charCount: bodyChars(text),
+                editedAt: today(),
+                publishAt: nextPublishAt,
+              }
+            : e,
         );
         return { ...n, episodes: eps, updatedAt: today() };
       }
@@ -162,6 +183,7 @@ function NovelEditor({ novel, ep, onDone, onDirtyChange, setToast }) {
         charCount: bodyChars(text),
         views: 0,
         date: today(),
+        ...(nextPublishAt ? { publishAt: nextPublishAt } : {}),
       };
       return { ...n, episodes: [...n.episodes, fresh], updatedAt: today() };
     });
@@ -214,6 +236,21 @@ function NovelEditor({ novel, ep, onDone, onDirtyChange, setToast }) {
         <label className="flex cursor-pointer items-center gap-1.5">
           <input type="checkbox" checked={autoSpell} onChange={(e) => setAutoSpell(e.target.checked)} />
           저장할 때 맞춤법 자동 교정
+        </label>
+        <label className="flex items-center gap-1.5">
+          공개
+          <select
+            value={scheduleOption}
+            onChange={(e) => setScheduleOption(e.target.value)}
+            aria-label="회차 공개 일정"
+            data-testid="episode-schedule-select"
+            className="rounded-lg border border-input bg-background px-2 py-1 text-xs"
+          >
+            {isEpisodeScheduled(ep) && <option value="keep">기존 예약 유지 ({formatPublishAt(ep.publishAt)})</option>}
+            <option value="immediate">즉시 공개</option>
+            <option value="daily">24시간 후 예약</option>
+            <option value="weekly">7일 후 예약</option>
+          </select>
         </label>
         <span className="ml-auto flex gap-2">
           <button type="button" className={btnMuted} onClick={handleCancel}>
@@ -409,6 +446,14 @@ export default function EpisodeManager({ novel, setToast }) {
       setToast(`${ep.no}화를 내렸어요.`);
     }
   };
+  const publishNow = (ep) => {
+    const { ok } = saveNovel(novel.id, (n) => ({
+      ...n,
+      updatedAt: today(),
+      episodes: n.episodes.map((e) => (e.id === ep.id ? { ...e, publishAt: null } : e)),
+    }));
+    if (ok) setToast(`${ep.no}화 ‘${ep.title}’을 즉시 공개로 전환했어요.`);
+  };
   const editingEp = eps.find((e) => e.id === editing);
 
   return (
@@ -433,39 +478,60 @@ export default function EpisodeManager({ novel, setToast }) {
         <p className="py-4 text-center text-xs text-muted-foreground">아직 회차가 없어요.</p>
       ) : (
         <ol className="max-h-[28rem] divide-y divide-border overflow-y-auto rounded-lg border border-border bg-card">
-          {eps.map((ep, i) => (
-            <li key={ep.id} className={`px-3 py-2 ${editing === ep.id ? "bg-primary/10" : ""}`}>
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="w-8 shrink-0 text-xs font-bold text-muted-foreground">{ep.no}화</span>
-                <span className="min-w-0 flex-1 truncate">
-                  {ep.label && <span className="mr-1 text-[10px] font-bold text-primary">[{ep.label}]</span>}
-                  {ep.title}
-                  <span className="ml-2 text-[11px] text-muted-foreground">
-                    {ep.images?.length ? `컷 ${ep.images.length}장` : `${(ep.charCount || bodyChars(paragraphsToText(ep.paragraphs))).toLocaleString("en-US")}자`}
-                    {ep.ai ? " · AI" : ""}
-                    {ep.draftId != null ? " · 집필실" : ""} · {ep.date}
+          {eps.map((ep, i) => {
+            const scheduled = isEpisodeScheduled(ep);
+            return (
+              <li key={ep.id} className={`px-3 py-2 ${editing === ep.id ? "bg-primary/10" : ""}`}>
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="w-8 shrink-0 text-xs font-bold text-muted-foreground">{ep.no}화</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {ep.label && <span className="mr-1 text-[10px] font-bold text-primary">[{ep.label}]</span>}
+                    {ep.title}
+                    {scheduled && (
+                      <span
+                        className="ml-2 inline-block rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+                        data-testid="scheduled-badge"
+                      >
+                        예약 · {formatPublishAt(ep.publishAt)}
+                      </span>
+                    )}
+                    <span className="ml-2 text-[11px] text-muted-foreground">
+                      {ep.images?.length ? `컷 ${ep.images.length}장` : `${(ep.charCount || bodyChars(paragraphsToText(ep.paragraphs))).toLocaleString("en-US")}자`}
+                      {ep.ai ? " · AI" : ""}
+                      {ep.draftId != null ? " · 집필실" : ""} · {ep.date}
+                    </span>
                   </span>
-                </span>
-                <span className="flex shrink-0 items-center gap-1">
-                  <button type="button" className={btnMuted} aria-label={`${ep.no}화 위로`} disabled={i === 0} onClick={() => move(i, -1)}>
-                    ↑
-                  </button>
-                  <button type="button" className={btnMuted} aria-label={`${ep.no}화 아래로`} disabled={i === eps.length - 1} onClick={() => move(i, 1)}>
-                    ↓
-                  </button>
-                  <Link href={readHref(novel, ep)} className={btnMuted}>
-                    보기
-                  </Link>
-                  <button type="button" className={btnMuted} onClick={() => switchEditing(ep.id)} aria-pressed={editing === ep.id}>
-                    고치기
-                  </button>
-                  <button type="button" className={`${btnMuted} hover:text-red-500`} onClick={() => remove(ep)}>
-                    내리기
-                  </button>
-                </span>
-              </div>
-            </li>
-          ))}
+                  <span className="flex shrink-0 items-center gap-1">
+                    {scheduled && (
+                      <button
+                        type="button"
+                        className={btnPrimary}
+                        onClick={() => publishNow(ep)}
+                        data-testid="publish-now-btn"
+                      >
+                        즉시 공개
+                      </button>
+                    )}
+                    <button type="button" className={btnMuted} aria-label={`${ep.no}화 위로`} disabled={i === 0} onClick={() => move(i, -1)}>
+                      ↑
+                    </button>
+                    <button type="button" className={btnMuted} aria-label={`${ep.no}화 아래로`} disabled={i === eps.length - 1} onClick={() => move(i, 1)}>
+                      ↓
+                    </button>
+                    <Link href={readHref(novel, ep)} className={btnMuted}>
+                      보기
+                    </Link>
+                    <button type="button" className={btnMuted} onClick={() => switchEditing(ep.id)} aria-pressed={editing === ep.id}>
+                      고치기
+                    </button>
+                    <button type="button" className={`${btnMuted} hover:text-red-500`} onClick={() => remove(ep)}>
+                      내리기
+                    </button>
+                  </span>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       )}
     </div>
