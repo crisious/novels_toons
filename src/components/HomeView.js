@@ -251,7 +251,7 @@ export default function HomeView() {
     [visibleAll],
   );
 
-  // TOP10_IDS 큐레이션 기반 웹소설 인기 TOP 10 (연재작과 시드 인기작 결합)
+  // TOP10_IDS 큐레이션 기반 웹소설 인기 TOP 10 (내 연재작과 공식 연재작 결합)
   const curatedTopNovels = useMemo(() => {
     const byId = new Map(visibleAll.map((n) => [n.id, n]));
     const picked = TOP10_IDS.map((id) => byId.get(id)).filter(Boolean);

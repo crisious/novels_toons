@@ -30,7 +30,7 @@ export default function LibraryView() {
   const declined = consent === "declined";
   const hideAdult = !!prefs.hideAdult;
 
-  // 즐겨찾기·이어 읽기 대상은 예시 작품 숨김 설정과 무관하게 찾아준다 (단, 미래 예약 회차는 독자에게 숨긴다)
+  // 즐겨찾기·이어 읽기 대상은 공식 연재작 표시 설정과 무관하게 찾아준다 (단, 미래 예약 회차는 독자에게 숨긴다)
   const novelMap = useMemo(() => {
     const now = Date.now();
     const map = new Map();

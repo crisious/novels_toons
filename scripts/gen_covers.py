@@ -66,7 +66,7 @@ def main():
         t = time.time()
         img = make(cfg["style"].format(p=p), seed).convert("RGB").resize((600, 900), Image.LANCZOS)
         img.save(dest, "JPEG", quality=84, optimize=True, progressive=True)
-        print(f"{nid[-4:]}  {time.time() - t:4.1f}s  {os.path.getsize(dest) // 1024} KB", flush=True)
+        print(f"{nid}  {time.time() - t:4.1f}s  {os.path.getsize(dest) // 1024} KB", flush=True)
 
 
 if __name__ == "__main__":

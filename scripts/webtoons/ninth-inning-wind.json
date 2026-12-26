@@ -1,0 +1,717 @@
+{
+ "id": "toon-ninth-inning-wind",
+ "title": "9회말 투아웃의 바람",
+ "author": "마운드청춘",
+ "genres": [
+  "스포츠",
+  "로맨스"
+ ],
+ "adult": false,
+ "completed": false,
+ "hue": 2,
+ "date": "12/27/2026",
+ "synopsis": "3년 전 9회말 투아웃의 폭투 이후 공을 던지지 못하게 된 투수 강이룬. 한 번도 못 이기면 해체되는 대학 야구부에서 공만 줍던 그 앞에, 바람을 연구하는 공학도 윤하늬가 나타난다. 빗나간 공을 보고 바람을 탔다며 눈을 빛내는 사람. 두 걸음 거리의 캐치볼부터 다시 시작하는 청춘 야구 로맨스.",
+ "style": "single full-frame anime-style webtoon illustration, crisp clean line art, bright cel shading, dynamic sports action, vivid blue sky and sunset light, emotional youth drama, plain unmarked uniforms",
+ "characters": {
+  "이룬": "Irun, a tall lean 22-year-old Korean university baseball pitcher with short tousled black hair and a small bandage on his right cheek, wearing a plain white baseball uniform with sky-blue sleeves and a plain sky-blue cap",
+  "하늬": "Hanui, a 22-year-old Korean university student with a long dark-brown braid over one shoulder and bright hazel eyes, wearing a light beige windbreaker over a navy t-shirt and holding a small handheld anemometer",
+  "동건": "Donggeon, a stocky 23-year-old Korean university baseball catcher with a buzz cut and a big warm grin, wearing a plain white uniform with sky-blue sleeves and dark catcher gear",
+  "시우": "Siu, a tall sharp-eyed 22-year-old Korean pitcher with neat ash-blond hair, wearing a plain black baseball uniform with silver trim",
+  "감독": "the Coach, a weathered Korean woman in her fifties with short grey hair and sunglasses pushed up on her cap, wearing a sky-blue team jacket",
+  "도윤": "Doyun, a skinny energetic 20-year-old Korean university player with curly brown hair and a gap-toothed smile, wearing a slightly oversized plain white uniform with sky-blue sleeves"
+ },
+ "cover": "{이룬} on the pitcher's mound at sunset in mid-throw with wind swirling dust and grass around him, {하늬} standing in the foreground dugout with her braid blowing and one hand raised to feel the wind, vast glowing sky",
+ "episodes": [
+  {
+   "title": "던지지 못하는 투수",
+   "panels": [
+    {
+     "scene": "flashback, night stadium under blazing lights, a teenage pitcher with tousled black hair seen from behind on the mound, the ball sailing far over the catcher's head, crowd frozen",
+     "narr": "3년 전, 9회말 투아웃. 내 공은 하늘로 갔다."
+    },
+    {
+     "scene": "{이룬} pushing a cart full of baseballs across a weathered seaside ballpark in the afternoon, distant lighthouse beyond the outfield, lonely wide shot",
+     "narr": "그날 이후, 나는 공을 줍는 투수다."
+    },
+    {
+     "scene": "{동건} sitting on the dugout bench with a crumpled paper, forcing a grin while the few teammates look gloomy",
+     "say": [
+      [
+       "동건",
+       "봄 리그에서 1승 못 하면, 해체란다."
+      ],
+      [
+       "도윤",
+       "주장, 웃으면서 할 말이에요?"
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} alone at dusk throwing a ball from the mound with a pained expression, the ball curving wildly away from the home plate",
+     "say": [
+      [
+       "이룬",
+       "역시… 안 되잖아."
+      ]
+     ]
+    },
+    {
+     "scene": "the stray baseball rolling to the feet of {하늬} who stands by the outfield fence with wide sparkling eyes, her braid blowing in the sea wind",
+     "say": [
+      [
+       "하늬",
+       "방금 그 공, 다시 던져 줄 수 있어?"
+      ]
+     ]
+    },
+    {
+     "scene": "{하늬} leaning over the fence excitedly and drawing an invisible curve in the air with her finger, {이룬} staring at her in confusion",
+     "say": [
+      [
+       "이룬",
+       "폭투인데."
+      ],
+      [
+       "하늬",
+       "아니, 바람을 탄 거야!"
+      ]
+     ]
+    },
+    {
+     "scene": "{하늬} standing on the mound beside {이룬} and holding out the spinning anemometer in the sunset, dust and grass swirling around them",
+     "say": [
+      [
+       "하늬",
+       "세 걸음 왼쪽. 딱 한 번만 더."
+      ],
+      [
+       "이룬",
+       "너… 누구야?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "바람을 읽는 사람",
+   "panels": [
+    {
+     "scene": "{이룬} throwing from the left side of the mound at sunset, the ball drawing a smooth curve through visible wind streams, {하늬} watching the anemometer",
+     "narr": "세 걸음 왼쪽. 바람이 공을 밀었다."
+    },
+    {
+     "scene": "{동건} in casual clothes catching the ball barehanded near the plate with a shocked happy face, a snack falling from his mouth",
+     "say": [
+      [
+       "동건",
+       "들어왔다… 야, 들어왔어!"
+      ],
+      [
+       "이룬",
+       "우연이야."
+      ]
+     ]
+    },
+    {
+     "scene": "close-up of {이룬}'s trembling fingertips gripping a baseball, cold blue light, sweat drop",
+     "say": [
+      [
+       "하늬",
+       "손이 떨리네. 아파?"
+      ],
+      [
+       "이룬",
+       "안 아파. 그냥, 없어져. 감각이."
+      ]
+     ]
+    },
+    {
+     "scene": "dark university laboratory with a glass wind tunnel, thin white smoke streams flowing around a suspended baseball, {하늬}'s face lit by blue light",
+     "say": [
+      [
+       "하늬",
+       "봐, 공은 혼자 날아가는 게 아니야."
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} looking into the wind tunnel with wonder, swirling smoke patterns reflected in his eyes",
+     "narr": "보이지 않던 게, 처음으로 보였다."
+    },
+    {
+     "scene": "{하늬} unrolling a big blank map of the baseball field on the lab floor and drawing arrows with colored pencils, {이룬} crouching beside her",
+     "say": [
+      [
+       "하늬",
+       "구장의 바람을 전부 그릴 거야."
+      ],
+      [
+       "이룬",
+       "왜 그렇게까지 해?"
+      ]
+     ]
+    },
+    {
+     "scene": "{감독} leaning against the laboratory door frame with a paper cup of coffee and a sly smile, {이룬} and {하늬} turning around startled",
+     "say": [
+      [
+       "감독",
+       "둘 다 내일 새벽 여섯 시."
+      ],
+      [
+       "하늬",
+       "저도요?!"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "열한 명의 야구부",
+   "panels": [
+    {
+     "scene": "misty seaside ballpark at dawn, eleven sleepy university baseball players lined up in plain white uniforms with sky-blue sleeves, {감독} in front with a whistle, {하늬} yawning beside her",
+     "say": [
+      [
+       "감독",
+       "분석원 윤하늬다. 바람 담당."
+      ],
+      [
+       "도윤",
+       "바람도 담당이 있어요?"
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} on the mound with the whole team watching, his arm frozen mid-motion, face pale, dizzying distorted background",
+     "narr": "사람들이 보는 순간, 손끝이 사라졌다."
+    },
+    {
+     "scene": "{감독} standing two steps from {이룬} and holding out a glove casually, morning sun behind her",
+     "say": [
+      [
+       "감독",
+       "멀면 가까이서 해. 두 걸음."
+      ],
+      [
+       "감독",
+       "야구는 스물일곱 번 실수해도 돼."
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} and {동건} playing catch at an absurdly short distance, both serious, teammates smiling in the background, soft morning light",
+     "say": [
+      [
+       "동건",
+       "나 그물이야. 아무 데나 던져."
+      ],
+      [
+       "이룬",
+       "…고마워, 주장."
+      ]
+     ]
+    },
+    {
+     "scene": "{하늬} running around the outfield planting dozens of small colorful pinwheels along the fence, braid flying, playful mood",
+     "say": [
+      [
+       "하늬",
+       "하나, 둘… 바람개비 마흔 개!"
+      ]
+     ]
+    },
+    {
+     "scene": "exhausted sky-blue sleeved players bowing after a crushing loss under a grey sky, {도윤} crying with mud on his face",
+     "narr": "첫 경기, 0 대 11.",
+     "say": [
+      [
+       "도윤",
+       "제가 세 개나 놓쳤어요…"
+      ]
+     ]
+    },
+    {
+     "scene": "{시우} standing in the corridor of the ballpark with a black sports bag, cold gaze toward {이룬}, light from behind",
+     "say": [
+      [
+       "시우",
+       "공 줍고 있다는 소문, 진짜였네."
+      ],
+      [
+       "이룬",
+       "…백시우."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "도망친 투수에게",
+   "panels": [
+    {
+     "scene": "{시우} and {이룬} facing each other beside a vending machine in a dim corridor, tense silence, long shadows",
+     "say": [
+      [
+       "시우",
+       "그 타석에 내가 있었어."
+      ],
+      [
+       "시우",
+       "난 아직 그 공을 기다려."
+      ]
+     ]
+    },
+    {
+     "scene": "flashback in warm summer tones, two boys around ten years old playing catch on a riverside field, one with black hair and one with ash-blond hair, laughing",
+     "narr": "우리는 해가 질 때까지 던지곤 했다."
+    },
+    {
+     "scene": "{시우} turning away with a clenched fist hidden behind his bag, his expression pained where {이룬} cannot see",
+     "say": [
+      [
+       "시우",
+       "도망친 투수한테 이기고 싶진 않아."
+      ]
+     ]
+    },
+    {
+     "scene": "{하늬} stepping out from behind a pillar with an apologetic face, holding two canned drinks, {이룬} sitting on the stairs",
+     "say": [
+      [
+       "하늬",
+       "미안, 들었어. 변명은 안 할게."
+      ],
+      [
+       "이룬",
+       "…하나 줘."
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} looking at his open palm on the stadium stairs under the evening sky, {하늬} listening quietly beside him with knees together",
+     "say": [
+      [
+       "이룬",
+       "무서워. 또 다 망칠까 봐."
+      ],
+      [
+       "하늬",
+       "응. 그것도 데이터야. 적어 둘게."
+      ]
+     ]
+    },
+    {
+     "scene": "night bullpen under one lamp, {이룬} throwing to {동건} from ten steps away, chalk marks on the ground showing increasing distances",
+     "narr": "두 걸음, 다섯 걸음, 열 걸음."
+    },
+    {
+     "scene": "{감독} standing at the dugout steps on a bright game day and pointing her thumb toward the mound, {이룬} rising from the bullpen bench with wide eyes",
+     "say": [
+      [
+       "감독",
+       "강이룬, 한 타자만."
+      ],
+      [
+       "이룬",
+       "…지금요?"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "한 타자만",
+   "panels": [
+    {
+     "scene": "{하늬} gripping the dugout railing with both hands, the scoreboard blurred behind her, wind lifting her braid, seen in profile",
+     "narr": "데이터로는, 성공 확률 낮음. 그래도 나는 숨을 참았다."
+    },
+    {
+     "scene": "{이룬} throwing his first pitch, the ball bouncing wildly in the dirt, {동건} diving to block it with his whole body, dust exploding",
+     "say": [
+      [
+       "동건",
+       "그물 출동! 괜찮아, 다음!"
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} standing on the mound with his head lowered, opposing dugout laughing in the background blur, heavy atmosphere",
+     "say": [
+      [
+       "이룬",
+       "내려가고 싶다…"
+      ]
+     ]
+    },
+    {
+     "scene": "forty colorful pinwheels along the outfield fence all starting to spin in one direction, bright sunlight, {하늬} raising one arm high to signal",
+     "say": [
+      [
+       "하늬",
+       "지금이야! 서쪽에서 온다!"
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} lifting his eyes under the cap with a calm sharp look, wind sweeping grass across the mound, close-up",
+     "narr": "보이지 않는 걸, 믿어 보기로 했다."
+    },
+    {
+     "scene": "dynamic shot of the baseball curving sharply along a stream of wind into {동건}'s mitt, a batter in a grey uniform swinging at empty air",
+     "narr": "휘이익, 팡!",
+     "say": [
+      [
+       "심판",
+       "스트라이크, 아웃!"
+      ]
+     ]
+    },
+    {
+     "scene": "teammates rushing to {이룬} and lifting him in joy, {하늬} in the foreground with her hand on her chest and the anemometer forgotten on the bench",
+     "narr": "그런데 나, 언제부터 풍속계를 안 보고 있었지?"
+    }
+   ]
+  },
+  {
+   "title": "첫 실책, 첫 안타",
+   "panels": [
+    {
+     "scene": "{동건} hitting a baseball with a powerful swing, sweat flying, teammates leaping up in the dugout behind him, bright afternoon",
+     "narr": "3 대 2. 처음으로 앞섰다."
+    },
+    {
+     "scene": "{도윤} looking up at a high fly ball against the blinding sun, glove raised, his face suddenly panicked",
+     "say": [
+      [
+       "도윤",
+       "제 거… 어, 안 보여!"
+      ]
+     ]
+    },
+    {
+     "scene": "the ball dropping behind {도윤} onto the outfield grass, his silhouette frozen, opposing runners crossing home far behind",
+     "narr": "그리고, 역전."
+    },
+    {
+     "scene": "{도윤} walking out of the locker room at night with a big bag and red eyes, {이룬} leaning on the corridor wall and blocking the way",
+     "say": [
+      [
+       "도윤",
+       "저 때문에 졌잖아요."
+      ],
+      [
+       "이룬",
+       "응. 그럼 내일도 나와."
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} putting his own glove on {도윤}'s head with an awkward gentle smile, dim corridor lamp",
+     "say": [
+      [
+       "이룬",
+       "나는 그때 도망쳤어."
+      ],
+      [
+       "이룬",
+       "아무도 내일 오라고 안 해 줘서."
+      ]
+     ]
+    },
+    {
+     "scene": "night field lit by car headlights, the whole team catching fly balls together and laughing, {하늬} launching balls with a homemade machine",
+     "say": [
+      [
+       "하늬",
+       "자동 뜬공 기계, 3호!"
+      ],
+      [
+       "도윤",
+       "이번엔 제 겁니다아!"
+      ]
+     ]
+    },
+    {
+     "scene": "{감독} reading a folded notice under the dugout lamp with a hardened face, the joyful team blurred in the background",
+     "say": [
+      [
+       "감독",
+       "철거가 다음 주라… 빠르기도 하네."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "구장이 사라지기 전에",
+   "panels": [
+    {
+     "scene": "{하늬} pushing open the heavy doors of a university meeting room with a huge rolled map under her arm, stern professors around a long table",
+     "say": [
+      [
+       "하늬",
+       "5분만 주세요. 바람 얘기입니다."
+      ]
+     ]
+    },
+    {
+     "scene": "{하늬} presenting a large colorful wind map of the seaside ballpark covered with arrows and curves, projector light on her confident face, professors leaning forward",
+     "say": [
+      [
+       "하늬",
+       "이 구장은 낡은 게 아니라, 살아 있는 실험실이에요."
+      ]
+     ]
+    },
+    {
+     "scene": "elderly neighbors, a baker, a fisherman and children painting old bleachers sky-blue together with the baseball team in the sunshine",
+     "narr": "그 주말, 동네 사람들이 붓을 들고 왔다."
+    },
+    {
+     "scene": "an old fisherman with a white beard pointing at the outfield with a nostalgic smile, {동건} and {도윤} listening with paint on their faces",
+     "say": [
+      [
+       "어부",
+       "여기서 청혼했지. 삼진 먹고."
+      ],
+      [
+       "도윤",
+       "홈런이 아니고요?!"
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} and {하늬} sitting on freshly painted bleachers at sunset, a smudge of sky-blue paint on her nose, comfortable silence",
+     "say": [
+      [
+       "이룬",
+       "너 떨었지, 회의에서."
+      ],
+      [
+       "하늬",
+       "엄청. 손끝이 없어지는 줄."
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} gently holding out his palm and {하늬} placing her still trembling fingertips on it, both looking away shyly, golden light",
+     "say": [
+      [
+       "이룬",
+       "두 걸음부터 하면 돼."
+      ]
+     ]
+    },
+    {
+     "scene": "the team bowing together on the field under a dramatic cloudy sky after a hard-fought draw, black-uniformed players watching from the stands with {시우} in the center",
+     "narr": "네 번째 경기, 무승부. 이제 한 경기.",
+     "say": [
+      [
+       "시우",
+       "올라와, 강이룬."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "청람대, 1회초",
+   "panels": [
+    {
+     "scene": "packed seaside ballpark with blue sky and sky-blue painted bleachers, two teams in white and black uniforms facing each other in two lines, forty pinwheels spinning, wide shot",
+     "narr": "마지막 경기. 지면, 우리는 사라진다."
+    },
+    {
+     "scene": "{시우} throwing a blazing fast ball with perfect elegant form, dark aura of speed lines, a batter in white and sky-blue frozen",
+     "narr": "백시우의 공은, 바람도 비켜 갔다."
+    },
+    {
+     "scene": "{하늬} in the dugout drawing arrows on a wind map while {감독} gives hand signs, teammates nodding with fierce eyes",
+     "say": [
+      [
+       "하늬",
+       "4회엔 오른쪽 담장으로 불어요."
+      ],
+      [
+       "감독",
+       "들었지? 띄워."
+      ]
+     ]
+    },
+    {
+     "scene": "{도윤} sliding into home plate in a cloud of dust with a huge gap-toothed grin, {동건} cheering behind",
+     "narr": "7회, 2 대 1. 역전.",
+     "say": [
+      [
+       "도윤",
+       "발은 바람보다 빠르죠!"
+      ]
+     ]
+    },
+    {
+     "scene": "{감독} wrapping {동건}'s swollen finger with an ice pack in the dugout with a stern face, {동건} smiling apologetically",
+     "say": [
+      [
+       "동건",
+       "한 이닝은 받을 수 있습니다."
+      ],
+      [
+       "감독",
+       "아프면 바로 말해. 약속해."
+      ]
+     ]
+    },
+    {
+     "scene": "all the colorful pinwheels along the fence standing perfectly still under a hazy orange sky, {하늬} staring at them in alarm",
+     "say": [
+      [
+       "하늬",
+       "바람이… 멎었어."
+      ]
+     ]
+    },
+    {
+     "scene": "{감독} placing a clean white baseball into {이룬}'s hand at the dugout steps, sunset light, everyone watching silently",
+     "narr": "9회말. 한 점 차.",
+     "say": [
+      [
+       "감독",
+       "던지고 싶으면, 던져."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "바람이 없는 마운드",
+   "panels": [
+    {
+     "scene": "{하늬} standing before {이룬} near the dugout with the motionless anemometer in her hands, tearful frustrated expression, evening light",
+     "say": [
+      [
+       "하늬",
+       "미안. 이번엔 줄 데이터가 없어."
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} gently putting his sky-blue cap on {하늬}'s head with a quiet smile, the empty mound behind him glowing in sunset",
+     "say": [
+      [
+       "이룬",
+       "바람은 계속 있었어."
+      ],
+      [
+       "이룬",
+       "네가 와 준 날부터."
+      ]
+     ]
+    },
+    {
+     "scene": "{하늬} holding the cap brim with both hands, blushing and speechless as {이룬} walks to the mound with his back turned",
+     "narr": "그런 말을 던지고 가면, 어떡해."
+    },
+    {
+     "scene": "three quick action silhouettes in one frame of {이룬} striking out two batters in black uniforms, dust and orange light, intense energy",
+     "narr": "원아웃. 투아웃."
+    },
+    {
+     "scene": "bases loaded, tired {이룬} wiping sweat on the mound after a walk, runners in black uniforms on every base, crowd holding its breath, high angle",
+     "narr": "그리고 볼넷 셋. 만루."
+    },
+    {
+     "scene": "{시우} stepping into the batter's box with burning calm eyes, gripping the bat, sunset behind him",
+     "say": [
+      [
+       "시우",
+       "3년 늦었어."
+      ],
+      [
+       "이룬",
+       "기다려 줘서 고마워."
+      ]
+     ]
+    },
+    {
+     "scene": "{이룬} on the mound smiling for the first time with closed eyes, {동건} spreading his arms wide behind the plate and {도윤} waving in the far outfield",
+     "say": [
+      [
+       "동건",
+       "어디로 와도 받는다!"
+      ],
+      [
+       "도윤",
+       "뒤는 다 제 겁니다!"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "9회말 투아웃의 바람",
+   "panels": [
+    {
+     "scene": "extreme close-up of {이룬}'s fingertips on the red seams of a baseball, warm glowing sense of touch returning, dust particles in golden light",
+     "narr": "손끝이, 거기 있었다."
+    },
+    {
+     "scene": "spectacular dynamic full-body shot of {이룬} releasing the final pitch, energy swirling around him, sunset exploding behind the mound",
+     "narr": "완벽하지 않아도 돼. 나는 혼자가 아니니까."
+    },
+    {
+     "scene": "{시우} hitting the ball with a tremendous swing, the ball launching toward the glowing sky, his cap flying off and a fierce smile on his face",
+     "narr": "따아악!",
+     "say": [
+      [
+       "시우",
+       "이 공이었어…!"
+      ]
+     ]
+    },
+    {
+     "scene": "all forty pinwheels suddenly spinning, {하늬} jumping up in the dugout with her braid and the oversized sky-blue cap in the rushing wind",
+     "say": [
+      [
+       "하늬",
+       "하늬바람이다! 도윤아, 뒤로!"
+      ]
+     ]
+    },
+    {
+     "scene": "{도윤} diving full stretch in the outfield grass and catching the ball at the very tip of his glove, sunset and flying grass, heroic slow motion",
+     "say": [
+      [
+       "도윤",
+       "제 거라니까요오!"
+      ]
+     ]
+    },
+    {
+     "scene": "{시우} and {이룬} hugging on the mound while the sky-blue team piles around them and the crowd throws caps into the air, joyful tears",
+     "narr": "2 대 1. 우리의 첫 승리.",
+     "say": [
+      [
+       "시우",
+       "다음엔 내가 이겨."
+      ]
+     ]
+    },
+    {
+     "scene": "quiet ballpark at dusk, {이룬} and {하늬} standing on the mound holding hands with shy smiles, two unopened envelopes in her other hand, pinwheels turning softly",
+     "say": [
+      [
+       "하늬",
+       "편지가 두 통 왔어. 전국 대회랑…"
+      ],
+      [
+       "하늬",
+       "바다 건너 연구소."
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

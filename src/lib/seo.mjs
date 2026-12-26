@@ -7,7 +7,7 @@ export const SITE_NAME = "Novels&Toons";
 export const SITE_TITLE = "Novels&Toons - 직접 쓰고 연재하는 나만의 AI 소설·웹툰";
 export const SITE_DESCRIPTION =
   "집필실에서 쓴 소설을 그대로 가져와 연재하는 나만의 AI 허용 웹소설·웹툰 사이트.";
-export const DEFAULT_OG_IMAGE_PATH = "/covers/4acbb545-6d33-4c13-ba6a-f60917553fc6.jpg";
+export const DEFAULT_OG_IMAGE_PATH = "/covers/archive-of-ash-crown.jpg";
 
 export const STATIC_ROUTES = [
   { path: "/", changeFrequency: "daily", priority: 1.0 },

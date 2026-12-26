@@ -131,7 +131,7 @@ export function useLastRead() {
   return useStored(KEYS.lastRead, EMPTY_OBJ);
 }
 
-// 첫 화면에 보일 작품 전체: 연재한 작품이 먼저, 그다음 예시 작품
+// 첫 화면에 보일 작품 전체: 연재한 작품이 먼저, 그다음 공식 연재작
 export function useAllNovels() {
   const [published] = usePublished();
   const [prefs] = usePrefs();
@@ -149,9 +149,9 @@ export function findNovel(id) {
   return readJSON(KEYS.published, []).find((n) => n.id === id) || seedById(id);
 }
 
-// 작품 주소: 예시 작품은 미리 만든 /novel/아이디/, 연재 작품은 /work/?id=
+// 작품 주소: 공식 연재작(official, 예전 표기 seed)은 미리 만든 /novel/아이디/, 연재 작품은 /work/?id=
 export function novelHref(n) {
-  return n.source === "seed" ? `/novel/${n.id}/` : `/work/?id=${encodeURIComponent(n.id)}`;
+  return n.source === "official" || n.source === "seed" ? `/novel/${n.id}/` : `/work/?id=${encodeURIComponent(n.id)}`;
 }
 export function readHref(n, ep) {
   return `/read/?n=${encodeURIComponent(n.id)}&e=${encodeURIComponent(ep.id)}`;

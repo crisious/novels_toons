@@ -3,20 +3,23 @@
 //   독서 맞춤 설정(테마/줄간격/본문 폭), 세션 중복 조회수 방지
 // - 홈/검색/배지: 전체 장르 필터(미스터리/게임 등) 및 단편 명시 속성, Cmd+K 및 `/` 검색 단축키, 줄거리 검색 스니펫,
 //   방향키+Enter 즉시 이동, Cover TypeBadges 집필실 배지 기준(draftId != null)
-// - SEO & 접근성: out/robots.txt, out/sitemap.xml(24개 시드 포함), 작품 상세 OG/Twitter/description/canonical,
+// - SEO & 접근성: out/robots.txt, out/sitemap.xml(카탈로그 전체 작품 포함), 작품 상세 OG/Twitter/description/canonical,
 //   전 라우트 단일 <h1> 및 header h1 제거 확인
 // - 집필실(/writer/): 친절한 WASM 로딩 오버레이 및 자동 숨김 확인
 // 사용법: node scripts/e2e/phase4-e2e.mjs [사이트 주소]
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { SEED_NOVELS, pickNovel } from "./catalog.mjs";
 import { launch } from "./cdp.mjs";
-import { OUT_DIR, ROOT_DIR } from "./helpers.mjs";
+import { OUT_DIR } from "./helpers.mjs";
 import { serve } from "./serve.mjs";
 
-const SEED_NOVEL_ID = "4a64223d-7066-4226-ae8b-58f1dbd689fc";
-const SEED_EP1_ID = "4a64223d-ep1";
-const SEED_EP2_ID = "4a64223d-ep2";
-const SEED_EP3_ID = "4a64223d-ep3";
+const SEED_NOVEL = pickNovel({ minEpisodes: 3 });
+const SEED_NOVEL_ID = SEED_NOVEL.id;
+const [SEED_EP1_ID, SEED_EP2_ID, SEED_EP3_ID] = SEED_NOVEL.episodes.map((e) => e.id);
+const MYSTERY_NOVEL = pickNovel({ genre: "미스터리" });
+// 제목·작가·장르에는 없고 줄거리에만 있는 구절로 줄거리 검색을 시험한다
+const SYNOPSIS_PHRASE = SEED_NOVEL.synopsis.split(/[.!?]\s+/)[1].slice(0, 12).trim();
 const SITE_URL = "https://crisious.github.io/novels_toons";
 
 const results = [];
@@ -50,9 +53,7 @@ try {
     })()`);
 
   await step("SEO 정적 파일(out/robots.txt · out/sitemap.xml) 및 HTTP 응답 검증", async () => {
-    const episodesMap = JSON.parse(readFileSync(join(ROOT_DIR, "src/lib/novels-episodes.json"), "utf8"));
-    const toons = JSON.parse(readFileSync(join(ROOT_DIR, "src/lib/toons.json"), "utf8"));
-    const allSeedIds = [...Object.keys(episodesMap), ...toons.map((t) => t.id)];
+    const allSeedIds = SEED_NOVELS.map((n) => n.id);
 
     const robotsFile = join(OUT_DIR, "robots.txt");
     const sitemapFile = join(OUT_DIR, "sitemap.xml");
@@ -73,8 +74,8 @@ try {
       sitemapText.includes(`<loc>${SITE_URL}${p}</loc>`),
     );
     ok(
-      "sitemap.xml HTTP 200 및 정적 경로 + 24개 시드 작품 URL 전부 포함",
-      sitemapRes.status === 200 && allSeedIds.length === 24 && allSeedIncluded && staticIncluded,
+      "sitemap.xml HTTP 200 및 정적 경로 + 카탈로그 작품 URL 전부 포함",
+      sitemapRes.status === 200 && allSeedIds.length > 0 && allSeedIncluded && staticIncluded,
       `seeds=${allSeedIds.length}`,
     );
   });
@@ -95,8 +96,8 @@ try {
     })()`);
     ok(
       "작품 상세 SEO 메타 태그(description · og:title · og:image · twitter · canonical)",
-      meta.description.includes("MOONLIT") &&
-        meta.ogTitle.includes("등불 배달부는 예언자를 자처하지 않았다") &&
+      meta.description.includes(SEED_NOVEL.author) &&
+        meta.ogTitle.includes(SEED_NOVEL.title) &&
         meta.ogImage === `${SITE_URL}/covers/${SEED_NOVEL_ID}.jpg` &&
         meta.twitterCard === "summary_large_image" &&
         meta.canonical === `${SITE_URL}/novel/${SEED_NOVEL_ID}/`,
@@ -244,7 +245,7 @@ try {
     await b.waitFor("location.search.includes('%EB%AF%B8%EC%8A%A4%ED%84%B0%EB%A6%AC') || location.search.includes('미스터리')");
     await b.sleep(300);
     const mysteryText = await b.evaluate("document.querySelector('[data-testid=home-filtered-grid]')?.innerText || ''");
-    ok("미스터리 장르 필터 결과 표시", mysteryText.includes("야근 후 퇴마사는 생존 신호를 모은다"));
+    ok("미스터리 장르 필터 결과 표시", mysteryText.includes(MYSTERY_NOVEL.title));
 
     // 2) 단편 명시 속성(isShort / genres:["단편"]) 우선 지원 + TypeBadges 집필실 배지 조건(draftId != null)
     await b.evaluate(`(() => {
@@ -320,10 +321,10 @@ try {
     );
 
     // 5) 줄거리(synopsis) 검색 스니펫 + ArrowDown/ArrowUp + Enter 즉시 이동
-    await b.fill("[role=dialog] input[placeholder*='작품 제목']", "서당 도술");
+    await b.fill("[role=dialog] input[placeholder*='작품 제목']", SYNOPSIS_PHRASE);
     await b.sleep(250);
     const snippetText = await b.evaluate("document.querySelector('[data-testid=search-synopsis-snippet]')?.innerText || ''");
-    ok("줄거리(synopsis) 검색 및 매칭 스니펫 표시", snippetText.includes("서당 도술"), snippetText);
+    ok("줄거리(synopsis) 검색 및 매칭 스니펫 표시", snippetText.includes(SYNOPSIS_PHRASE), snippetText);
 
     await b.fill("[role=dialog] input[placeholder*='작품 제목']", "판타지");
     await b.sleep(250);

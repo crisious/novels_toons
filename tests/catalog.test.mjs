@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { GENRES, SEED_NOVELS, TOP10_IDS, seedById } from "../src/lib/novels.js";
+import { checkNovelBody, checkToonEpisode, findMetaPhrase, validateCatalog } from "../scripts/validate-catalog.mjs";
+
+const goodBody = (no = 1) => ({
+  no,
+  title: `${no}번째 이야기`,
+  summary: "요약",
+  authorComment: "",
+  charCount: 4500,
+  paragraphs: Array.from({ length: 30 }, (_, i) => `${i}번 문단 ${"가".repeat(150)}`),
+});
+
+// 임시 폴더에 소설 1편·웹툰 1편짜리 저장소를 만든다
+function fixture() {
+  const rootDir = mkdtempSync(join(tmpdir(), "catalog-"));
+  const put = (rel, data) => {
+    const path = join(rootDir, "public", rel);
+    mkdirSync(join(path, ".."), { recursive: true });
+    writeFileSync(path, data);
+  };
+  const base = { author: "작가", genres: ["판타지"], synopsis: "줄거리 ".repeat(30), completed: true };
+  const novel = {
+    ...base,
+    id: "n1",
+    title: "소설",
+    kind: "소설",
+    episodes: Array.from({ length: 10 }, (_, i) => ({ id: `n1-ep${i + 1}`, no: i + 1, title: `${i + 1}번째 이야기`, charCount: 4500, hasBody: true })),
+  };
+  const toon = {
+    ...base,
+    id: "t1",
+    title: "웹툰",
+    kind: "웹툰",
+    episodes: Array.from({ length: 10 }, (_, i) => ({
+      id: `t1-ep${i + 1}`,
+      no: i + 1,
+      title: `${i + 1}화`,
+      images: Array.from({ length: 6 }, (_, k) => `/toons/t1/ep${String(i + 1).padStart(2, "0")}/0${k + 1}.jpg`),
+      alt: Array(6).fill("설명"),
+    })),
+  };
+  const img = Buffer.alloc(6000);
+  for (const w of [novel, toon]) put(`covers/${w.id}.jpg`, img);
+  for (const e of novel.episodes) put(`novels/n1/${e.no}.json`, JSON.stringify(goodBody(e.no)));
+  for (const e of toon.episodes) for (const src of e.images) put(src, img);
+  return { rootDir, put, works: [novel, toon], done: () => rmSync(rootDir, { recursive: true, force: true }) };
+}
+
+describe("official catalog", () => {
+  it("exposes official works with honest zero starting views", () => {
+    assert.ok(SEED_NOVELS.length > 0);
+    for (const n of SEED_NOVELS) {
+      assert.equal(n.source, "official");
+      assert.ok(n.episodes.length > 0, n.id);
+    }
+    const catalog = JSON.parse(readFileSync(join(process.cwd(), "src/lib/catalog.json"), "utf8"));
+    for (const { id } of catalog) {
+      const work = seedById(id);
+      assert.equal(work.views, 0);
+      assert.ok(work.episodes.every((e) => e.views === 0), id);
+    }
+    assert.ok(TOP10_IDS.every((id) => seedById(id)));
+  });
+
+  it("fills every genre tab plus the short and adult filters", () => {
+    for (const g of GENRES.filter((x) => x !== "웹소설")) {
+      assert.ok(SEED_NOVELS.some((n) => n.genres.includes(g)), `장르 탭이 비어 있음: ${g}`);
+    }
+    assert.ok(SEED_NOVELS.some((n) => n.isShort));
+    assert.ok(SEED_NOVELS.some((n) => n.adult));
+  });
+
+  it("links both official and legacy seed works to static pages", () => {
+    const src = readFileSync(join(process.cwd(), "src/lib/store.js"), "utf8");
+    assert.match(src, /n\.source === "official" \|\| n\.source === "seed" \? `\/novel\/\$\{n\.id\}\/`/);
+  });
+
+  it("has valid metadata, bibles and storyboards (missing bodies and art are reported as pending)", () => {
+    const { errors } = validateCatalog({ allowPendingAssets: true });
+    assert.deepEqual(errors, []);
+  });
+});
+
+describe("validate-catalog", () => {
+  it("passes a complete catalog in strict mode", () => {
+    const f = fixture();
+    try {
+      const { errors, pending } = validateCatalog({ ...f, top10: ["n1", "t1"] });
+      assert.deepEqual([errors, pending], [[], []]);
+    } finally {
+      f.done();
+    }
+  });
+
+  it("fails on missing files in strict mode but only defers them with the pending flag", () => {
+    const f = fixture();
+    try {
+      rmSync(join(f.rootDir, "public/covers/n1.jpg"));
+      rmSync(join(f.rootDir, "public/toons/t1/ep03/02.jpg"));
+      rmSync(join(f.rootDir, "public/novels/n1/4.json"));
+      f.works[0].episodes[3].hasBody = false;
+      assert.equal(validateCatalog({ ...f, top10: [] }).errors.length, 3);
+      const relaxed = validateCatalog({ ...f, top10: [], allowPendingAssets: true });
+      assert.deepEqual([relaxed.errors.length, relaxed.pending.length], [0, 3]);
+    } finally {
+      f.done();
+    }
+  });
+
+  it("still fails on broken files with the pending flag", () => {
+    const f = fixture();
+    try {
+      f.put("covers/n1.jpg", Buffer.alloc(10));
+      f.put("novels/n1/2.json", JSON.stringify({ ...goodBody(2), summary: "제2화 전체 본문 집필 완료." }));
+      f.works[1].episodes[4].no = 9;
+      const { errors } = validateCatalog({ ...f, top10: [], allowPendingAssets: true });
+      assert.ok(errors.some((e) => e.includes("너무 작음")));
+      assert.ok(errors.some((e) => e.includes("summary에 작업 보고 문구")));
+      assert.ok(errors.some((e) => e.includes("회차 번호가 이어지지 않음")));
+    } finally {
+      f.done();
+    }
+  });
+
+  it("detects thin, empty, repeated and inflated novel bodies", () => {
+    assert.deepEqual(checkNovelBody(goodBody()), []);
+    const body = goodBody();
+    body.paragraphs[3] = " ";
+    body.paragraphs[6] = body.paragraphs[5];
+    const problems = checkNovelBody(body).join("\n");
+    assert.match(problems, /4번째 문단이 비어 있음/);
+    assert.match(problems, /7번째 문단이 바로 앞 문단과 같음/);
+    // charCount만 부풀린 짧은 본문도 잡는다
+    assert.match(checkNovelBody({ ...goodBody(), paragraphs: ["짧다"] }).join("\n"), /실제 본문 2자/);
+  });
+
+  it("detects LLM report phrases and mismatched toon alts", () => {
+    for (const s of ["본문 집필 완료", "긴장감 있게 풀어냈습니다.", "3,500자로 작성했습니다", "다음은 본문입니다", "```json"]) assert.ok(findMetaPhrase(s), s);
+    assert.equal(findMetaPhrase("그는 이야기를 끝내고 찻잔을 내려놓았다."), null);
+    assert.equal(checkToonEpisode({ images: ["a", "b"], alt: ["x", " ", "z"] }).length, 3);
+  });
+});

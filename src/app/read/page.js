@@ -14,7 +14,6 @@ import {
   usePrefs,
 } from "@/lib/store";
 import { formatPublishAt, isEpisodeVisible, visibleEpisodes } from "@/lib/schedule.mjs";
-import { sampleBody } from "@/lib/novels";
 import { BASE_PATH } from "@/lib/base";
 import ToonImage from "@/components/ToonImage";
 import AdultGate, { useAdultAccess } from "@/components/AdultGate";
@@ -336,9 +335,7 @@ export default function ReadPage() {
     ? []
     : ep.paragraphs
       ? ep.paragraphs
-      : ep.hasBody
-        ? external?.paragraphs || []
-        : sampleBody(novel.id, ep.no);
+      : external?.paragraphs || [];
   const authorComment = ep.authorComment || external?.authorComment || "";
   const charCount =
     external?.charCount ||
@@ -539,9 +536,9 @@ export default function ReadPage() {
             {novel.author} · {ep.date}
             {!isToon && charCount > 0 ? ` · 약 ${charCount.toLocaleString("en-US")}자` : ""}
           </p>
-          {novel.source === "seed" && !isToon && !ep.hasBody && !ep.paragraphs && (
+          {!isToon && !ep.hasBody && !ep.paragraphs && (
             <p className="mt-6 inline-block text-xs text-muted-foreground bg-muted rounded-full px-3 py-1">
-              예시 작품이에요. 본문은 화면 확인용 예문입니다.
+              본문을 준비하고 있어요. 곧 공개할게요.
             </p>
           )}
         </header>

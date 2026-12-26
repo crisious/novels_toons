@@ -1,12 +1,13 @@
 // 작가 스튜디오 전체 기능 시험: node scripts/e2e/studio-e2e.mjs [local | 사이트 주소]
 import fs from "node:fs";
 import { join } from "node:path";
+import { toonCut } from "./catalog.mjs";
 import { launch } from "./cdp.mjs";
-import { OUT_DIR, TOONS_DIR, signup } from "./helpers.mjs";
+import { OUT_DIR, signup } from "./helpers.mjs";
 import { startMockAI } from "./mockai.mjs";
 import { serve } from "./serve.mjs";
 
-const IMG = (ep, n) => join(TOONS_DIR, "toon-cat-night", `ep0${ep}`, `0${n}.jpg`);
+const IMG = toonCut;
 const results = [];
 const ok = (name, cond, extra = "") => {
   results.push([cond ? "PASS" : "FAIL", name, extra]);

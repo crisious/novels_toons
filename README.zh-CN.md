@@ -29,7 +29,7 @@
 
 ```sh
 python scripts/gen_webtoon.py                   # 仅根据 scripts/webtoons/*.json 生成缺失画面
-python scripts/gen_webtoon.py --only cat-night  # 仅处理指定作品
+python scripts/gen_webtoon.py --only goblin-laundry  # 仅处理指定作品
 python scripts/gen_webtoon.py --letter-only     # 保留原图，仅重新合成对话气泡与旁白
 ```
 
@@ -68,11 +68,20 @@ NEXT_PUBLIC_BASE_PATH=/novels_toons npm run build
 
 ### 将公开出版包导入仓库
 
-在作者工作室（`/studio/`）将单部或全部连载作品导出为 `novels-toons-publish-bundle.json` 后，可通过以下命令校验并无重复写入静态资源（`public/novels/`、`public/toons/`、`public/covers/`）及种子元数据（`src/lib/novels.js`、`src/lib/novels-episodes.json`、`src/lib/toons.json`）：
+在作者工作室（`/studio/`）将单部或全部连载作品导出为 `novels-toons-publish-bundle.json` 后，可通过以下命令校验并无重复写入静态资源（`public/novels/`、`public/toons/`、`public/covers/`）及官方连载作品元数据（`src/lib/novels.js`、`src/lib/novels-episodes.json`、`src/lib/toons.json`）：
 
 ```sh
 npm run publish:import -- novels-toons-publish-bundle.json --dry-run  # 预检数据结构与目标路径
 npm run publish:import -- novels-toons-publish-bundle.json            # 正式写入静态资源与元数据
+```
+
+### 官方目录质量校验
+
+全面检查作品元数据与话数连续性、小说正文篇幅、重复段落与 AI 工作汇报语句、网漫画格与替代文本以及封面文件。
+
+```sh
+npm run validate:catalog                            # 严格模式（缺少正文或图片即失败）
+npm run validate:catalog -- --allow-pending-assets  # 制作中：仅将缺失文件计为待处理
 ```
 
 端到端测试基于 headless Chrome（CDP），兼容 macOS、Linux 与 Windows，并会在测试内部自动启停静态服务器与模拟 AI 服务器。如 Chrome 位于自定义路径，可通过 `CHROME_PATH` 环境变量指定。
@@ -92,12 +101,12 @@ node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # 针�
 <details>
 <summary>ComfyUI 封面批量生成与代码结构</summary>
 
-示例作品封面通过本地 ComfyUI（Z-Image Turbo）及 [`scripts/cover-prompts.json`](scripts/cover-prompts.json) 提示词生成。
+官方连载作品封面通过本地 ComfyUI（Z-Image Turbo）及 [`scripts/cover-prompts.json`](scripts/cover-prompts.json) 提示词生成。
 
 ```sh
 python scripts/gen_covers.py                       # 仅生成缺失封面
 python scripts/gen_covers.py --force               # 重新生成全部封面
-python scripts/gen_covers.py --only 3fc6 --force   # 仅重新生成指定作品封面
+python scripts/gen_covers.py --only archive-of-ash-crown --force   # 仅重新生成指定作品封面
 ```
 
 - [`src/app/`](src/app/) · [`src/components/`](src/components/)：Next.js App Router 页面及顶部栏、封面、搜索、拼写检查、账号与章节管理 UI 组件
@@ -105,9 +114,10 @@ python scripts/gen_covers.py --only 3fc6 --force   # 仅重新生成指定作品
 - [`src/lib/agent.js`](src/lib/agent.js)：策划→撰写→润色→拼写校对→摘要 5 阶段 AI 写作代理与网漫分镜生成器
 - [`src/lib/imagestore.js`](src/lib/imagestore.js)：作者上传网漫分镜图的浏览器 `IndexedDB` 存储模块
 - [`src/lib/account.js`](src/lib/account.js)：基于加盐 PBKDF2 的本地账号认证与管理
-- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/)：分镜 → 出图 → 气泡合成 → 章节文件夹生成工具与示例分镜
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/)：分镜 → 出图 → 气泡合成 → 章节文件夹生成工具与三部网漫共 30 话的分镜
 - [`src/lib/spell.js`](src/lib/spell.js)：基于规则的韩语拼写与分词校对引擎
-- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js)：浏览器 `localStorage` 存储、同意状态管理及内置示例作品数据
+- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js)：浏览器 `localStorage` 存储、同意状态管理及官方连载作品目录（[`catalog.json`](src/lib/catalog.json)）
+- [`docs/bibles/`](docs/bibles/)：十部官方连载作品的设定集（人物口吻与称呼、世界观、逐话剧情）
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/)：内置网页写作室、作品封面与网漫分镜资源
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs)：用于静态托管兼容的 RSC 产物路径扁平化脚本
 
@@ -118,4 +128,4 @@ python scripts/gen_covers.py --only 3fc6 --force   # 仅重新生成指定作品
 - 作者账号与连载作品仅保存在**当前浏览器**中。即使在同一浏览器切换多个账号，连载作品、AI 写作设置（含 API 密钥）与 AI 草稿也会按账号严格隔离；迁移设备时请使用包含写作室书库、收藏与阅读记录的 v2 **创建/恢复备份文件**功能。
 - JSON 备份文件也会将 `IndexedDB` 中保存的网漫分镜图以 Base64 数据格式一并备份和恢复。由于上传时会按 720px 宽度缩放并进行 JPEG 压缩以适配浏览器存储，建议另外妥善保留高分辨率原始图稿。
 - AI 写作代理仅在用户主动填写 API 密钥或服务地址并触发执行时，才会将输入的简介与章节上下文直接发送至用户选择的外部 LLM API。
-- 首页默认展示的示例作品仅用于布局预览，可在工作室设置中隐藏。
+- 首页展示本站策划的原创官方连载作品（7 部网络小说、3 部网漫）。阅读量从 0 开始；在工作室设置中关闭 **공식 연재작 함께 표시**（同时显示官方连载作品）后，仅显示自己的作品。

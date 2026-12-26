@@ -947,8 +947,8 @@ export default function StudioPage() {
           <div className="space-y-4">
             <label className="flex items-center justify-between gap-4 cursor-pointer">
               <span>
-                <span className="block font-medium">예시 작품 보이기</span>
-                <span className="block text-sm text-muted-foreground">끄면 첫 화면에 내가 연재한 작품만 보여요.</span>
+                <span className="block font-medium">공식 연재작 함께 표시</span>
+                <span className="block text-sm text-muted-foreground">끄면 첫 화면에 내 스튜디오 작품만 보여요.</span>
               </span>
               <input type="checkbox" checked={prefs.showSamples} onChange={(e) => setPrefs({ ...prefs, showSamples: e.target.checked })} className="w-5 h-5" />
             </label>

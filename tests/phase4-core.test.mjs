@@ -23,6 +23,7 @@ import {
   signIn,
   signOut,
 } from "../src/lib/account.js";
+import { SEED_NOVELS } from "../src/lib/novels.js";
 import { addToWriterLibrary, parseMarkdownNovel, reportLines } from "../src/lib/markdown.js";
 import {
   KEYS,
@@ -363,12 +364,11 @@ describe("storage-core.mjs — countViewOnce session dedup and scroll position s
 
 describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
   const rootDir = process.cwd();
-  const episodesMap = JSON.parse(readFileSync(join(rootDir, "src/lib/novels-episodes.json"), "utf8"));
-  const toons = JSON.parse(readFileSync(join(rootDir, "src/lib/toons.json"), "utf8"));
-  const allSeedIds = [...Object.keys(episodesMap), ...toons.map((t) => t.id)];
+  const allSeedIds = SEED_NOVELS.map((n) => n.id);
 
-  it("generates canonical robots.txt, sitemap.xml with all 24 seed works, and OG/Twitter metadata", () => {
-    assert.equal(allSeedIds.length, 24);
+  it("generates canonical robots.txt, sitemap.xml with every catalog work, and OG/Twitter metadata", () => {
+    assert.ok(allSeedIds.length > 0);
+    assert.equal(new Set(allSeedIds).size, allSeedIds.length);
     assert.equal(toAbsoluteUrl("/"), `${SITE_URL}/`);
     assert.equal(toAbsoluteUrl("/covers/a.jpg"), `${SITE_URL}/covers/a.jpg`);
 
@@ -379,7 +379,7 @@ describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
     assert.ok(robotsTxt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`));
 
     const entries = buildSitemapEntries(allSeedIds);
-    assert.equal(entries.length, STATIC_ROUTES.length + 24);
+    assert.equal(entries.length, STATIC_ROUTES.length + allSeedIds.length);
     const xml = buildSitemapXml(allSeedIds);
     assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
     assert.ok(xml.includes("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">"));
