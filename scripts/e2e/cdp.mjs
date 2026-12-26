@@ -81,7 +81,7 @@ export async function launch({ port = 9333 + Math.floor(Math.random() * 500), wi
     "--no-first-run",
     "--no-default-browser-check",
     `--window-size=${width},${height}`,
-    ...(process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage"] : []),
+    ...(process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"] : []),
     "about:blank",
   ];
   const proc = spawn(chrome, args, { stdio: "ignore" });
@@ -120,7 +120,7 @@ export async function launch({ port = 9333 + Math.floor(Math.random() * 500), wi
 
   try {
     let tabs = null;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 150; i++) {
       if (proc.exitCode !== null) {
         throw new Error(`Chrome이 조기 종료되었습니다 (code=${proc.exitCode})`);
       }
