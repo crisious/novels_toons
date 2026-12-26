@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import Cover, { KindBadge } from "./Cover";
 import ToonImage from "./ToonImage";
+import AdultGate, { useAdultAccess } from "./AdultGate";
 import { ArrowLeftIcon, EyeIcon, HeartIcon } from "./Icons";
 import { KEYS, useFavorites, useStored, useViews, readHref } from "@/lib/store";
 
@@ -11,6 +12,11 @@ export default function NovelView({ novel }) {
   const [views] = useViews();
   const [lastRead] = useStored(KEYS.lastRead, {});
   const [desc, setDesc] = useState(false);
+  const { verified, checked, confirm } = useAdultAccess(Boolean(novel.adult));
+
+  if (novel.adult && !checked) return <main className="min-h-screen bg-background" />;
+  if (novel.adult && !verified) return <AdultGate title={novel.title} onConfirm={confirm} />;
+
   const fav = favs.includes(novel.id);
   const totalViews = (novel.views || 0) + (views[novel.id] || 0);
   const eps = novel.episodes;

@@ -2,7 +2,9 @@
 // 스튜디오의 계정 칸: 비밀번호 바꾸기와 계정 지우기
 import { useState } from "react";
 import { changePassword, deleteAccount, passwordRules } from "@/lib/account";
+import { clearAccountAgentData } from "@/lib/agent-storage.mjs";
 import { deleteImages } from "@/lib/imagestore";
+import { KEYS, readJSON } from "@/lib/store";
 
 const btn = "inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition disabled:opacity-40";
 const btnPrimary = `${btn} bg-primary text-primary-foreground hover:opacity-90`;
@@ -25,7 +27,8 @@ export default function AccountPanel({ user, myWorks, setToast, onDeleted }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const rules = passwordRules(next, user.email);
-  const acc = typeof window !== "undefined" ? JSON.parse(localStorage.getItem("mn_accounts") || "{}")[user.email] : null;
+  const accounts = readJSON(KEYS.accounts, {});
+  const acc = accounts && typeof accounts === "object" ? accounts[user.email] : null;
 
   const reset = (which) => {
     setOpen(open === which ? null : which);
@@ -57,6 +60,7 @@ export default function AccountPanel({ user, myWorks, setToast, onDeleted }) {
     setBusy(true);
     try {
       const { removed } = await deleteAccount(user.email, cur, { withWorks });
+      clearAccountAgentData(user, removed.map((n) => n.id));
       for (const n of removed) await deleteImages(`${n.id}/`).catch(() => {});
       onDeleted?.();
     } catch (e) {

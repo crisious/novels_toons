@@ -6,6 +6,7 @@ import { countView, findNovel, novelHref, readHref, setLastRead, usePrefs } from
 import { sampleBody } from "@/lib/novels";
 import { BASE_PATH } from "@/lib/base";
 import ToonImage from "@/components/ToonImage";
+import AdultGate, { useAdultAccess } from "@/components/AdultGate";
 
 // 정적 회차 JSON 캐시 (다음 화 미리 불러오기 포함)
 const EP_CACHE = new Map();
@@ -47,9 +48,13 @@ export default function ReadPage() {
     return { novel, ep, idx, isToon, prev: novel.episodes[idx - 1], next: novel.episodes[idx + 1] };
   }, [q]);
 
+  const isAdult = Boolean(data && !data.missing && data.novel.adult);
+  const { verified: adultVerified, checked: adultChecked, confirm: confirmAdult } = useAdultAccess(isAdult);
+  const adultBlocked = isAdult && (!adultChecked || !adultVerified);
+
   // 외부 정적 JSON 회차 본문 불러오기
   useEffect(() => {
-    if (!data || data.missing || data.isToon || data.ep.paragraphs || !data.ep.hasBody) {
+    if (!data || data.missing || adultBlocked || data.isToon || data.ep.paragraphs || !data.ep.hasBody) {
       setLoaded(null);
       return;
     }
@@ -74,15 +79,15 @@ export default function ReadPage() {
     return () => {
       alive = false;
     };
-  }, [data]);
+  }, [data, adultBlocked]);
 
   useEffect(() => {
-    if (!data || data.missing) return;
+    if (!data || data.missing || adultBlocked) return;
     countView(data.novel.id);
     countView(data.ep.id);
     setLastRead(data.novel.id, data.ep.id);
     window.scrollTo(0, 0);
-  }, [data]);
+  }, [data, adultBlocked]);
 
   if (!q) return <main className="min-h-screen" />;
   if (!data || data.missing) {
@@ -95,6 +100,8 @@ export default function ReadPage() {
       </main>
     );
   }
+  if (isAdult && !adultChecked) return <main className="min-h-screen bg-background" />;
+  if (isAdult && !adultVerified) return <AdultGate title={data.novel.title} onConfirm={confirmAdult} />;
   const { novel, ep, isToon, prev, next } = data;
   const currentKey = `${novel.id}/${ep.no}`;
   const external = loaded?.key === currentKey ? loaded : null;

@@ -3,13 +3,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SearchIcon, XIcon } from "./Icons";
 import Cover, { TypeBadges } from "./Cover";
-import { useAllNovels, novelHref } from "@/lib/store";
+import { useAllNovels, usePrefs, novelHref } from "@/lib/store";
 
 // 제목·작가·장르로 작품 찾기 (원본의 검색 화면은 기록하지 못해 직접 설계함)
 export default function SearchModal({ onClose }) {
   const [q, setQ] = useState("");
   const input = useRef(null);
   const { all } = useAllNovels();
+  const [prefs, setPrefs] = usePrefs();
+  const hideAdult = !!prefs.hideAdult;
   useEffect(() => {
     input.current?.focus();
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -25,11 +27,12 @@ export default function SearchModal({ onClose }) {
     if (!t) return [];
     return all.filter(
       (n) =>
-        n.title.toLowerCase().includes(t) ||
-        n.author.toLowerCase().includes(t) ||
-        n.genres.some((g) => g.toLowerCase().includes(t)),
+        (!hideAdult || !n.adult) &&
+        (n.title.toLowerCase().includes(t) ||
+          n.author.toLowerCase().includes(t) ||
+          n.genres.some((g) => g.toLowerCase().includes(t))),
     );
-  }, [q, all]);
+  }, [q, all, hideAdult]);
   return (
     <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm flex items-start justify-center p-4 pt-[10vh]" onClick={onClose}>
       <div
@@ -50,6 +53,19 @@ export default function SearchModal({ onClose }) {
           <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="닫기">
             <XIcon size={18} />
           </button>
+        </div>
+        <div className="flex items-center justify-between border-b border-border bg-muted/30 px-5 py-2 text-xs">
+          <span className="text-muted-foreground">제목·작가·장르 검색</span>
+          <label className="inline-flex items-center gap-1.5 font-medium cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={hideAdult}
+              onChange={(e) => setPrefs({ ...prefs, hideAdult: e.target.checked })}
+              data-testid="search-hide-adult"
+              className="accent-[var(--primary)]"
+            />
+            19금 숨기기
+          </label>
         </div>
         <div className="max-h-[60vh] overflow-y-auto">
           {q.trim() === "" ? (

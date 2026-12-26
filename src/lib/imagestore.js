@@ -23,9 +23,42 @@ async function tx(mode, fn) {
   });
 }
 
-export const putImage = (key, blob) => tx("readwrite", (s) => s.put(blob, key));
-export const deleteImages = (prefix) =>
-  tx("readwrite", (s) => s.delete(IDBKeyRange.bound(prefix, prefix + "\uffff")));
+const cache = new Map();
+
+function revokeUrl(url) {
+  if (url && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {}
+  }
+}
+
+function evictCacheKey(key) {
+  const cacheKey = `idb:${key}`;
+  if (cache.has(cacheKey)) {
+    revokeUrl(cache.get(cacheKey));
+    cache.delete(cacheKey);
+  }
+}
+
+function evictCachePrefix(prefix) {
+  const cachePrefix = `idb:${prefix}`;
+  for (const [k, url] of cache.entries()) {
+    if (k.startsWith(cachePrefix)) {
+      revokeUrl(url);
+      cache.delete(k);
+    }
+  }
+}
+
+export const putImage = async (key, blob) => {
+  evictCacheKey(key);
+  return tx("readwrite", (s) => s.put(blob, key));
+};
+export const deleteImages = async (prefix) => {
+  evictCachePrefix(prefix);
+  return tx("readwrite", (s) => s.delete(IDBKeyRange.bound(prefix, prefix + "\uffff")));
+};
 export async function getImage(key) {
   const db = await open();
   return new Promise((resolve, reject) => {
@@ -35,7 +68,6 @@ export async function getImage(key) {
   });
 }
 
-const cache = new Map();
 // "idb:키" → blob: 주소 (한 번 만든 주소는 다시 쓴다)
 export async function resolveImage(src) {
   if (!src?.startsWith("idb:")) return src;
@@ -49,35 +81,55 @@ export async function resolveImage(src) {
 // 그림 파일을 웹툰 폭(720px)에 맞춰 줄인 JPEG 데이터로
 export function resizeToWidth(file, width = 720, quality = 0.86) {
   return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const r = Math.min(1, width / img.width);
-      const w = Math.round(img.width * r), h = Math.round(img.height * r);
-      const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
-      URL.revokeObjectURL(img.src);
-      c.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 줄이지 못했어요."))), "image/jpeg", quality);
+      try {
+        const r = Math.min(1, width / img.width);
+        const w = Math.round(img.width * r), h = Math.round(img.height * r);
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error("그림을 줄이지 못했어요."))), "image/jpeg", quality);
+      } catch (err) {
+        reject(err);
+      } finally {
+        revokeUrl(url);
+      }
     };
-    img.onerror = () => reject(new Error(`${file.name}: 그림 파일이 아니에요.`));
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => {
+      revokeUrl(url);
+      reject(new Error(`${file.name}: 그림 파일이 아니에요.`));
+    };
+    img.src = url;
   });
 }
 
 // 첫 컷 가운데를 세로 2:3으로 잘라 작은 표지 데이터로
 export function coverFromBlob(blob) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => {
-      const W = 400, H = 600, c = document.createElement("canvas");
-      c.width = W;
-      c.height = H;
-      const r = Math.max(W / img.width, H / img.height);
-      c.getContext("2d").drawImage(img, (W - img.width * r) / 2, (H - img.height * r) / 2, img.width * r, img.height * r);
-      resolve(c.toDataURL("image/jpeg", 0.8));
+      try {
+        const W = 400, H = 600, c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const r = Math.max(W / img.width, H / img.height);
+        c.getContext("2d").drawImage(img, (W - img.width * r) / 2, (H - img.height * r) / 2, img.width * r, img.height * r);
+        resolve(c.toDataURL("image/jpeg", 0.8));
+      } catch (err) {
+        reject(err);
+      } finally {
+        revokeUrl(url);
+      }
     };
-    img.src = URL.createObjectURL(blob);
+    img.onerror = () => {
+      revokeUrl(url);
+      reject(new Error("표지 그림을 만들지 못했어요."));
+    };
+    img.src = url;
   });
 }
 
@@ -110,4 +162,7 @@ export const blobToDataURL = (blob) =>
 export const dataURLToBlob = async (url) => (await fetch(url)).blob();
 
 // 한 장만 지우기 (컷 하나 빼기)
-export const deleteImage = (key) => tx("readwrite", (s) => s.delete(key));
+export const deleteImage = async (key) => {
+  evictCacheKey(key);
+  return tx("readwrite", (s) => s.delete(key));
+};

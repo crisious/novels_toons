@@ -122,6 +122,33 @@ export const SEED_NOVELS = RAW.map(([id, title, author, kind, genres, views, hue
   episodes: NOVEL_EPISODES[id] || [],
 }));
 
+// 공개 출판 번들(npm run publish:import)로 등록·갱신되는 소설 메타
+// PUBLISH_IMPORTED_NOVELS_START
+const IMPORTED_NOVELS = [];
+// PUBLISH_IMPORTED_NOVELS_END
+
+for (const item of IMPORTED_NOVELS) {
+  const entry = {
+    id: item.id,
+    title: item.title,
+    author: item.author,
+    kind: item.kind || "소설",
+    genres: item.genres || [],
+    views: item.views || 0,
+    hue: item.hue ?? 0,
+    adult: !!item.adult,
+    completed: !!item.completed,
+    aiAssisted: !!item.aiAssisted,
+    synopsis: item.synopsis || "",
+    source: "seed",
+    cover: item.cover ?? null,
+    episodes: NOVEL_EPISODES[item.id] || [],
+  };
+  const idx = SEED_NOVELS.findIndex((n) => n.id === entry.id);
+  if (idx >= 0) SEED_NOVELS[idx] = entry;
+  else SEED_NOVELS.push(entry);
+}
+
 // 인기 TOP 10 순서 (조회 많은 순)
 export const TOP10_IDS = [
   "4acbb545-6d33-4c13-ba6a-f60917553fc6",
@@ -136,33 +163,38 @@ export const TOP10_IDS = [
   "c1a9e0f2-1b2c-4d3e-8f40-a1b2c3d4e510",
 ];
 
-// ComfyUI로 그린 웹툰 (scripts/gen_webtoon.py 가 toons.json 을 만든다)
+// ComfyUI로 그린 웹툰 (scripts/gen_webtoon.py 또는 scripts/import-publish-bundle.mjs 가 toons.json 을 갱신한다)
 const TOON_VIEWS = { "toon-cat-night": 15420, "toon-star-boy": 9860, "toon-night-council": 12730 };
 const TOON_SEEDS = TOONS.map((t) => ({
   id: t.id,
   title: t.title,
   author: t.author,
   kind: "웹툰",
-  genres: t.genres,
-  views: TOON_VIEWS[t.id] || 3000,
-  hue: t.hue,
-  adult: false,
-  aiAssisted: true,
-  synopsis: t.synopsis,
+  genres: t.genres || [],
+  views: t.views ?? TOON_VIEWS[t.id] ?? 3000,
+  hue: t.hue ?? 0,
+  adult: !!t.adult,
+  completed: !!t.completed,
+  aiAssisted: t.aiAssisted ?? true,
+  synopsis: t.synopsis || "",
   source: "seed",
-  cover: `/covers/${t.id}.jpg`,
-  episodes: t.episodes.map((e, i) => ({
-    id: `${t.id}-ep${e.no}`,
+  cover: t.cover !== undefined ? t.cover : `/covers/${t.id}.jpg`,
+  episodes: (t.episodes || []).map((e, i) => ({
+    id: e.id || `${t.id}-ep${e.no}`,
     no: e.no,
     title: e.title,
     images: e.images,
     alt: e.alt,
-    ai: true,
-    views: Math.max(40, Math.round((TOON_VIEWS[t.id] || 3000) / 12 * Math.pow(0.9, i))),
-    date: `12/${11 + i}/2026`,
+    ai: e.ai ?? true,
+    views: e.views ?? Math.max(40, Math.round(((t.views ?? TOON_VIEWS[t.id] ?? 3000) / 12) * Math.pow(0.9, i))),
+    date: e.date || `12/${11 + i}/2026`,
   })),
 }));
-SEED_NOVELS.push(...TOON_SEEDS);
+for (const entry of TOON_SEEDS) {
+  const idx = SEED_NOVELS.findIndex((n) => n.id === entry.id);
+  if (idx >= 0) SEED_NOVELS[idx] = entry;
+  else SEED_NOVELS.push(entry);
+}
 
 export function seedById(id) {
   return SEED_NOVELS.find((n) => n.id === id) || null;

@@ -13,6 +13,7 @@ const NAV = [
   { href: "/", label: "추천" },
   { href: "/?tab=웹소설", label: "웹소설", tab: "웹소설" },
   { href: "/?tab=웹툰", label: "웹툰", tab: "웹툰" },
+  { href: "/library/", label: "내 서재" },
   { href: "/spell/", label: "맞춤법" },
   { href: "/studio/", label: "작가 스튜디오" },
 ];

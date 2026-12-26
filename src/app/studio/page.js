@@ -5,19 +5,20 @@ import { useRouter } from "next/navigation";
 import Cover from "@/components/Cover";
 import { BookIcon, ListIcon, PenIcon, RefreshIcon, TrashIcon, UploadIcon } from "@/components/Icons";
 import { GENRES } from "@/lib/novels";
-import { KEYS, novelHref, readJSON, usePrefs, usePublished, useUser } from "@/lib/store";
-import { charCount, parseManuscript, publishableEpisodes, readWriterLibrary, STATUS_LABEL, toSiteNovel } from "@/lib/manuscript";
+import { EVT_ERR, isTrackingAllowed, KEYS, novelHref, readJSON, usePrefs, usePublished, useUser, writeJSON } from "@/lib/store";
+import { charCount, parseManuscript, publishableEpisodes, readWriterLibrary, STATUS_LABEL, toSiteNovel, WRITER_LIBRARY_KEY } from "@/lib/manuscript";
 import { BASE_PATH } from "@/lib/base";
 import { checkNovel, countManuscriptIssues, fixNovel } from "@/lib/spell";
 import { NovelSpellPanel, SpellChecker } from "@/components/SpellPanel";
 import AgentPanel from "@/components/AgentPanel";
 import ToonUpload from "@/components/ToonUpload";
-import { blobToDataURL, dataURLToBlob, deleteImages, listImages, putImage } from "@/lib/imagestore";
+import { blobToDataURL, dataURLToBlob, deleteImages, getImage, listImages, putImage } from "@/lib/imagestore";
 import EpisodeManager from "@/components/EpisodeManager";
 import AccountPanel from "@/components/AccountPanel";
 import MdImportReport, { SAMPLE_MD } from "@/components/MdImport";
 import { addToWriterLibrary, parseMarkdownNovel } from "@/lib/markdown";
 import { listAccounts, setPenName, signOut } from "@/lib/account";
+import { buildPublishBundle, PUBLISH_BUNDLE_FILENAME } from "@/lib/publish-bundle.mjs";
 
 function Card({ title, desc, children, right }) {
   return (
@@ -108,11 +109,42 @@ function fileToCover(file) {
   });
 }
 
-function PublishedRow({ n, onChange, onRemove, setToast }) {
+function PublishedRow({ n, onChange, onRemove, onExportPublish, setToast }) {
   const [open, setOpen] = useState(false);
   const [eps, setEps] = useState(false);
   const [spell, setSpell] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(n.title);
+  const [titleError, setTitleError] = useState("");
   const spellCount = checkNovel(n).length;
+
+  useEffect(() => {
+    setTitleDraft(n.title);
+    setTitleError("");
+  }, [n.title, open]);
+
+  const handleTitleChange = (e) => {
+    const val = e.target.value;
+    setTitleDraft(val);
+    const trimmed = val.trim();
+    if (!trimmed) {
+      setTitleError("작품 제목은 비워 둘 수 없어요.");
+      return;
+    }
+    setTitleError("");
+    onChange({ ...n, title: trimmed });
+  };
+
+  const handleTitleBlur = () => {
+    const trimmed = titleDraft.trim();
+    if (!trimmed) {
+      setTitleDraft(n.title);
+      setTitleError("");
+      setToast("작품 제목은 비워 둘 수 없어 원래 제목으로 되돌렸어요.");
+      return;
+    }
+    if (trimmed !== titleDraft) setTitleDraft(trimmed);
+  };
+
   const toggleGenre = (g) => onChange({ ...n, genres: n.genres.includes(g) ? n.genres.filter((x) => x !== g) : [...n.genres, g] });
   return (
     <li className="py-4">
@@ -146,6 +178,15 @@ function PublishedRow({ n, onChange, onRemove, setToast }) {
           >
             맞춤법{spellCount ? ` ${spellCount}` : " ✓"}
           </button>
+          <button
+            type="button"
+            className={btnMuted}
+            disabled={n.episodes.length === 0}
+            onClick={() => onExportPublish(n)}
+            data-testid="export-publish-single"
+          >
+            <UploadIcon size={14} /> 출판 번들
+          </button>
           <button type="button" className={`${btnMuted} hover:text-red-500`} onClick={() => onRemove(n)}>
             <TrashIcon size={14} /> 내리기
           </button>
@@ -153,6 +194,23 @@ function PublishedRow({ n, onChange, onRemove, setToast }) {
       </div>
       {open && (
         <div className="mt-4 p-5 rounded-xl bg-muted/50 border border-border space-y-4">
+          <label className="block">
+            <span className="block text-sm font-medium mb-1">작품 제목</span>
+            <input
+              value={titleDraft}
+              onChange={handleTitleChange}
+              onBlur={handleTitleBlur}
+              placeholder="작품 제목을 입력하세요"
+              aria-label="작품 제목"
+              data-testid="edit-novel-title"
+              className="w-full p-3 rounded-lg bg-background border border-input focus:ring-2 focus:ring-primary outline-none"
+            />
+            {titleError && (
+              <span className="mt-1 block text-xs text-red-500" role="alert">
+                {titleError}
+              </span>
+            )}
+          </label>
           <div className="grid md:grid-cols-2 gap-4">
             <label className="block">
               <span className="block text-sm font-medium mb-1">필명</span>
@@ -210,13 +268,13 @@ function PublishedRow({ n, onChange, onRemove, setToast }) {
                     hidden
                     onChange={async (e) => {
                       const f = e.target.files[0];
-                      if (f) onChange({ ...n, coverImage: await fileToCover(f) });
+                      if (f) onChange({ ...n, coverImage: await fileToCover(f), coverEdited: true });
                       e.target.value = "";
                     }}
                   />
                 </label>
                 {n.coverImage && (
-                  <button type="button" className={`${btnMuted} ml-2`} onClick={() => onChange({ ...n, coverImage: null })}>
+                  <button type="button" className={`${btnMuted} ml-2`} onClick={() => onChange({ ...n, coverImage: null, coverEdited: false })}>
                     그라데이션으로 되돌리기
                   </button>
                 )}
@@ -311,9 +369,23 @@ export default function StudioPage() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(""), 3000);
+    const t = setTimeout(() => setToast(""), 3500);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // 브라우저 저장소 용량 초과 등 기록 실패 시 사용자에게 토스트 안내
+  useEffect(() => {
+    const onStoreError = (e) => {
+      const isQuota = e?.detail?.isQuota;
+      setToast(
+        isQuota
+          ? "브라우저 저장 공간이 모자라 저장하지 못했어요. 불필요한 작품이나 큰 표지를 정리해 주세요."
+          : "브라우저 저장소에 기록하지 못했어요. 잠시 후 다시 시도해 주세요.",
+      );
+    };
+    window.addEventListener(EVT_ERR, onStoreError);
+    return () => window.removeEventListener(EVT_ERR, onStoreError);
+  }, []);
 
   const publish = (mv, completedOnly, autoSpell = true, meta = mv._meta) => {
     const list = readJSON(KEYS.published, []);
@@ -440,7 +512,19 @@ export default function StudioPage() {
         images = {};
       }
     }
-    const blob = new Blob([JSON.stringify({ app: "NovelsToons", version: 2, novels, images }, null, 1)], {
+    const writerLibrary = readJSON(WRITER_LIBRARY_KEY, null);
+    const favorites = readJSON(KEYS.favorites, []);
+    const lastRead = readJSON(KEYS.lastRead, {});
+    const payload = {
+      app: "NovelsToons",
+      version: 2,
+      novels,
+      images,
+      writerLibrary,
+      favorites,
+      lastRead,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 1)], {
       type: "application/json",
     });
     const a = document.createElement("a");
@@ -449,24 +533,112 @@ export default function StudioPage() {
     a.click();
     URL.revokeObjectURL(a.href);
   };
+
   const importBackup = async (file) => {
     try {
       const data = JSON.parse(await file.text());
-      if (data.app !== "NovelsToons" || !Array.isArray(data.novels)) throw new Error();
+      if (data.app !== "NovelsToons" || !Array.isArray(data.novels)) throw new Error("INVALID_BACKUP");
       const list = readJSON(KEYS.published, []);
-      let restored = 0;
+      let restoredImages = 0;
       for (const [key, url] of Object.entries(data.images || {})) {
         await putImage(key, await dataURLToBlob(url));
-        restored++;
+        restoredImages++;
       }
       // 백업을 되살린 계정의 작품이 된다 (다른 계정의 같은 작품은 건드리지 않는다)
       const othersIds = new Set(list.filter((n) => n.owner && n.owner !== user.email).map((n) => n.id));
       const incoming = data.novels.filter((n) => !othersIds.has(n.id)).map((n) => ({ ...n, owner: user.email }));
+      const skipped = data.novels.length - incoming.length;
       const merged = [...incoming, ...list.filter((n) => !incoming.some((m) => m.id === n.id))];
-      setPublished(merged);
-      setToast(`연재 작품 ${data.novels.length}편을 되살렸어요.${restored ? ` 웹툰 컷 ${restored}장도 함께 넣었어요.` : ""}`);
+      if (!setPublished(merged)) return;
+
+      // v2 확장 필드 병합 복원 (v1 백업에는 없으므로 생략되어 100% 하위 호환 유지)
+      let restoredDrafts = 0;
+      if (data.writerLibrary && typeof data.writerLibrary === "object" && Array.isArray(data.writerLibrary.novels)) {
+        const curLib = readJSON(WRITER_LIBRARY_KEY, null);
+        if (curLib && Array.isArray(curLib.novels)) {
+          const incomingById = new Map(data.writerLibrary.novels.map((n) => [n.id, n]));
+          const mergedDrafts = [
+            ...data.writerLibrary.novels,
+            ...curLib.novels.filter((n) => !incomingById.has(n.id)),
+          ];
+          const nextId = Math.max(Number(curLib.next_id) || 1000, Number(data.writerLibrary.next_id) || 1000);
+          const mergedPhrases = [...new Set([...(curLib.phrases || []), ...(data.writerLibrary.phrases || [])])];
+          writeJSON(WRITER_LIBRARY_KEY, {
+            ...curLib,
+            novels: mergedDrafts,
+            next_id: nextId,
+            local_memo: curLib.local_memo || data.writerLibrary.local_memo || "",
+            phrases: mergedPhrases,
+          });
+        } else {
+          writeJSON(WRITER_LIBRARY_KEY, data.writerLibrary);
+        }
+        restoredDrafts = data.writerLibrary.novels.length;
+        reload();
+      }
+
+      let restoredFavs = 0;
+      if (Array.isArray(data.favorites) && data.favorites.length > 0) {
+        const curFavs = readJSON(KEYS.favorites, []);
+        const nextFavs = [...new Set([...curFavs, ...data.favorites.filter((x) => typeof x === "string")])];
+        restoredFavs = nextFavs.length - curFavs.length;
+        writeJSON(KEYS.favorites, nextFavs);
+      }
+
+      let restoredLastRead = 0;
+      if (data.lastRead && typeof data.lastRead === "object" && !Array.isArray(data.lastRead) && isTrackingAllowed()) {
+        const curLast = readJSON(KEYS.lastRead, {});
+        const entries = Object.entries(data.lastRead).filter(([k, v]) => typeof k === "string" && typeof v === "string");
+        if (entries.length > 0) {
+          const nextLast = { ...curLast };
+          for (const [k, v] of entries) {
+            if (nextLast[k] !== v) restoredLastRead++;
+            nextLast[k] = v;
+          }
+          writeJSON(KEYS.lastRead, nextLast);
+        }
+      }
+
+      const extras = [
+        skipped > 0 ? `다른 계정 작품 ${skipped}편 제외` : "",
+        restoredImages > 0 ? `웹툰 컷 ${restoredImages}장` : "",
+        restoredDrafts > 0 ? `집필실 원고 ${restoredDrafts}편` : "",
+        restoredFavs > 0 ? `즐겨찾기 ${restoredFavs}건` : "",
+        restoredLastRead > 0 ? `이어 읽기 ${restoredLastRead}건` : "",
+      ].filter(Boolean);
+      setToast(`연재 작품 ${incoming.length}편을 되살렸어요.${extras.length ? ` (${extras.join(" · ")})` : ""}`);
     } catch (e) {
-      setToast(e?.message?.includes("Quota") ? "브라우저 저장 공간이 모자라요." : "Novels&Toons 백업 파일이 아니에요.");
+      setToast(String(e?.message || "").includes("Quota") ? "브라우저 저장 공간이 모자라요." : "Novels&Toons 백업 파일이 아니에요.");
+    }
+  };
+
+  const resolveImageDataUrl = async (src) => {
+    if (!src) return null;
+    if (src.startsWith("data:image/")) return src;
+    if (src.startsWith("idb:")) {
+      const blob = await getImage(src.slice(4));
+      return blob ? blobToDataURL(blob) : null;
+    }
+    return null;
+  };
+
+  const exportPublishBundle = async (targets) => {
+    const list = (Array.isArray(targets) ? targets : [targets]).filter((n) => n && (n.episodes?.length || 0) > 0);
+    if (list.length === 0) {
+      return setToast("공개 출판 번들로 내보낼 회차가 있는 작품이 없어요.");
+    }
+    try {
+      const bundle = await buildPublishBundle(list, { resolveImageDataUrl });
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = PUBLISH_BUNDLE_FILENAME;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      const label = list.length === 1 ? `‘${list[0].title}’` : `작품 ${list.length}편`;
+      setToast(`${label} 공개 출판 번들을 내려받았어요. 저장소에서 npm run publish:import 로 반영하세요.`);
+    } catch (e) {
+      setToast(e?.message || "공개 출판 번들을 만들지 못했어요.");
     }
   };
 
@@ -610,11 +782,23 @@ export default function StudioPage() {
           title="연재 중인 작품"
           desc="필명·장르·줄거리를 고치면 첫 화면과 작품 페이지에 바로 반영돼요. ‘회차 관리’에서 회차 순서를 바꾸고, 고치고, 내릴 수 있어요."
           right={
-            !newNovel && (
-              <button type="button" className={`${btnPrimary} shrink-0`} onClick={() => setNewNovel({ title: "", genres: [], synopsis: "" })}>
-                <PenIcon size={14} /> 새 웹소설 시작
-              </button>
-            )
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {published.some((n) => n.episodes.length > 0) && (
+                <button
+                  type="button"
+                  className={btnMuted}
+                  onClick={() => exportPublishBundle(published)}
+                  data-testid="export-publish-all"
+                >
+                  <UploadIcon size={14} /> 공개 출판 번들 내보내기
+                </button>
+              )}
+              {!newNovel && (
+                <button type="button" className={`${btnPrimary} shrink-0`} onClick={() => setNewNovel({ title: "", genres: [], synopsis: "" })}>
+                  <PenIcon size={14} /> 새 웹소설 시작
+                </button>
+              )}
+            </div>
           }
         >
           {newNovel && (
@@ -681,7 +865,7 @@ export default function StudioPage() {
           ) : (
             <ul className="divide-y divide-border">
               {published.map((n) => (
-                <PublishedRow key={n.id} n={n} onChange={update} onRemove={remove} setToast={setToast} />
+                <PublishedRow key={n.id} n={n} onChange={update} onRemove={remove} onExportPublish={exportPublishBundle} setToast={setToast} />
               ))}
             </ul>
           )}
@@ -726,11 +910,27 @@ export default function StudioPage() {
               <button type="button" className={btnMuted} onClick={exportBackup}>
                 백업 파일 만들기
               </button>
-              <input ref={backupInput} type="file" accept=".json" hidden onChange={(e) => e.target.files[0] && importBackup(e.target.files[0])} />
+              <input
+                ref={backupInput}
+                type="file"
+                accept=".json"
+                hidden
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  try {
+                    if (f) await importBackup(f);
+                  } finally {
+                    e.target.value = "";
+                  }
+                }}
+              />
               <button type="button" className={btnMuted} onClick={() => backupInput.current?.click()}>
                 백업에서 되살리기
               </button>
             </div>
+            <p className="text-[11px] text-muted-foreground">
+              백업 파일(v2)에는 내 연재 작품·웹툰 그림뿐 아니라 집필실 서재(위키 포함)·즐겨찾기·이어 읽기 기록이 함께 담겨요. 예전 v1 백업 파일도 그대로 되살릴 수 있어요.
+            </p>
           </div>
         </Card>
       </div>

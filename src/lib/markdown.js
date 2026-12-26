@@ -274,6 +274,20 @@ export function parseMarkdownNovel(input, fileName = "원고.md") {
       if (mk.group) {
         episodes.push({ ...makeEpisode(epId(), stripInline(mk.text, stats).trim(), "Group", [{ id: nextId(), kind: "Describe", text: "" }], ""), status: "InProgress" });
         // 묶음 제목 바로 아래 글은 첫 회차 앞이면 버리지 않고 소개 뒤에 붙인다
+        if (no === 0) {
+          const groupIntro = chunkToParagraphs(
+            bodyLines
+              .filter((l) => !l.startsWith("\u0000C") && !DIVIDER.test(l))
+              .map((l) => stripInline(l.replace(/^\s*>\s?/, ""), stats)),
+            stats,
+          )
+            .map((p) => tidy(p, stats))
+            .filter(Boolean)
+            .join("\n");
+          if (groupIntro) {
+            description = description ? `${description}\n\n${groupIntro}` : groupIntro;
+          }
+        }
         return;
       }
       no++;

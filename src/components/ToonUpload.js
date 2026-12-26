@@ -1,8 +1,8 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GENRES } from "@/lib/novels";
 import { KEYS, readJSON, writeJSON } from "@/lib/store";
-import { coverFromBlob, deleteImages, putImage, resizeToWidth } from "@/lib/imagestore";
+import { coverFromBlob, deleteImages, getImage, putImage, resizeToWidth } from "@/lib/imagestore";
 
 const btn = "inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition disabled:opacity-40";
 const btnPrimary = `${btn} bg-primary text-primary-foreground hover:opacity-90`;
@@ -36,6 +36,29 @@ export default function ToonUpload({ user, published, setToast }) {
   const [busy, setBusy] = useState(null); // { done, total }
   const one = useRef(null);
   const folder = useRef(null);
+  const prevOwnerRef = useRef(user?.email || "");
+  const prevCountRef = useRef(toons.length);
+
+  // 계정 전환이나 웹툰 추가/삭제 시 대상 작품(target)을 즉시 유효한 목록으로 재동기화한다
+  useEffect(() => {
+    const owner = user?.email || "";
+    const ownerChanged = prevOwnerRef.current !== owner;
+    const hadNone = prevCountRef.current === 0 && toons.length > 0;
+    prevOwnerRef.current = owner;
+    prevCountRef.current = toons.length;
+
+    if (ownerChanged) {
+      setTarget(toons[0]?.id || NEW);
+      return;
+    }
+    setTarget((prev) => {
+      if (prev === NEW) {
+        return hadNone && !work.title.trim() ? toons[0].id : NEW;
+      }
+      return toons.some((n) => n.id === prev) ? prev : toons[0]?.id || NEW;
+    });
+  }, [user?.email, toons, work.title]);
+
   const current = toons.find((n) => n.id === target);
 
   const pickOne = (list) => {
@@ -54,50 +77,36 @@ export default function ToonUpload({ user, published, setToast }) {
     setGroups([...by.entries()].sort((a, b) => natural(a[0], b[0])).map(([name, fs]) => ({ name, files: fs.sort((a, b) => natural(a.name, b.name)) })));
   };
 
-  const ensureWork = () => {
-    if (current) return current;
-    if (!work.title.trim()) throw new Error("새 웹툰 제목을 넣어 주세요.");
-    const novel = {
-      id: `tw-${Date.now().toString(36)}`,
-      source: "writer",
-      draftId: null,
-      title: work.title.trim(),
-      author: user?.name || "익명 작가",
-      owner: user?.email,
-      kind: "웹툰",
-      genres: work.genres,
-      views: 0,
-      hue: Math.floor(Math.random() * 8),
-      adult: false,
-      aiAssisted: false,
-      synopsis: work.synopsis.trim(),
-      synopsisEdited: true,
-      publishedAt: today(),
-      episodes: [],
-    };
-    writeJSON(KEYS.published, [novel, ...readJSON(KEYS.published, [])]);
-    setTarget(novel.id);
-    return novel;
-  };
-
   const upload = async () => {
     const batches = groups.length ? groups : files.length ? [{ name: epTitle, files, single: true }] : [];
     if (!batches.length) return setToast("올릴 그림을 골라 주세요.");
+    if (!current && !work.title.trim()) return setToast("새 웹툰 제목을 넣어 주세요.");
+
+    const isNew = !current;
+    const novelId = isNew ? `tw-${Date.now().toString(36)}` : current.id;
+    const writtenPrefixes = [];
+
     try {
-      const novel = ensureWork();
       const total = batches.reduce((s, b) => s + b.files.length, 0);
       let done = 0;
       setBusy({ done, total });
-      let fresh = readJSON(KEYS.published, []).find((n) => n.id === novel.id);
-      let cover = fresh.coverImage || null;
+
+      const existing = isNew ? null : readJSON(KEYS.published, []).find((n) => n.id === novelId);
+      if (!isNew && !existing) throw new Error("웹툰 작품을 찾지 못했어요.");
+      const baseEpCount = existing ? existing.episodes.length : 0;
+      let cover = existing?.coverImage || null;
       const added = [];
+
+      // 1) 모든 컷 변환 및 IndexedDB 저장을 먼저 완료한다 (실패 시 0화 유령 작품이 남지 않게)
       for (const b of batches) {
-        const no = fresh.episodes.length + added.length + 1;
-        const epId = `${novel.id}-t${Date.now().toString(36)}${no}`;
+        const no = baseEpCount + added.length + 1;
+        const epId = `${novelId}-t${Date.now().toString(36)}${no}`;
+        const epPrefix = `${novelId}/${epId}/`;
+        writtenPrefixes.push(epPrefix);
         const images = [];
         for (let i = 0; i < b.files.length; i++) {
           const blob = await resizeToWidth(b.files[i]);
-          const key = `${novel.id}/${epId}/${String(i + 1).padStart(3, "0")}`;
+          const key = `${epPrefix}${String(i + 1).padStart(3, "0")}`;
           await putImage(key, blob);
           images.push(`idb:${key}`);
           if (!cover && i === 0) cover = await coverFromBlob(blob);
@@ -112,34 +121,99 @@ export default function ToonUpload({ user, published, setToast }) {
           date: today(),
         });
       }
-      fresh = readJSON(KEYS.published, []).find((n) => n.id === novel.id);
-      const updated = { ...fresh, coverImage: cover, updatedAt: today(), episodes: [...fresh.episodes, ...added] };
-      writeJSON(KEYS.published, readJSON(KEYS.published, []).map((n) => (n.id === novel.id ? updated : n)));
+
+      // 2) 이미지 저장이 모두 성공한 뒤에만 작품 생성 및 회차 반영을 저장소에 커밋한다
+      const list = readJSON(KEYS.published, []);
+      let updated;
+      let nextList;
+      if (isNew) {
+        updated = {
+          id: novelId,
+          source: "writer",
+          draftId: null,
+          title: work.title.trim(),
+          author: user?.name || "익명 작가",
+          owner: user?.email,
+          kind: "웹툰",
+          genres: work.genres,
+          views: 0,
+          hue: Math.floor(Math.random() * 8),
+          adult: false,
+          aiAssisted: false,
+          synopsis: work.synopsis.trim(),
+          synopsisEdited: true,
+          coverImage: cover,
+          publishedAt: today(),
+          updatedAt: today(),
+          episodes: added,
+        };
+        nextList = [updated, ...list];
+      } else {
+        const fresh = list.find((n) => n.id === novelId);
+        if (!fresh) throw new Error("웹툰 작품을 찾지 못했어요.");
+        const renumbered = [...fresh.episodes, ...added].map((e, i) => ({ ...e, no: i + 1 }));
+        updated = { ...fresh, coverImage: cover, updatedAt: today(), episodes: renumbered };
+        nextList = list.map((n) => (n.id === novelId ? updated : n));
+      }
+
+      if (!writeJSON(KEYS.published, nextList)) {
+        throw new Error("QuotaExceededError: 브라우저 저장 공간이 모자라요.");
+      }
+
+      setTarget(novelId);
       setToast(`‘${updated.title}’에 ${added.length}화(컷 ${total}장)를 올렸어요.`);
       setFiles([]);
       setGroups([]);
       setEpTitle("");
+      if (isNew) setWork({ title: "", genres: [], synopsis: "" });
       if (one.current) one.current.value = "";
       if (folder.current) folder.current.value = "";
     } catch (e) {
-      setToast(e.message.includes("Quota") ? "브라우저 저장 공간이 모자라요. 그림 수를 줄여 주세요." : e.message);
+      // 실패 시 이번 업로드에서 저장된 IndexedDB 키를 모두 롤백한다
+      if (isNew) {
+        await deleteImages(`${novelId}/`).catch(() => {});
+      } else {
+        for (const prefix of writtenPrefixes) {
+          await deleteImages(prefix).catch(() => {});
+        }
+      }
+      setToast(String(e?.message || "").includes("Quota") ? "브라우저 저장 공간이 모자라요. 그림 수를 줄여 주세요." : e?.message || "웹툰을 올리지 못했어요.");
     } finally {
       setBusy(null);
     }
   };
 
   const removeEpisode = async (ep) => {
+    if (!current) return;
     if (!window.confirm(`${ep.no}화 ‘${ep.title}’을 내릴까요?`)) return;
-    await deleteImages(`${current.id}/${ep.id}/`);
+    await deleteImages(`${current.id}/${ep.id}/`).catch(() => {});
     const eps = current.episodes.filter((e) => e.id !== ep.id).map((e, i) => ({ ...e, no: i + 1 }));
-    writeJSON(KEYS.published, readJSON(KEYS.published, []).map((n) => (n.id === current.id ? { ...n, episodes: eps } : n)));
+    let nextCover = current.coverImage;
+    if (!current.coverEdited && ep.no === 1) {
+      const firstImg = eps[0]?.images?.[0];
+      if (firstImg?.startsWith("idb:")) {
+        try {
+          const blob = await getImage(firstImg.slice(4));
+          nextCover = blob ? await coverFromBlob(blob) : null;
+        } catch {
+          nextCover = null;
+        }
+      } else {
+        nextCover = eps.length === 0 ? null : nextCover;
+      }
+    }
+    const ok = writeJSON(
+      KEYS.published,
+      readJSON(KEYS.published, []).map((n) => (n.id === current.id ? { ...n, coverImage: nextCover, updatedAt: today(), episodes: eps } : n)),
+    );
+    if (ok) setToast(`${ep.no}화를 내렸어요.`);
   };
 
   const count = groups.length ? `${groups.length}화 · 컷 ${groups.reduce((s, g) => s + g.files.length, 0)}장` : files.length ? `컷 ${files.length}장` : "";
 
   return (
     <div className="space-y-5">
-      <select value={target} onChange={(e) => setTarget(e.target.value)} className={field}>
+      <select value={target} onChange={(e) => setTarget(e.target.value)} className={field} aria-label="웹툰 대상 작품">
         {toons.map((n) => (
           <option key={n.id} value={n.id}>
             {n.title} — 지금 {n.episodes.length}화
