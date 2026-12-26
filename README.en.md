@@ -4,17 +4,18 @@
 
 **A Static AI Web-Novel & Webtoon Library for Writing and Instant Publishing**
 
-A personal web-novel and webtoon platform where you draft manuscripts in the built-in browser **Writing Room**, polish spelling in the **Author Studio**, and publish in a single click. Every page runs as static files with no backend server or database required—accounts and published works stay safely stored in your browser.
+A personal web-novel and webtoon platform where you draft manuscripts in the built-in browser **Writing Room**, manage episodes, polish spelling, or collaborate with an AI writing agent in the **Author Studio**, and publish in a single click. Every page runs as static files with no backend server or database required—accounts and published works stay safely stored in your browser.
 
-[Open Site](https://crisious.github.io/novels_toons/) · [From Writing to Publishing](#from-writing-to-publishing) · [Screens & Routes](#screens-and-routes) · [Local Build & Cover Generation](#local-build-and-cover-generation)
+[Open Site](https://crisious.github.io/novels_toons/) · [From Writing to Publishing](#from-writing-to-publishing) · [Screens & Routes](#screens-and-routes) · [Local Build & Testing](#local-build-and-testing)
 
 ![Novels&Toons home screen displaying top genre filters and featured series banner cards side by side.](docs/images/site-overview.png)
 
 ## From Writing to Publishing
 
-1. **Draft manuscripts in the Writing Room (`/writer/`).** Manage chapters alongside a story wiki while your draft auto-saves to browser storage every 5 seconds. You can also drag and drop project export files (`.json`) from the desktop writing app.
-2. **Review chapters and spelling in the Author Studio (`/studio/`).** Check episode counts, character counts, drafting status, and spelling suggestions at a glance, and upload cover art cropped to a 2:3 vertical ratio. Works co-authored with AI can carry an "AI Co-authored" badge.
-3. **Publish and update instantly.** Author comment blocks and memo episodes are automatically stripped and dividers are normalized to `* * *` across the home screen, series page, and reader. Updating an already-published chapter preserves its existing view count and publish date.
+1. **Draft manuscripts in the Writing Room (`/writer/`) or directly in Studio.** Manage chapters alongside a story wiki while your draft auto-saves to browser storage every 5 seconds. You can drag and drop desktop project exports (`.json`), or convert Markdown (`.md` / `.txt`) manuscripts into Writing Room JSON and publish immediately.
+2. **Manage episodes and polish drafts in the Author Studio (`/studio/`).** Review episode counts, character counts, drafting status, and spelling suggestions at a glance; create, edit, reorder, or unpublish episodes; and upload cover art cropped to a 2:3 vertical ratio. Works co-authored with AI can carry an "AI Co-authored" badge.
+3. **Draft chapters and webtoon storyboards with the AI Writing Agent.** Run a connection test against Claude (Anthropic) or any OpenAI-compatible endpoint (OpenAI, Ollama, LM Studio, etc.), then generate episodes through a 5-stage pipeline (**Plan → Draft → Revise → Spellcheck → Summarize**) with persistent local drafts or generate multi-episode webtoon storyboards.
+4. **Publish and update instantly.** Author comment blocks and memo episodes are automatically stripped and dividers are normalized to `* * *` across the home screen, series page, and reader. Updating an already-published chapter preserves its existing view count and publish date.
 
 ### Built-in Korean Spell Checker
 
@@ -22,25 +23,39 @@ Detects and fixes 60+ common Korean spelling and spacing mistakes using in-brows
 
 > 몇일 → **며칠** · 안되요 → **안 돼요** · 갈께요 → **갈게요** · 할수있다 → **할 수 있다** · 금새 → **금세** · 설겆이 → **설거지**
 
+### Webtoon Creation & Publishing
+
+The 3 sample webtoons (10 episodes · 50 panels each) follow a pipeline of storyboard JSON → local ComfyUI panel generation → Korean speech bubble & narration lettering. The Studio's **AI Writing Agent** can draft these storyboard files, and finished panels can be published single-episode or by episode folders via **Upload Webtoon**. Uploaded panels are resized to 720px width and stored in browser `IndexedDB`, with the first panel automatically cropped into a cover.
+
+```sh
+python scripts/gen_webtoon.py                   # Generate missing panels from scripts/webtoons/*.json
+python scripts/gen_webtoon.py --only cat-night  # Only one series
+python scripts/gen_webtoon.py --letter-only     # Re-render speech bubbles/narration only
+```
+
 ## Screens and Routes
 
 | Screen | Route | Key Features |
 | --- | --- | --- |
 | Home | `/` | Live Popular TOP 10, genre shelves, keyword search, dark mode toggle |
 | Series Detail | `/novel/…`, `/work/?id=…` | Cover banner, synopsis, episode list, favorites, resume reading |
-| Reader | `/read/?n=…&e=…` | Nanum Myeongjo / Pretendard font switch, font size controls, prev/next episode navigation |
-| Author Studio | `/studio/` | Writing Room sync, publish/update, metadata & cover editor, JSON backup/restore |
+| Reader | `/read/?n=…&e=…` | Nanum Myeongjo / Pretendard font switch & font size controls for novels, vertical scrolling panels for webtoons, prev/next episode navigation |
+| Author Studio | `/studio/` | Writing Room sync, Markdown (`.md` / `.txt`) conversion to Writing Room JSON & instant publishing, direct new web-novel creation, episode management (write, edit, reorder, unpublish), webtoon upload & panel editing, AI Writing Agent (connection test, 5-stage drafting, storyboard generation, saved drafts), metadata/cover/completion badge, JSON backup & restore including webtoon images |
 | Spell Checker | `/spell/` | Instant spelling and spacing correction for pasted drafts |
 | Writing Room | `/writer/` | Integrated web writing workspace for episodes and worldbuilding wiki |
-| Account · Policy | `/login/`, `/policy/` | Local author account switching and operating policies |
+| Account · Policy | `/login/`, `/policy/` | Local account sign-up (pen name, password confirmation, policy agreement), salted PBKDF2 login, password change & account deletion, per-account work ownership, operating policy & reading-history consent controls |
 
-## Local Build and Cover Generation
+## Local Build and Testing
 
-Built as a Next.js 16 static export on Node.js 20+. Pushing to `main` automatically deploys to GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+Built as a Next.js 16 static export on Node.js 20+ (Node.js 22 in CI). Pushing to `main` runs checks and automatically deploys to GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ```sh
 npm install
+npm run dev        # Start local development server
+npm run lint       # Run ESLint 9 checks
+npm test           # Run Node unit tests (tests/*.test.mjs)
 npm run build      # Generate static site in out/ (includes flatten-rsc.mjs)
+npm run test:e2e   # Run all 4 core E2E suites against out/
 npx serve out      # Preview locally on a static server
 ```
 
@@ -48,6 +63,17 @@ When hosting under a subpath such as GitHub Pages, pass `NEXT_PUBLIC_BASE_PATH` 
 
 ```sh
 NEXT_PUBLIC_BASE_PATH=/novels_toons npm run build
+```
+
+End-to-end tests run via headless Chrome (CDP) across macOS, Linux, and Windows, starting and closing local static and mock AI servers automatically. Set `CHROME_PATH` if your Chrome/Chromium binary is in a custom location.
+
+```sh
+npm run test:e2e                               # Run all 4 E2E suites sequentially
+node scripts/e2e/studio-e2e.mjs local          # Login, publishing, webtoon upload, AI agent, backup (using out/)
+node scripts/e2e/studio-manage-e2e.mjs         # Episode management, webtoon panel editing, image-inclusive backup
+node scripts/e2e/account-e2e.mjs               # Sign-up, PBKDF2 login, password change, deletion, per-account works
+node scripts/e2e/md-import-e2e.mjs             # Markdown import to Writing Room JSON, publish, update, send to Writing Room
+node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # Against live site
 ```
 
 <details>
@@ -61,11 +87,15 @@ python scripts/gen_covers.py --force               # Regenerate all covers
 python scripts/gen_covers.py --only 3fc6 --force   # Regenerate a specific title
 ```
 
-- [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router pages and header, cover, search, and spell-check UI components
-- [`src/lib/manuscript.js`](src/lib/manuscript.js): Converter from Writing Room manuscripts to reader-ready episodes
+- [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router pages and header, cover, search, spell-check, account, and episode-management UI components
+- [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js): Converters from Writing Room and Markdown (`.md` / `.txt`) manuscripts to reader-ready episodes
+- [`src/lib/agent.js`](src/lib/agent.js): 5-stage AI Writing Agent (Plan → Draft → Revise → Spellcheck → Summarize) and webtoon storyboard generator
+- [`src/lib/imagestore.js`](src/lib/imagestore.js): Browser `IndexedDB` image store for author-uploaded webtoon panels
+- [`src/lib/account.js`](src/lib/account.js): Salted PBKDF2 local account authentication and management
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): Storyboard → panel art → lettering → episode folder pipeline and sample storyboards
 - [`src/lib/spell.js`](src/lib/spell.js): Rule-based Korean spelling and spacing correction engine
-- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): Browser `localStorage` persistence and built-in sample series data
-- [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/): Embedded web Writing Room and series cover assets
+- [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): Browser `localStorage` persistence, consent state helpers, and built-in sample series data
+- [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/): Embedded web Writing Room, series covers, and webtoon panel assets
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs): Path-flattening script for static hosting RSC compatibility
 
 </details>
@@ -73,4 +103,6 @@ python scripts/gen_covers.py --only 3fc6 --force   # Regenerate a specific title
 ## Notes
 
 - Author accounts and serialized works are stored **only in your current browser**. Use **Export / Restore Backup** in the Author Studio when moving to another device or browser.
+- JSON backup files also back up and restore author-uploaded webtoon panel images from `IndexedDB` as Base64 data URLs. Because panels are resized to 720px width and JPEG-compressed for browser storage, keep your high-resolution original artwork separately.
+- The AI Writing Agent sends entered synopsis and episode context directly to your chosen external LLM API only when you explicitly configure an API key or server URL and run it.
 - Default sample works on the home screen are provided for layout preview and can be hidden in Studio settings.

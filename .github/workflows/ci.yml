@@ -1,0 +1,35 @@
+name: PR 검증 (Lint · Test · Build · E2E)
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      # 이 저장소는 SHA-256 형식이라 actions/checkout 대신 git clone으로 받는다
+      - name: 저장소 받기
+        run: git clone --depth 1 --branch "${GITHUB_HEAD_REF}" "https://github.com/${{ github.event.pull_request.head.repo.full_name }}.git" .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 린트 검사
+        run: npm run lint
+      - name: 단위 테스트
+        run: npm test
+      - name: 정적 빌드 (로컬/E2E 경로 기준)
+        run: npm run build
+      - name: E2E 테스트 (headless Chrome)
+        run: npm run test:e2e
+      - name: GitHub Pages 하위 경로 빌드 검증
+        run: NEXT_PUBLIC_BASE_PATH="/${{ github.event.repository.name }}" npm run build

@@ -14,9 +14,9 @@
 
 const EP_TITLE = /^(?:제\s*)?\d+\s*[화회편장](?:\s|[.:：\-–—]|$)|^(?:프롤로그|에필로그|외전|번외(?:편)?|특별편|후일담|서장|종장|막간)(?:\s|[.:：\-–—]|$)|^(?:episode|ep\.?|chapter|ch\.?)\s*\d+/i;
 const DIVIDER = /^\s*(?:[-*_＊※◆◇○●■□☆★~=•·]\s*){3,}$/;
-const AUTHOR_NOTE = /^(?:#{1,6}\s*)?(?:\*\*|__)?\s*[\[【(]?\s*(?:작가의\s*말|작가\s*후기|후기|author'?s?\s*note)\s*[\]】)]?\s*(?:\*\*|__)?\s*[:：]?\s*(.*)$/i;
+const AUTHOR_NOTE = /^(?:#{1,6}\s*)?(?:\*\*|__)?\s*[[【(]?\s*(?:작가의\s*말|작가\s*후기|후기|author'?s?\s*note)\s*[\]】)]?\s*(?:\*\*|__)?\s*[:：]?\s*(.*)$/i;
 const TERMINAL = /[.!?…。？！~"'”’」』)\]>》〉]$|[다요죠까네군나]$/;
-const OPENER = /^["'“‘「『(\[—–\-<《]/;
+const OPENER = /^["'“‘「『([—–\-<《]/;
 
 function hashId(text) {
   // 같은 제목이면 같은 번호 → 고친 원고를 다시 올리면 같은 작품으로 업데이트된다
@@ -60,7 +60,7 @@ function stripInline(s, stats) {
   t = t.replace(/(^|[^*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\*)/g, "$1$2").replace(/(^|\s)_(?!\s)(.+?)(?<!\s)_(?=\s|$|[.,!?])/g, "$1$2");
   t = t.replace(/~~(.+?)~~/g, "$1").replace(/==(.+?)==/g, "$1").replace(/`([^`]+)`/g, "$1");
   if (t !== before) stats.marks++;
-  t = t.replace(/\\([\\`*_{}\[\]()#+\-.!>~|])/g, "$1");
+  t = t.replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, "$1");
   t = t.replace(/<\/?(?:b|i|u|em|strong|span|font|small|big|mark)[^>]*>/gi, "");
   t = t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
   return t;
@@ -70,8 +70,8 @@ function stripInline(s, stats) {
 function tidy(p, stats) {
   let t = p.replace(/[\u3000\t]+/g, " ").replace(/ {2,}/g, " ").trim();
   const q = t;
-  t = t.replace(/(^|[\s(\[{<「『—–-])"/g, "$1“").replace(/"/g, "”");
-  t = t.replace(/(^|[\s(\[{<「『—–-])'/g, "$1‘").replace(/(?<![A-Za-z])'|'(?![A-Za-z])/g, "’");
+  t = t.replace(/(^|[\s([{<「『—–-])"/g, "$1“").replace(/"/g, "”");
+  t = t.replace(/(^|[\s([{<「『—–-])'/g, "$1‘").replace(/(?<![A-Za-z])'|'(?![A-Za-z])/g, "’");
   if (t !== q) stats.quotes++;
   const e = t;
   t = t.replace(/\.{3,}|。{3,}|(?:\. ){2,}\./g, "…").replace(/…{2,}/g, "……");

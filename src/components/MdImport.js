@@ -58,7 +58,7 @@ function Preview({ novel }) {
   return (
     <div className="mt-3 grid gap-3 md:grid-cols-[200px_1fr]">
       <ol className="max-h-64 overflow-y-auto rounded-lg border border-border bg-card text-xs">
-        {novel.episodes.map((e, i) =>
+        {novel.episodes.map((e) =>
           e.kind === "Group" ? (
             <li key={e.id} className="px-3 py-1.5 font-bold text-muted-foreground">
               {e.title}

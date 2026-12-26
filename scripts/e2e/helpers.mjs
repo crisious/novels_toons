@@ -1,3 +1,13 @@
+// 시험 공용 경로 및 계정 헬퍼
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const E2E_DIR = dirname(fileURLToPath(import.meta.url));
+export const ROOT_DIR = resolve(E2E_DIR, "../..");
+export const OUT_DIR = join(ROOT_DIR, "out");
+export const SAMPLES_DIR = join(E2E_DIR, "samples");
+export const TOONS_DIR = join(ROOT_DIR, "public", "toons");
+
 // 시험 공용: 새 계정 만들기 (필명·비밀번호 확인·정책 동의까지)
 export async function signup(b, base, email, password = "secret123", penName = null) {
   await b.goto(base + "/login/?mode=signup");

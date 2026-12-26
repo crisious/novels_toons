@@ -1,6 +1,7 @@
 // 시험용 가짜 AI 서버 (OpenAI 호환 /v1/chat/completions). 시험 스크립트가 켜고 끈다.
 import { createServer } from "node:http";
-export function startMockAI(port = 18765) {
+
+export function startMockAI(port = 0) {
   const calls = [];
   const srv = createServer((req, res) => {
     res.setHeader("access-control-allow-origin", "*");
@@ -25,5 +26,20 @@ export function startMockAI(port = 18765) {
       res.end(JSON.stringify({ choices: [{ message: { role: "assistant", content: out } }] }));
     });
   });
-  return new Promise((r) => srv.listen(port, "127.0.0.1", () => r({ calls, close: () => srv.close() })));
+  return new Promise((resolvePromise, reject) => {
+    srv.once("error", reject);
+    srv.listen(port, "127.0.0.1", () => {
+      const addr = srv.address();
+      const actualPort = typeof addr === "object" && addr ? addr.port : port;
+      resolvePromise({
+        port: actualPort,
+        url: `http://127.0.0.1:${actualPort}`,
+        calls,
+        close: () => {
+          srv.closeAllConnections?.();
+          srv.close();
+        },
+      });
+    });
+  });
 }
