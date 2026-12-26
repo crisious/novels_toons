@@ -1,35 +1,33 @@
 "use client";
-// 이 브라우저에 저장하는 것들: 연재 중인 작품, 작가 계정, 즐겨찾기, 조회수, 설정.
+// 이 브라우저에 저장하는 것들: 연재 중인 작품, 작가 계정, 즐겨찾기, 조회수, 이어 읽기, 설정, 저장 동의.
 import { useEffect, useState, useCallback } from "react";
 import { SEED_NOVELS, seedById } from "./novels";
+import {
+  KEYS,
+  EVT,
+  readJSON,
+  writeJSON,
+  removeKey,
+  getStorageConsent,
+  setStorageConsent,
+  isTrackingAllowed,
+  clearReadingHistory,
+  countView,
+  setLastRead,
+} from "./storage-core.mjs";
 
-const KEYS = {
-  published: "mn_published_novels",
-  user: "mn_user",
-  accounts: "mn_accounts",
-  favorites: "mn_favorites",
-  views: "mn_views",
-  prefs: "mn_prefs",
-  cookie: "mn_cookie_consent",
+export {
+  KEYS,
+  readJSON,
+  writeJSON,
+  removeKey,
+  getStorageConsent,
+  setStorageConsent,
+  isTrackingAllowed,
+  clearReadingHistory,
+  countView,
+  setLastRead,
 };
-export { KEYS };
-
-const EVT = "mn-store-change";
-
-export function readJSON(key, fallback) {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export function writeJSON(key, value) {
-  window.localStorage.setItem(key, JSON.stringify(value));
-  window.dispatchEvent(new CustomEvent(EVT, { detail: key }));
-}
 
 // 저장소가 바뀌면 다시 그리는 훅
 export function useStored(key, fallback) {
@@ -53,8 +51,39 @@ export function useStored(key, fallback) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  const set = useCallback((v) => writeJSON(key, typeof v === "function" ? v(readJSON(key, fallback)) : v), [key, fallback]);
+  const set = useCallback(
+    (v) => writeJSON(key, typeof v === "function" ? v(readJSON(key, fallback)) : v),
+    [key, fallback],
+  );
   return [value, set, ready];
+}
+
+export function useStorageConsent() {
+  const [consent, setConsentState] = useState(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const load = () => setConsentState(getStorageConsent());
+    load();
+    setReady(true);
+    const onChange = (e) => {
+      if (!e.detail || e.detail === KEYS.cookie) load();
+    };
+    const onStorage = (e) => {
+      if (e.key === KEYS.cookie) load();
+    };
+    window.addEventListener(EVT, onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(EVT, onChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+  const update = useCallback((status) => {
+    const next = setStorageConsent(status);
+    setConsentState(next);
+    return next;
+  }, []);
+  return [consent, update, ready];
 }
 
 const EMPTY_LIST = [];
@@ -94,12 +123,6 @@ export function useAllNovels() {
 
 export function findNovel(id) {
   return readJSON(KEYS.published, []).find((n) => n.id === id) || seedById(id);
-}
-
-export function countView(novelId) {
-  const v = readJSON(KEYS.views, {});
-  v[novelId] = (v[novelId] || 0) + 1;
-  writeJSON(KEYS.views, v);
 }
 
 // 작품 주소: 예시 작품은 미리 만든 /novel/아이디/, 연재 작품은 /work/?id=

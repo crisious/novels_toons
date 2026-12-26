@@ -110,7 +110,7 @@ export async function deleteAccount(email, password, { withWorks = false } = {})
   if (!(await verify(accounts[mail], mail, password))) throw new Error("비밀번호가 맞지 않아요.");
   const list = readJSON(KEYS.published, []);
   const mine = list.filter((n) => n.owner === mail);
-  const strip = ({ owner, ...n }) => n;
+  const strip = ({ owner: _owner, ...n }) => n;
   writeJSON(KEYS.published, withWorks ? list.filter((n) => n.owner !== mail) : list.map((n) => (n.owner === mail ? strip(n) : n)));
   const { [mail]: _gone, ...others } = accounts;
   writeJSON(KEYS.accounts, others);

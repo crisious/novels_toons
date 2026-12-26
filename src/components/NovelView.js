@@ -4,12 +4,12 @@ import { useState } from "react";
 import Cover, { KindBadge } from "./Cover";
 import ToonImage from "./ToonImage";
 import { ArrowLeftIcon, EyeIcon, HeartIcon } from "./Icons";
-import { useFavorites, useStored, useViews, readHref } from "@/lib/store";
+import { KEYS, useFavorites, useStored, useViews, readHref } from "@/lib/store";
 
 export default function NovelView({ novel }) {
   const [favs, setFavs] = useFavorites();
   const [views] = useViews();
-  const [lastRead] = useStored("mn_last_read", {});
+  const [lastRead] = useStored(KEYS.lastRead, {});
   const [desc, setDesc] = useState(false);
   const fav = favs.includes(novel.id);
   const totalViews = (novel.views || 0) + (views[novel.id] || 0);

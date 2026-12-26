@@ -534,7 +534,7 @@ export default function StudioPage() {
           desc="이 사이트의 집필실에서 저장한 소설이 자동으로 보여요. 다 쓴 뒤 연재하기를 누르면 바로 올라가요."
           right={
             <div className="flex gap-2 shrink-0">
-              <a href={`${BASE_PATH}/writer/`} target="_blank" rel="noopener" className={btnPrimary}>
+              <a href={`${BASE_PATH}/writer/`} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
                 <PenIcon size={14} /> 집필실 열기
               </a>
               <button type="button" className={btnMuted} onClick={reload}>

@@ -15,6 +15,5 @@ export default function ToonImage({ src, alt = "", className = "", eager = false
     };
   }, [src]);
   if (!url) return <div className={`aspect-[3/4] w-full animate-pulse bg-muted ${className}`} aria-label={alt} />;
-  // eslint-disable-next-line @next/next/no-img-element
   return <img src={url} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={`block w-full select-none ${className}`} />;
 }

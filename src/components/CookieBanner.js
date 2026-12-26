@@ -1,35 +1,33 @@
 "use client";
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { CookieIcon, XIcon } from "./Icons";
-import { KEYS } from "@/lib/store";
+import { useStorageConsent } from "@/lib/store";
 
 // 첫 방문 안내. 고르면(또는 닫으면) 이 브라우저에서는 다시 뜨지 않는다.
 export default function CookieBanner() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    try {
-      setShow(!localStorage.getItem(KEYS.cookie));
-    } catch {
-      setShow(true);
-    }
-  }, []);
+  const [consent, updateConsent, ready] = useStorageConsent();
+
   const decide = (v) => {
     try {
-      localStorage.setItem(KEYS.cookie, v);
+      updateConsent(v);
     } catch {}
-    setShow(false);
   };
-  if (!show) return null;
+
+  if (!ready || consent) return null;
   return (
     <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-[400px] z-50 p-6 bg-card border border-border rounded-xl shadow-2xl flex flex-col gap-4">
       <div className="flex items-start gap-3">
         <div className="p-2 bg-primary/10 rounded-full text-primary shrink-0">
           <CookieIcon size={24} />
         </div>
-        <div className="space-y-1">
-          <h3 className="font-bold text-lg">쿠키 좋아하세요? 🍪</h3>
+        <div className="space-y-1 pr-4">
+          <h3 className="font-bold text-lg">브라우저 저장 안내 🍪</h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            읽던 회차와 즐겨찾기를 기억해 두려고 이 브라우저에 작은 데이터를 저장해요. 다음에 오셨을 때 이어 읽기 편하도록요!
+            이어 읽기와 조회수를 기억해 두려고 이 브라우저에만 열람 기록을 저장해요. ‘괜찮아요’를 누르면 열람 기록과 조회수를 저장하지 않으며, 언제든{" "}
+            <Link href="/policy/" className="underline underline-offset-2 hover:text-foreground">
+              운영 정책
+            </Link>
+            에서 바꿀 수 있어요.
           </p>
         </div>
         <button

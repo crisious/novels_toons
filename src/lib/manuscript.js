@@ -108,7 +108,7 @@ export function toSiteNovel(mv, { author, previous, completedOnly = false } = {}
   });
   // 사이트에서 직접 쓰거나 AI 에이전트가 쓴 회차(집필실 원고에 없는 것)는 업데이트해도 지우지 않고 뒤에 이어 둔다
   const extra = (previous?.episodes || []).filter((e) => e.draftId == null);
-  extra.forEach((e, i) => eps.push({ ...e, no: eps.length + 1 }));
+  extra.forEach((e) => eps.push({ ...e, no: eps.length + 1 }));
   return {
     id,
     source: "writer",

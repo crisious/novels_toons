@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, ListIcon } from "@/components/Icons";
-import { countView, findNovel, novelHref, readHref, readJSON, usePrefs, writeJSON } from "@/lib/store";
+import { countView, findNovel, novelHref, readHref, setLastRead, usePrefs } from "@/lib/store";
 import { sampleBody } from "@/lib/novels";
 import { BASE_PATH } from "@/lib/base";
 import ToonImage from "@/components/ToonImage";
@@ -80,9 +80,7 @@ export default function ReadPage() {
     if (!data || data.missing) return;
     countView(data.novel.id);
     countView(data.ep.id);
-    const last = readJSON("mn_last_read", {});
-    last[data.novel.id] = data.ep.id;
-    writeJSON("mn_last_read", last);
+    setLastRead(data.novel.id, data.ep.id);
     window.scrollTo(0, 0);
   }, [data]);
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeartIcon, MailIcon, SparklesIcon } from "@/components/Icons";
+import ConsentControls from "@/components/ConsentControls";
 
 export const metadata = { title: "운영 정책 - Novels&Toons" };
 
@@ -30,13 +31,21 @@ export default function PolicyPage() {
               다만 이야기의 방향과 마지막 선택은 언제나 작가가 정해요.
             </p>
           </section>
-          <section className="space-y-3">
+          <section className="space-y-4">
             <h2 className="text-xl font-bold flex items-center gap-2">🍪 데이터와 프라이버시</h2>
             <p className="leading-relaxed text-muted-foreground">
-              읽던 회차, 즐겨찾기, 작가 계정과 연재 작품은 모두 이 브라우저에만 저장돼요.
-              <br />
-              서버나 다른 어떤 곳으로도 절대 보내지 않으니, 걱정 없이 아주 편안하게 즐겨 주시면 된답니다!
+              열람, 집필, 로컬 계정, 연재 원고와 웹툰 컷은 별도 서버 없이 이 브라우저의{" "}
+              <code className="px-1.5 py-0.5 rounded bg-muted text-foreground text-xs">localStorage</code>와{" "}
+              <code className="px-1.5 py-0.5 rounded bg-muted text-foreground text-xs">IndexedDB</code>에만 보관돼요.
+              맞춤법 교정도 브라우저 안에서 규칙 기반으로만 동작합니다.
             </p>
+            <p className="leading-relaxed text-muted-foreground">
+              <b className="text-foreground">외부 전송 예외 (AI 집필 에이전트):</b> 사용자가 작가 스튜디오의 AI 집필 에이전트에
+              직접 API 키 또는 서버 주소를 입력하고 실행 버튼을 눌렀을 때에 한해, 입력한 줄거리·회차 문맥이 브라우저에서
+              사용자가 선택한 외부 LLM API(Anthropic, OpenAI 또는 사용자 지정 서버)로 직접 전송됩니다. API 키 역시 이 브라우저에만
+              저장되며 Novels&amp;Toons가 별도로 수집하지 않습니다.
+            </p>
+            <ConsentControls />
           </section>
           <hr className="border-border" />
           <section className="space-y-4 text-center">

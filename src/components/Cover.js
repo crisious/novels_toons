@@ -19,7 +19,6 @@ export default function Cover({ novel, className = "", showTitle = true, large =
   if (src) {
     return (
       <div className={`absolute inset-0 overflow-hidden bg-muted ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={novel.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </div>
     );
