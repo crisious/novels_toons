@@ -24,6 +24,7 @@ import {
   signOut,
 } from "../src/lib/account.js";
 import { SEED_NOVELS } from "../src/lib/novels.js";
+import { isSceneBreak } from "../src/lib/scene.mjs";
 import { addToWriterLibrary, parseMarkdownNovel, reportLines } from "../src/lib/markdown.js";
 import {
   KEYS,
@@ -428,5 +429,12 @@ describe("SEO helpers and built robots.txt / sitemap.xml integrity", () => {
     for (const id of allSeedIds) {
       assert.ok(sitemapContent.includes(`<loc>${SITE_URL}/novel/${id}/</loc>`), `out/sitemap.xml missing ${id}`);
     }
+  });
+});
+
+describe("scene.mjs — scene break detection", () => {
+  it("accepts divider objects and star or dash lines, but not prose", () => {
+    for (const p of [{ divider: true }, "*", "* * *", "***", " * * * ", "---"]) assert.equal(isSceneBreak(p), true, JSON.stringify(p));
+    for (const p of ["", "*별표로 시작하는 문장", "“…….”", "4,212.", "—"]) assert.equal(isSceneBreak(p), false, JSON.stringify(p));
   });
 });

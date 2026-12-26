@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { HIDDEN_WORKS, SEED_NOVELS, pickNovel } from "./catalog.mjs";
 import { launch } from "./cdp.mjs";
 import { OUT_DIR } from "./helpers.mjs";
+import { isSceneBreak } from "../../src/lib/scene.mjs";
 import { serve } from "./serve.mjs";
 
 const SEED_NOVEL = pickNovel({ minEpisodes: 3 });
@@ -233,6 +234,59 @@ try {
       "차분한 야간 테마 전환",
       (await b.evaluate("document.querySelector('main')?.getAttribute('data-reader-theme')")) === "night",
     );
+  });
+
+  await step("공개 소설 전편: 첫 화·마지막 화 본문 · 장면 구분 · 이전/다음 · 끝 안내 · 성인 확인 (모바일·데스크톱)", async () => {
+    const novels = SEED_NOVELS.filter((n) => n.kind !== "웹툰");
+    const problems = [];
+    for (const width of [390, 1280]) {
+      await b.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+      for (const n of novels) {
+        const last = n.episodes.length - 1;
+        for (const idx of [0, last]) {
+          const ep = n.episodes[idx];
+          const at = `${n.id} ${ep.no}화 ${width}px`;
+          const bad = (cond, what) => cond || problems.push(`${at}: ${what}`);
+          await b.evaluate("sessionStorage.clear()");
+          await b.goto(`${BASE}/read/?n=${n.id}&e=${ep.id}`);
+          if (n.adult) {
+            await b.waitFor("!!document.querySelector('[data-testid=adult-gate]')", 10000);
+            await b.sleep(500);
+            bad(await b.evaluate("!document.querySelector('.reader-body') && !performance.getEntriesByType('resource').some((r) => r.name.includes('/novels/'))"), "성인 확인 전에 본문이 나오거나 내려받음");
+            bad(!(await b.evaluate(`(localStorage.getItem('mn_views') || '').includes(${JSON.stringify(ep.id)})`)) || width !== 390, "성인 확인 전에 조회수가 올라감");
+            await b.click("", "[data-testid=adult-gate-confirm]");
+          }
+          await b.waitFor("document.querySelectorAll('.reader-body p').length > 3", 10000);
+          const body = JSON.parse(readFileSync(join(OUT_DIR, "novels", n.id, `${ep.no}.json`), "utf8"));
+          const breaks = body.paragraphs.filter(isSceneBreak).length;
+          const got = await b.evaluate(`(() => {
+            const nav = document.querySelector('nav[aria-label="이전·다음 회차 이동"]').innerText;
+            return {
+              title: document.querySelector('h1').innerText,
+              paragraphs: [...document.querySelectorAll('.reader-body p')].map((p) => p.textContent),
+              breaks: document.querySelectorAll('.reader-body [role=separator]').length,
+              prev: nav.includes('이전 화'), next: nav.includes('다음 화'),
+              ongoing: nav.includes('연재 중'), done: document.querySelector('article').innerText.includes('— 완 결 —'),
+              overflow: document.documentElement.scrollWidth > innerWidth,
+            };
+          })()`);
+          bad(got.title === ep.title, `제목 ${got.title}`);
+          bad(JSON.stringify(got.paragraphs) === JSON.stringify(body.paragraphs.filter((p) => !isSceneBreak(p))), "문단이 본문 파일과 다름");
+          bad(breaks > 0 && got.breaks === breaks, `장면 구분 ${got.breaks}/${breaks}`);
+          bad(got.prev === idx > 0 && got.next === idx < last, "이전·다음 버튼");
+          bad(got.done === (idx === last && n.completed) && got.ongoing === (idx === last && !n.completed), "끝 안내");
+          bad(!got.overflow, "가로로 넘침");
+          if (idx === 0) {
+            await b.click("다음 화");
+            await b.waitFor(`location.search.includes(${JSON.stringify(n.episodes[1].id)}) && document.querySelector('h1')?.innerText === ${JSON.stringify(n.episodes[1].title)}`, 5000);
+            await b.click("이전 화");
+            await b.waitFor(`document.querySelector('h1')?.innerText === ${JSON.stringify(ep.title)}`, 5000);
+          }
+        }
+      }
+    }
+    await b.send("Emulation.clearDeviceMetricsOverride");
+    ok(`소설 ${novels.length}편의 첫 화·마지막 화를 두 폭에서 확인`, novels.length > 0 && problems.length === 0, problems.join(" / "));
   });
 
   await step("홈 전체 장르 필터 · 단편 속성 · Cmd+K 및 `/` 검색 단축키 · 줄거리 검색 · 방향키 이동 · 배지 통일", async () => {

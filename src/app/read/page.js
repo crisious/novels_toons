@@ -14,6 +14,7 @@ import {
   usePrefs,
 } from "@/lib/store";
 import { formatPublishAt, isEpisodeVisible, visibleEpisodes } from "@/lib/schedule.mjs";
+import { isSceneBreak } from "@/lib/scene.mjs";
 import { BASE_PATH } from "@/lib/base";
 import ToonImage from "@/components/ToonImage";
 import AdultGate, { useAdultAccess } from "@/components/AdultGate";
@@ -571,8 +572,8 @@ export default function ReadPage() {
             style={{ fontSize: `${size}px`, lineHeight: lineHeightValue }}
           >
             {paragraphs.map((p, i) =>
-              typeof p === "object" ? (
-                <div key={i} className="my-10 text-center text-muted-foreground tracking-[0.5em]">
+              isSceneBreak(p) ? (
+                <div key={i} role="separator" aria-label="장면 전환" className="my-10 text-center text-muted-foreground tracking-[0.5em]">
                   * * *
                 </div>
               ) : (
@@ -641,7 +642,7 @@ export default function ReadPage() {
               href={novelHref(novel)}
               className="p-5 rounded-xl border border-dashed border-border text-right text-muted-foreground hover:border-primary transition"
             >
-              <span className="block text-xs mb-1">{novel.completed ? "완결 화예요" : "마지막 회차예요"}</span>
+              <span className="block text-xs mb-1">{novel.completed ? "완결 화예요" : "연재 중인 최신 화예요"}</span>
               <span className="block font-bold">회차 목록으로</span>
             </Link>
           )}
