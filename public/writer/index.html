@@ -7,8 +7,72 @@
     <style>
         html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #ffffff; }
         canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
-        #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-                   font-family: sans-serif; color: #71717a; font-size: 15px; }
+        #loading {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(6px);
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            color: #18181b;
+            transition: opacity 0.25s ease;
+        }
+        #loading.fade-out { opacity: 0; pointer-events: none; }
+        .loading-card {
+            width: 100%;
+            max-width: 380px;
+            border-radius: 18px;
+            border: 1px solid #e4e4e7;
+            background: #ffffff;
+            padding: 28px 24px;
+            box-shadow: 0 18px 45px rgba(24, 24, 27, 0.08);
+            text-align: center;
+        }
+        .loading-spinner {
+            width: 36px;
+            height: 36px;
+            margin: 0 auto 14px;
+            border-radius: 9999px;
+            border: 3px solid #ede9fe;
+            border-top-color: #7c3aed;
+            animation: spin 0.85s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+        .loading-sub { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #52525b; }
+        .loading-track {
+            margin-top: 16px;
+            height: 7px;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 9999px;
+            background: #f4f4f5;
+        }
+        .loading-fill {
+            height: 100%;
+            width: 8%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #8b5cf6, #6d28d9);
+            transition: width 0.2s ease;
+        }
+        .loading-meta { margin: 10px 0 0; font-size: 12px; color: #71717a; }
+        .loading-retry {
+            display: none;
+            margin: 14px auto 0;
+            border: 0;
+            border-radius: 9999px;
+            background: #18181b;
+            color: #ffffff;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .loading-retry.visible { display: inline-block; }
         #sync-conflict-banner {
             display: none;
             position: fixed;
@@ -47,7 +111,20 @@
         <button id="sync-override-btn" type="button" data-testid="writer-sync-override">이 탭 내용 유지</button>
     </div>
     <canvas id="the_canvas_id"></canvas>
-    <div id="loading">나의 집필실을 불러오는 중…</div>
+    <div id="loading" data-testid="writer-loading" role="status" aria-live="polite">
+        <div class="loading-card">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <p class="loading-title">나의 집필실을 준비하는 중이에요</p>
+            <p class="loading-sub" id="loading-desc">
+                처음 실행 시 집필실 엔진(약 15MB)을 내려받아 브라우저에 캐시합니다. 다음 실행부터는 훨씬 빠르게 열려요.
+            </p>
+            <div class="loading-track" aria-hidden="true">
+                <div class="loading-fill" id="loading-fill"></div>
+            </div>
+            <p class="loading-meta" id="loading-meta">집필실 엔진 연결 중…</p>
+            <button type="button" class="loading-retry" id="loading-retry">다시 불러오기</button>
+        </div>
+    </div>
     <!-- 빌드된 웹 버전(pkg/)을 바로 불러온다. WASM 바이너리 수정 없이 JS 브리지로 탭 간 동시 저장 충돌을 방지한다. -->
     <script type="module">
         const SYNC_CHANNEL = "mn_writer_sync";
@@ -191,13 +268,75 @@
 
         import init from "./pkg/novel_like.js";
         const loading = document.getElementById("loading");
-        init("./pkg/novel_like_bg.wasm")
-            .then(() => { loading.remove(); })
-            .catch((e) => {
+        const loadingFill = document.getElementById("loading-fill");
+        const loadingMeta = document.getElementById("loading-meta");
+        const loadingRetry = document.getElementById("loading-retry");
+
+        loadingRetry?.addEventListener("click", () => window.location.reload());
+
+        const formatMb = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+        async function loadWasmWithProgress(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const total = Number(res.headers.get("content-length")) || 0;
+            if (!res.body || typeof res.body.getReader !== "function") {
+                if (loadingMeta) loadingMeta.textContent = "집필실 엔진 초기화 중…";
+                if (loadingFill) loadingFill.style.width = "85%";
+                return new Uint8Array(await res.arrayBuffer());
+            }
+            const reader = res.body.getReader();
+            const chunks = [];
+            let received = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) {
+                    chunks.push(value);
+                    received += value.byteLength;
+                    if (total > 0) {
+                        const pct = Math.min(92, Math.max(8, Math.round((received / total) * 90)));
+                        if (loadingFill) loadingFill.style.width = `${pct}%`;
+                        if (loadingMeta) loadingMeta.textContent = `엔진 내려받는 중… ${formatMb(received)} / ${formatMb(total)} (${Math.min(100, Math.round((received / total) * 100))}%)`;
+                    } else if (loadingMeta) {
+                        loadingMeta.textContent = `엔진 내려받는 중… ${formatMb(received)}`;
+                    }
+                }
+            }
+            const merged = new Uint8Array(received);
+            let offset = 0;
+            for (const chunk of chunks) {
+                merged.set(chunk, offset);
+                offset += chunk.byteLength;
+            }
+            return merged;
+        }
+
+        function finishLoading() {
+            if (loadingFill) loadingFill.style.width = "100%";
+            if (loadingMeta) loadingMeta.textContent = "집필실 준비 완료!";
+            if (loading) {
+                loading.classList.add("fade-out");
+                window.requestAnimationFrame(() => {
+                    loading.remove();
+                });
+            }
+        }
+
+        (async () => {
+            try {
+                const wasmBytes = await loadWasmWithProgress("./pkg/novel_like_bg.wasm");
+                if (loadingFill) loadingFill.style.width = "95%";
+                if (loadingMeta) loadingMeta.textContent = "집필실 캔버스 초기화 중…";
+                await init({ module_or_path: wasmBytes });
+                window.requestAnimationFrame(finishLoading);
+            } catch (e) {
                 console.error(e);
-                loading.textContent = "불러오지 못했어요: " + e;
-            });
+                if (loadingMeta) loadingMeta.textContent = "집필실을 불러오지 못했어요: " + (e?.message || e);
+                if (loadingRetry) loadingRetry.classList.add("visible");
+            }
+        })();
     </script>
-    <a href="../studio/" title="연재 사이트의 작가 스튜디오로" style="position:fixed;left:8px;bottom:8px;z-index:10;font:600 12px/1 sans-serif;color:#fff;background:#8b5cf6;padding:7px 11px;border-radius:9999px;text-decoration:none;opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.2)">← 연재 스튜디오</a>
+    <a href="../studio/" title="연재 사이트의 작가 스튜디오로" style="position:fixed;left:8px;bottom:8px;z-index:25;font:600 12px/1 sans-serif;color:#fff;background:#8b5cf6;padding:7px 11px;border-radius:9999px;text-decoration:none;opacity:.9;box-shadow:0 2px 8px rgba(0,0,0,.2)">← 연재 스튜디오</a>
 </body>
 </html>

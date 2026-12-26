@@ -37,14 +37,14 @@ python scripts/gen_webtoon.py --letter-only     # 絵はそのまま吹き出し
 
 | 画面 | パス | 主な機能 |
 | --- | --- | --- |
-| トップ画面 | `/` | リアルタイム人気 TOP 10、ジャンル別おすすめ書棚、続きを読むクイック導線、19禁作品非表示フィルター、キーワード検索、ダークモード切替 |
+| トップ画面 | `/` | リアルタイム人気 TOP 10、全ジャンルフィルター（ミステリー・ライトノベル・ゲーム・スポーツ・代替歴史・短編を含む）、続きを読むクイック導線、19禁作品非表示フィルター、グローバル検索ショートカット（`⌘K`/`Ctrl+K`・`/`）・あらすじスニペット・矢印キー選択検索、ダークモード切替 |
 | マイ書庫 | `/library/` | 最近読んだ作品の続きを読む（個別・全件削除、保存拒否時の案内と `/policy/` リンク）、お気に入り一覧・解除、19禁非表示フィルター |
-| 作品詳細 | `/novel/…`、`/work/?id=…` | 表紙バナー、あらすじ、エピソード一覧、お気に入り、続きを読む、19禁成人向け閲覧確認ゲート |
-| ビューア | `/read/?n=…&e=…` | 小説は Nanum Myeongjo・Pretendard フォント切替と文字サイズ調整、ウェブトゥーンは縦スクロール表示、前後エピソード移動、19禁閲覧確認保護 |
+| 作品詳細 | `/novel/…`、`/work/?id=…` | 表紙バナー、あらすじ、エピソード一覧、お気に入り、続きを読む、19禁成人向け閲覧確認ゲート、作品別 OpenGraph・Twitter・Canonical SEO メタタグ |
+| ビューア | `/read/?n=…&e=…` | 上部読書進捗バー、話別スクロール位置の保存・復元、キーボード矢印（`←`/`→`）話移動、スライド目次ドロワー（`Esc` 閉じ）、フォント・文字サイズ・行間・本文幅・背景テーマ（標準／セピア／穏やかな夜間）調整、同一セッション重複閲覧数防止、ウェブトゥーン縦スクロール、19禁閲覧確認保護 |
 | 作家スタジオ | `/studio/` | 執筆室連携（タブ開放検知）、Markdown 変換、新規小説作成、エピソード管理（自動下書き・予約連載/即時公開・コマ説明編集）、ウェブトゥーン投稿、**ウェブトゥーンコンテスタジオ**（Wikipedia 素材調査・多話表編集・Canvas 吹き出し合成即時連載）、アカウント別隔離 AI 執筆エージェント（SSE ストリーミング・執筆室 Wiki 連携・Claude/Gemini/OpenAI 互換・モデル自由入力）、v2 JSON バックアップ、公開出版バンドル出力 |
 | スペルチェッカー | `/spell/` | 貼り付けた原稿の表記・分かち書きを即時校正（複合名詞・境界誤検出ガード付き） |
-| 執筆室 | `/writer/` | エピソード・設定 Wiki 統合型のウェブ執筆環境（`BroadcastChannel`・`storage`・ハートビートによるタブ間上書き防止ガード、[`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)） |
-| アカウント · ポリシー | `/login/`、`/policy/` | ペンネーム・パスワード確認・ポリシー同意を伴うアカウント作成、ソルト付き PBKDF2 ログイン、パスワード変更・アカウント削除、アカウント別作品管理、運営ポリシー案内および閲覧履歴の同意設定 |
+| 執筆室 | `/writer/` | エピソード・設定 Wiki 統合型のウェブ執筆環境（15MB WASM 初期読み込み進捗オーバーレイ、`BroadcastChannel`・`storage`・ハートビートによるタブ間上書き防止ガード、[`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)） |
+| アカウント · ポリシー · SEO | `/login/`、`/policy/`、`/robots.txt`、`/sitemap.xml` | ペンネーム・パスワード確認・ポリシー同意を伴うアカウント作成、ソルト付き PBKDF2 ログイン、パスワード変更・アカウント削除、アカウント別作品管理、運営ポリシー案内および閲覧履歴の同意設定、静的 `robots.txt`・`sitemap.xml` および 1 ページ単一 `<h1>` アクセシビリティ構造 |
 
 ## ローカルビルドとテスト
 
@@ -56,7 +56,7 @@ npm run dev        # ローカル開発サーバーを起動
 npm run lint       # ESLint 9 による静的チェック
 npm test           # Node 単体テストを実行（tests/*.test.mjs）
 npm run build      # out/ フォルダに静的サイトを生成（flatten-rsc.mjs を含む）
-npm run test:e2e   # 6 つの主要 E2E テストを一括実行（out/ 基準）
+npm run test:e2e   # 7 つの主要 E2E テストを一括実行（out/ 基準）
 npx serve out      # ローカル静的サーバーでプレビュー
 ```
 
@@ -78,13 +78,14 @@ npm run publish:import -- novels-toons-publish-bundle.json            # 静的�
 E2E テストは macOS・Linux・Windows の headless Chrome（CDP）で動作し、テスト内で静的サーバーとモック AI サーバーを自動起動・終了します。Chrome の実行パスを明示したい場合は `CHROME_PATH` 環境変数を指定してください。
 
 ```sh
-npm run test:e2e                               # 以下の 6 つの E2E を順次実行
+npm run test:e2e                               # 以下の 7 つの E2E を順次実行
 node scripts/e2e/studio-e2e.mjs local          # ログイン・連載・ウェブトゥーン・AI エージェント・バックアップ（out/ 基準）
 node scripts/e2e/studio-manage-e2e.mjs         # エピソード管理・ウェブトゥーンコマ編集・画像込みバックアップ
 node scripts/e2e/account-e2e.mjs               # アカウント作成・PBKDF2 ログイン・パスワード変更・削除・アカウント別作品
 node scripts/e2e/md-import-e2e.mjs             # MD 原稿 → 執筆室 JSON 変換・即時連載・再アップロード更新・執筆室へ送信
 node scripts/e2e/phase2-e2e.mjs                # 第 2 段階統合（タイトル編集・alt 保持・分離・出版バンドル・マイ書庫・19 禁ゲート）
 node scripts/e2e/phase3-e2e.mjs                # 第 3 段階統合（Canvas コンテ即時連載・予約公開・AI SSE/Wiki・執筆室衝突防止）
+node scripts/e2e/phase4-e2e.mjs                # 第 4 段階統合（ビューア進捗/目次/テーマ/矢印/重複閲覧防止・検索ショートカット/あらすじ・SEO・単一 h1）
 node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # 公開サイト向け
 ```
 
