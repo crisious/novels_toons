@@ -7,9 +7,12 @@ export const KEYS = {
   favorites: "mn_favorites",
   views: "mn_views",
   lastRead: "mn_last_read",
+  scrollPos: "mn_read_scroll",
   prefs: "mn_prefs",
   cookie: "mn_cookie_consent",
 };
+
+export const SESSION_VIEWS_KEY = "mn_session_views";
 
 export const EVT = "mn-store-change";
 export const EVT_ERR = "mn-store-error";
@@ -18,6 +21,15 @@ function storage() {
   if (typeof globalThis === "undefined") return null;
   try {
     return globalThis.window?.localStorage || globalThis.localStorage || null;
+  } catch {
+    return null;
+  }
+}
+
+function sessionStore() {
+  if (typeof globalThis === "undefined") return null;
+  try {
+    return globalThis.window?.sessionStorage || globalThis.sessionStorage || null;
   } catch {
     return null;
   }
@@ -117,10 +129,17 @@ export function getStorageConsent() {
   }
 }
 
-// 열람 기록(이어 읽기)과 조회수 초기화
+// 열람 기록(이어 읽기), 회차 스크롤 위치, 조회수 초기화
 export function clearReadingHistory() {
   removeKey(KEYS.views);
   removeKey(KEYS.lastRead);
+  removeKey(KEYS.scrollPos);
+  const ss = sessionStore();
+  if (ss) {
+    try {
+      ss.removeItem(SESSION_VIEWS_KEY);
+    } catch {}
+  }
 }
 
 // 동의 상태 변경: "declined"로 전환할 때 기존 열람 기록·조회수도 함께 정리한다.
@@ -155,6 +174,59 @@ export function countView(novelId) {
   const v = readJSON(KEYS.views, {});
   v[novelId] = (v[novelId] || 0) + 1;
   return writeJSON(KEYS.views, v);
+}
+
+// 동일 브라우저 세션 내 중복 조회수 증가 방지 (sessionStorage 기반)
+export function countViewOnce(targetId) {
+  if (!targetId || !isTrackingAllowed()) return false;
+  const key = String(targetId);
+  const ss = sessionStore();
+  let seen = null;
+  if (ss) {
+    try {
+      const raw = ss.getItem(SESSION_VIEWS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      seen = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      if (seen[key]) return false;
+    } catch {
+      seen = {};
+    }
+  }
+  const ok = countView(key);
+  if (ok && ss && seen) {
+    try {
+      seen[key] = 1;
+      ss.setItem(SESSION_VIEWS_KEY, JSON.stringify(seen));
+    } catch {}
+  }
+  return ok;
+}
+
+const MAX_SCROLL_ENTRIES = 100;
+
+export function getReadScroll(novelId, episodeId) {
+  if (!novelId || !episodeId || !isTrackingAllowed()) return 0;
+  const map = readJSON(KEYS.scrollPos, {});
+  const val = Number(map[`${novelId}:${episodeId}`]);
+  return Number.isFinite(val) && val > 0 ? val : 0;
+}
+
+export function setReadScroll(novelId, episodeId, y) {
+  if (!novelId || !episodeId || !isTrackingAllowed()) return false;
+  const pos = Math.max(0, Math.round(Number(y) || 0));
+  const map = readJSON(KEYS.scrollPos, {});
+  const key = `${novelId}:${episodeId}`;
+  delete map[key];
+  if (pos > 0) {
+    map[key] = pos;
+    const keys = Object.keys(map);
+    if (keys.length > MAX_SCROLL_ENTRIES) {
+      for (const oldKey of keys.slice(0, keys.length - MAX_SCROLL_ENTRIES)) {
+        delete map[oldKey];
+      }
+    }
+  }
+  return writeJSON(KEYS.scrollPos, map);
 }
 
 export function setLastRead(novelId, episodeId) {

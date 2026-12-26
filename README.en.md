@@ -37,14 +37,14 @@ python scripts/gen_webtoon.py --letter-only     # Re-render speech bubbles/narra
 
 | Screen | Route | Key Features |
 | --- | --- | --- |
-| Home | `/` | Live Popular TOP 10, genre shelves, quick resume reading strip, 19+ hide filter, keyword search, dark mode toggle |
+| Home | `/` | Live Popular TOP 10, full genre filters (including Mystery, Light Novel, Game, Sports, Alternate History, Shorts), quick resume reading strip, 19+ hide filter, global search shortcuts (`⌘K`/`Ctrl+K`, `/`) with synopsis snippets and arrow-key navigation, dark mode toggle |
 | My Library | `/library/` | Continue reading history (single/all clear, consent-declined notice with `/policy/` link), favorites shelf & removal, 19+ hide filter |
-| Series Detail | `/novel/…`, `/work/?id=…` | Cover banner, synopsis, episode list, favorites, resume reading, 19+ adult verification gate |
-| Reader | `/read/?n=…&e=…` | Nanum Myeongjo / Pretendard font switch & font size controls for novels, vertical scrolling panels for webtoons, prev/next episode navigation, 19+ session verification gate |
+| Series Detail | `/novel/…`, `/work/?id=…` | Cover banner, synopsis, episode list, favorites, resume reading, 19+ adult verification gate, per-work OpenGraph/Twitter/canonical SEO metadata |
+| Reader | `/read/?n=…&e=…` | Top reading progress bar, per-episode scroll position save & restore, `←`/`→` keyboard episode navigation, slide-over episode TOC drawer (`Esc` to close), font/size/line-height/width/theme (Default/Sepia/Calm Night) customization, per-session view deduplication, vertical webtoon panels, 19+ verification gate |
 | Author Studio | `/studio/` | Writing Room sync (with open-tab detection), Markdown (`.md` / `.txt`) import, direct new web-novel creation, episode management (auto-saved drafts, unsaved-leave guard, scheduled release & instant publish toggle, panel alt text), webtoon upload, **Webtoon Storyboard Studio** (Wikipedia research, multi-episode table editor, Canvas bubble compositor & one-click publish), account-isolated AI Writing Agent (SSE streaming preview, Writing Room wiki injection, Claude/Gemini/OpenAI-compatible with custom model input), v2 JSON backup, publish bundle export |
 | Spell Checker | `/spell/` | Instant spelling and spacing correction with compound-noun and boundary false-positive guards |
-| Writing Room | `/writer/` | Integrated web writing workspace with cross-tab overwrite guard (`BroadcastChannel`, `storage`, heartbeat lock; see [`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)) |
-| Account · Policy | `/login/`, `/policy/` | Local account sign-up (pen name, password confirmation, policy agreement), salted PBKDF2 login, password change & account deletion, per-account work ownership, operating policy & reading-history consent controls |
+| Writing Room | `/writer/` | Integrated web writing workspace with progressive 15MB WASM loading overlay and cross-tab overwrite guard (`BroadcastChannel`, `storage`, heartbeat lock; see [`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)) |
+| Account · Policy · SEO | `/login/`, `/policy/`, `/robots.txt`, `/sitemap.xml` | Local account sign-up (pen name, password confirmation, policy agreement), salted PBKDF2 login, password change & account deletion, per-account work ownership, operating policy & reading-history consent controls, static `robots.txt` & `sitemap.xml`, single-`<h1>` accessibility structure |
 
 ## Local Build and Testing
 
@@ -56,7 +56,7 @@ npm run dev        # Start local development server
 npm run lint       # Run ESLint 9 checks
 npm test           # Run Node unit tests (tests/*.test.mjs)
 npm run build      # Generate static site in out/ (includes flatten-rsc.mjs)
-npm run test:e2e   # Run all 6 core E2E suites against out/
+npm run test:e2e   # Run all 7 core E2E suites against out/
 npx serve out      # Preview locally on a static server
 ```
 
@@ -78,13 +78,14 @@ npm run publish:import -- novels-toons-publish-bundle.json            # Apply st
 End-to-end tests run via headless Chrome (CDP) across macOS, Linux, and Windows, starting and closing local static and mock AI servers automatically. Set `CHROME_PATH` if your Chrome/Chromium binary is in a custom location.
 
 ```sh
-npm run test:e2e                               # Run all 6 E2E suites sequentially
+npm run test:e2e                               # Run all 7 E2E suites sequentially
 node scripts/e2e/studio-e2e.mjs local          # Login, publishing, webtoon upload, AI agent, backup (using out/)
 node scripts/e2e/studio-manage-e2e.mjs         # Episode management, webtoon panel editing, image-inclusive backup
 node scripts/e2e/account-e2e.mjs               # Sign-up, PBKDF2 login, password change, deletion, per-account works
 node scripts/e2e/md-import-e2e.mjs             # Markdown import to Writing Room JSON, publish, update, send to Writing Room
 node scripts/e2e/phase2-e2e.mjs                # Phase 2 suite (title editing, alt preservation, isolation, publish bundle, library, 19+ gate)
 node scripts/e2e/phase3-e2e.mjs                # Phase 3 suite (Canvas storyboard publish, scheduled release, AI SSE/wiki, writer tab sync)
+node scripts/e2e/phase4-e2e.mjs                # Phase 4 suite (reader progress/TOC/themes/arrows/session views, search shortcuts/synopsis, SEO, single h1)
 node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # Against live site
 ```
 

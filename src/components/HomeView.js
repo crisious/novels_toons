@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Cover from "./Cover";
 import { useAllNovels, useLastRead, usePrefs, novelHref, readHref } from "@/lib/store";
+import { GENRES, TOP10_IDS } from "@/lib/novels";
 import { visibleEpisodes } from "@/lib/schedule.mjs";
 import { ArrowLeftIcon, ArrowRightIcon, BookIcon } from "./Icons";
 
@@ -14,25 +15,47 @@ export function shortViews(n) {
   return n.toLocaleString("en-US");
 }
 
+const PREFERRED_GENRE_ORDER = [
+  "판타지",
+  "로맨스판타지",
+  "현대판타지",
+  "무협",
+  "로맨스",
+  "미스터리",
+  "라이트노벨",
+  "게임",
+  "스포츠",
+  "대체역사",
+  "SF",
+];
+
+const GENRE_TABS = [
+  ...PREFERRED_GENRE_ORDER.filter((g) => GENRES.includes(g)),
+  ...GENRES.filter((g) => g !== "웹소설" && !PREFERRED_GENRE_ORDER.includes(g)),
+].map((g) => ({ id: g, label: g }));
+
 const TABS = [
   { id: "hot", label: "⚡ 지금핫한" },
   { id: "rank", label: "실시간 랭킹" },
   { id: "웹소설", label: "웹소설" },
   { id: "웹툰", label: "웹툰" },
-  { id: "판타지", label: "판타지" },
-  { id: "로맨스판타지", label: "로맨스판타지" },
-  { id: "현대판타지", label: "현대판타지" },
-  { id: "무협", label: "무협" },
-  { id: "로맨스", label: "로맨스" },
-  { id: "SF", label: "SF" },
+  ...GENRE_TABS,
   { id: "단편", label: "단편" },
 ];
+
+const TOP10_RANK = new Map(TOP10_IDS.map((id, idx) => [id, idx]));
+
+function isShortWork(n) {
+  return Boolean(n.genres?.includes("단편") || n.isShort || /단편|모음|메모|끄적/.test(n.title || ""));
+}
 
 function matches(n, tab) {
   if (tab === "웹툰") return n.kind === "웹툰";
   if (tab === "웹소설") return n.kind !== "웹툰";
-  if (tab === "단편") return /단편|모음|메모|끄적/.test(n.title);
-  return n.genres.includes(tab);
+  if (tab === "단편") return isShortWork(n);
+  if (tab === "판타지") return Boolean(n.genres?.includes("판타지") || n.genres?.includes("정통판타지"));
+  if (tab === "게임") return Boolean(n.genres?.includes("게임") || n.genres?.includes("게임회사"));
+  return Boolean(n.genres?.includes(tab));
 }
 
 // 왼쪽 위 작은 표시들 (연재 중·완결·새 작품·19금)
@@ -216,7 +239,32 @@ export default function HomeView() {
       })
       .filter(Boolean);
   }, [all, hideAdult]);
-  const byViews = useMemo(() => [...visibleAll].sort((a, b) => b.views - a.views), [visibleAll]);
+
+  const byViews = useMemo(
+    () =>
+      [...visibleAll].sort((a, b) => {
+        if (b.views !== a.views) return b.views - a.views;
+        const ra = TOP10_RANK.has(a.id) ? TOP10_RANK.get(a.id) : Number.MAX_SAFE_INTEGER;
+        const rb = TOP10_RANK.has(b.id) ? TOP10_RANK.get(b.id) : Number.MAX_SAFE_INTEGER;
+        return ra - rb;
+      }),
+    [visibleAll],
+  );
+
+  // TOP10_IDS 큐레이션 기반 웹소설 인기 TOP 10 (연재작과 시드 인기작 결합)
+  const curatedTopNovels = useMemo(() => {
+    const byId = new Map(visibleAll.map((n) => [n.id, n]));
+    const picked = TOP10_IDS.map((id) => byId.get(id)).filter(Boolean);
+    const seen = new Set(picked.map((n) => n.id));
+    const extras = byViews.filter((n) => n.kind !== "웹툰" && !seen.has(n.id));
+    return [...picked, ...extras].sort((a, b) => {
+      if (b.views !== a.views) return b.views - a.views;
+      const ra = TOP10_RANK.has(a.id) ? TOP10_RANK.get(a.id) : Number.MAX_SAFE_INTEGER;
+      const rb = TOP10_RANK.has(b.id) ? TOP10_RANK.get(b.id) : Number.MAX_SAFE_INTEGER;
+      return ra - rb;
+    });
+  }, [visibleAll, byViews]);
+
   const recentReads = useMemo(() => {
     const byId = new Map(visibleAll.map((n) => [n.id, n]));
     return Object.entries(lastRead || {})
@@ -234,19 +282,21 @@ export default function HomeView() {
     const hit = byViews.filter(f);
     return hit.length >= n ? hit.slice(0, n) : [...hit, ...byViews.filter((x) => !hit.includes(x))].slice(0, n);
   };
-  const novels = byViews.filter((n) => n.kind !== "웹툰");
   const filtered = tab === "hot" || tab === "rank" ? byViews : byViews.filter((n) => matches(n, tab));
 
   return (
     <main className="min-h-screen bg-background pb-20 text-foreground">
+      <h1 className="sr-only">Novels&amp;Toons - 직접 쓰고 연재하는 나만의 AI 소설·웹툰</h1>
       <div className="mx-auto max-w-[934px] px-4 md:px-0">
         <div className="flex items-center gap-2 py-1.5">
-          <ul className="-mx-4 flex flex-1 gap-1.5 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0">
+          <ul className="-mx-4 flex flex-1 gap-1.5 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0" data-testid="home-tabs">
             {TABS.map((t) => (
               <li key={t.id}>
                 <button
                   type="button"
                   onClick={() => setTab(t.id)}
+                  data-testid={`home-tab-${t.id}`}
+                  aria-pressed={tab === t.id}
                   className={`h-9 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors ${
                     tab === t.id ? "bg-foreground font-bold text-background" : "border border-border bg-background text-foreground hover:border-foreground/40"
                   }`}
@@ -329,10 +379,10 @@ export default function HomeView() {
             </ul>
             <Banner href="/studio/" title="작가 스튜디오" sub="집필실 원고를 불러와 한 번에 연재해요" tone="bg-[#131313]" icon="🖋️" />
 
-            <SectionHead title="웹소설 인기작" onMore={() => setTab("웹소설")} />
-            <CardRow items={novels.slice(0, 6)} ranked />
+            <SectionHead title="웹소설 인기 TOP 10" onMore={() => setTab("웹소설")} />
+            <CardRow items={curatedTopNovels.slice(0, 6)} ranked />
             <SectionHead title="추천 판타지 웹소설" onMore={() => setTab("판타지")} />
-            <CardRow items={pick((n) => n.genres.includes("판타지") || n.genres.includes("정통판타지"))} />
+            <CardRow items={pick((n) => matches(n, "판타지"))} />
             <Banner href="/spell/" title="맞춤법 검사기" sub="원고를 붙여 넣으면 틀린 표기와 띄어쓰기를 바로 고쳐 줘요" tone="bg-[#e13000]" icon="✏️" />
             <SectionHead title="추천 로맨스판타지" onMore={() => setTab("로맨스판타지")} />
             <CardRow items={pick((n) => n.genres.includes("로맨스판타지") || n.genres.includes("로맨스"))} />
@@ -347,7 +397,7 @@ export default function HomeView() {
             {filtered.length === 0 ? (
               <p className="py-20 text-center text-muted-foreground">아직 작품이 없어요.</p>
             ) : (
-              <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 md:grid-cols-6">
+              <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 md:grid-cols-6" data-testid="home-filtered-grid">
                 {filtered.map((n, i) => (
                   <li key={n.id}>
                     <TallCard novel={n} rank={tab === "rank" ? i + 1 : undefined} />

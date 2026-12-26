@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { SEED_NOVELS, seedById } from "./novels";
 import {
   KEYS,
+  SESSION_VIEWS_KEY,
   EVT,
   EVT_ERR,
   readJSON,
@@ -14,12 +15,16 @@ import {
   isTrackingAllowed,
   clearReadingHistory,
   countView,
+  countViewOnce,
+  getReadScroll,
+  setReadScroll,
   setLastRead,
   removeLastRead,
 } from "./storage-core.mjs";
 
 export {
   KEYS,
+  SESSION_VIEWS_KEY,
   EVT,
   EVT_ERR,
   readJSON,
@@ -30,6 +35,9 @@ export {
   isTrackingAllowed,
   clearReadingHistory,
   countView,
+  countViewOnce,
+  getReadScroll,
+  setReadScroll,
   setLastRead,
   removeLastRead,
 };
@@ -93,7 +101,15 @@ export function useStorageConsent() {
 
 const EMPTY_LIST = [];
 const EMPTY_OBJ = {};
-export const DEFAULT_PREFS = { showSamples: true, hideAdult: false };
+export const DEFAULT_PREFS = {
+  showSamples: true,
+  hideAdult: false,
+  fontSize: 18,
+  serif: true,
+  lineHeight: "normal",
+  readerWidth: "normal",
+  readerTheme: "default",
+};
 
 export function usePublished() {
   return useStored(KEYS.published, EMPTY_LIST);

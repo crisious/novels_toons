@@ -1,0 +1,376 @@
+// 4단계 기능 통합 E2E:
+// - 뷰어(/read/): 키보드 방향키 회차 이동, 상단 독서 진행률 바, 스크롤 위치 저장/복원, 회차 목차 드로어(Escape 닫기/점프),
+//   독서 맞춤 설정(테마/줄간격/본문 폭), 세션 중복 조회수 방지
+// - 홈/검색/배지: 전체 장르 필터(미스터리/게임 등) 및 단편 명시 속성, Cmd+K 및 `/` 검색 단축키, 줄거리 검색 스니펫,
+//   방향키+Enter 즉시 이동, Cover TypeBadges 집필실 배지 기준(draftId != null)
+// - SEO & 접근성: out/robots.txt, out/sitemap.xml(24개 시드 포함), 작품 상세 OG/Twitter/description/canonical,
+//   전 라우트 단일 <h1> 및 header h1 제거 확인
+// - 집필실(/writer/): 친절한 WASM 로딩 오버레이 및 자동 숨김 확인
+// 사용법: node scripts/e2e/phase4-e2e.mjs [사이트 주소]
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { launch } from "./cdp.mjs";
+import { OUT_DIR, ROOT_DIR } from "./helpers.mjs";
+import { serve } from "./serve.mjs";
+
+const SEED_NOVEL_ID = "4a64223d-7066-4226-ae8b-58f1dbd689fc";
+const SEED_EP1_ID = "4a64223d-ep1";
+const SEED_EP2_ID = "4a64223d-ep2";
+const SEED_EP3_ID = "4a64223d-ep3";
+const SITE_URL = "https://crisious.github.io/novels_toons";
+
+const results = [];
+const ok = (name, cond, extra = "") => {
+  results.push([cond ? "PASS" : "FAIL", name, extra]);
+  console.log(cond ? "PASS" : "FAIL", name, extra);
+};
+const step = async (name, fn) => {
+  try {
+    await fn();
+  } catch (e) {
+    ok(name, false, e?.message || String(e));
+  }
+};
+
+let srv = null;
+let b = null;
+let fatalError = null;
+
+try {
+  srv = process.argv[2] ? null : await serve(OUT_DIR);
+  const BASE = (process.argv[2] || srv.url).replace(/\/$/, "");
+  b = await launch();
+
+  const dispatchKey = (key, opts = {}) =>
+    b.evaluate(`(() => {
+      const target = document.activeElement || window;
+      const ev = new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true, ...${JSON.stringify(opts)} });
+      target.dispatchEvent(ev);
+      return true;
+    })()`);
+
+  await step("SEO 정적 파일(out/robots.txt · out/sitemap.xml) 및 HTTP 응답 검증", async () => {
+    const episodesMap = JSON.parse(readFileSync(join(ROOT_DIR, "src/lib/novels-episodes.json"), "utf8"));
+    const toons = JSON.parse(readFileSync(join(ROOT_DIR, "src/lib/toons.json"), "utf8"));
+    const allSeedIds = [...Object.keys(episodesMap), ...toons.map((t) => t.id)];
+
+    const robotsFile = join(OUT_DIR, "robots.txt");
+    const sitemapFile = join(OUT_DIR, "sitemap.xml");
+    ok("out/robots.txt 및 out/sitemap.xml 파일 존재", existsSync(robotsFile) && existsSync(sitemapFile));
+
+    const robotsRes = await fetch(`${BASE}/robots.txt`);
+    const robotsText = await robotsRes.text();
+    ok(
+      "robots.txt HTTP 200 및 정식 Sitemap URL 포함",
+      robotsRes.status === 200 && robotsText.includes(`Sitemap: ${SITE_URL}/sitemap.xml`),
+      `status=${robotsRes.status}`,
+    );
+
+    const sitemapRes = await fetch(`${BASE}/sitemap.xml`);
+    const sitemapText = await sitemapRes.text();
+    const allSeedIncluded = allSeedIds.every((id) => sitemapText.includes(`<loc>${SITE_URL}/novel/${id}/</loc>`));
+    const staticIncluded = ["/", "/library/", "/studio/", "/spell/", "/writer/", "/login/", "/policy/"].every((p) =>
+      sitemapText.includes(`<loc>${SITE_URL}${p}</loc>`),
+    );
+    ok(
+      "sitemap.xml HTTP 200 및 정적 경로 + 24개 시드 작품 URL 전부 포함",
+      sitemapRes.status === 200 && allSeedIds.length === 24 && allSeedIncluded && staticIncluded,
+      `seeds=${allSeedIds.length}`,
+    );
+  });
+
+  await step("작품 상세 OG/Twitter/Canonical/Description 메타 태그 및 전 라우트 단일 <h1> 검증", async () => {
+    await b.goto(`${BASE}/novel/${SEED_NOVEL_ID}/`);
+    await b.waitFor("document.querySelectorAll('h1').length === 1");
+    const meta = await b.evaluate(`(() => {
+      const get = (sel, attr = 'content') => document.querySelector(sel)?.getAttribute(attr) || '';
+      return {
+        description: get('meta[name="description"]'),
+        ogTitle: get('meta[property="og:title"]'),
+        ogDesc: get('meta[property="og:description"]'),
+        ogImage: get('meta[property="og:image"]'),
+        twitterCard: get('meta[name="twitter:card"]'),
+        canonical: get('link[rel="canonical"]', 'href'),
+      };
+    })()`);
+    ok(
+      "작품 상세 SEO 메타 태그(description · og:title · og:image · twitter · canonical)",
+      meta.description.includes("MOONLIT") &&
+        meta.ogTitle.includes("등불 배달부는 예언자를 자처하지 않았다") &&
+        meta.ogImage === `${SITE_URL}/covers/${SEED_NOVEL_ID}.jpg` &&
+        meta.twitterCard === "summary_large_image" &&
+        meta.canonical === `${SITE_URL}/novel/${SEED_NOVEL_ID}/`,
+      JSON.stringify(meta),
+    );
+
+    const routes = [
+      "/",
+      `/novel/${SEED_NOVEL_ID}/`,
+      `/read/?n=${SEED_NOVEL_ID}&e=${SEED_EP1_ID}`,
+      "/library/",
+      "/spell/",
+      "/login/",
+      "/policy/",
+      "/studio/",
+    ];
+    const h1Report = [];
+    for (const r of routes) {
+      await b.goto(`${BASE}${r}`);
+      await b.sleep(350);
+      const info = await b.evaluate(`({
+        route: ${JSON.stringify(r)},
+        totalH1: document.querySelectorAll('h1').length,
+        siteHeaderH1: document.querySelectorAll('body > header h1').length,
+      })`);
+      h1Report.push(info);
+    }
+    const allSingleH1 = h1Report.every((x) => x.totalH1 === 1 && x.siteHeaderH1 === 0);
+    ok("전 라우트 단일 <h1> 및 사이트 header h1 제거", allSingleH1, JSON.stringify(h1Report));
+  });
+
+  await step("뷰어(/read/) 독서 경험: 진행률 바 · 스크롤 복원 · 방향키 이동 · 목차 드로어 · 맞춤 설정 · 세션 중복 조회수 방지", async () => {
+    await b.goto(`${BASE}/`);
+    await b.evaluate("localStorage.clear(); sessionStorage.clear();");
+
+    await b.goto(`${BASE}/read/?n=${SEED_NOVEL_ID}&e=${SEED_EP1_ID}`);
+    await b.waitFor("!!document.querySelector('[data-testid=reader-progress]') && document.querySelectorAll('.reader-body p').length > 3", 10000);
+    await b.sleep(400);
+
+    // 1) 세션 중복 조회수 방지: 최초 1회 증가, 새로고침 시 유지
+    const viewsAfterFirst = await b.evaluate("JSON.parse(localStorage.getItem('mn_views') || '{}')");
+    await b.goto(`${BASE}/read/?n=${SEED_NOVEL_ID}&e=${SEED_EP1_ID}`);
+    await b.waitFor("document.querySelectorAll('.reader-body p').length > 3", 10000);
+    await b.sleep(400);
+    const viewsAfterReload = await b.evaluate("JSON.parse(localStorage.getItem('mn_views') || '{}')");
+    ok(
+      "동일 세션 새로고침 시 조회수 중복 증가 방지",
+      viewsAfterFirst[SEED_NOVEL_ID] === 1 &&
+        viewsAfterFirst[SEED_EP1_ID] === 1 &&
+        viewsAfterReload[SEED_NOVEL_ID] === 1 &&
+        viewsAfterReload[SEED_EP1_ID] === 1,
+      JSON.stringify({ first: viewsAfterFirst, reload: viewsAfterReload }),
+    );
+
+    // 2) 상단 독서 진행률 바 및 스크롤 위치 저장·복원
+    await b.evaluate("window.scrollTo(0, 650); window.dispatchEvent(new Event('scroll'));");
+    await b.sleep(450);
+    const progressVal = await b.evaluate("Number(document.querySelector('[data-testid=reader-progress]')?.getAttribute('aria-valuenow') || 0)");
+    const savedScroll = await b.evaluate(
+      `JSON.parse(localStorage.getItem('mn_read_scroll') || '{}')[${JSON.stringify(`${SEED_NOVEL_ID}:${SEED_EP1_ID}`)}] || 0`,
+    );
+    ok("독서 진행률 바 갱신 및 회차 스크롤 위치 저장", progressVal > 0 && savedScroll >= 500, `progress=${progressVal}, saved=${savedScroll}`);
+
+    // 새로고침 후 저장된 스크롤 위치로 복원
+    await b.goto(`${BASE}/read/?n=${SEED_NOVEL_ID}&e=${SEED_EP1_ID}`);
+    await b.waitFor("document.querySelectorAll('.reader-body p').length > 3", 10000);
+    await b.sleep(500);
+    const restoredY = await b.evaluate("Math.round(window.scrollY)");
+    ok("동일 회차 재진입 시 마지막 스크롤 위치 복원", restoredY >= 500, `restoredY=${restoredY}`);
+
+    // 3) 키보드 ArrowRight로 2화 이동 (이동 시 최상단 시작) -> ArrowLeft로 1화 복귀
+    await dispatchKey("ArrowRight");
+    await b.waitFor(`location.search.includes(${JSON.stringify(SEED_EP2_ID)})`, 5000);
+    await b.waitFor("document.querySelectorAll('.reader-body p').length > 3", 10000);
+    await b.sleep(400);
+    const yAfterNext = await b.evaluate("Math.round(window.scrollY)");
+    ok("ArrowRight 다음 화 이동 및 최상단 시작", yAfterNext <= 5, `scrollY=${yAfterNext}`);
+
+    await dispatchKey("ArrowLeft");
+    await b.waitFor(`location.search.includes(${JSON.stringify(SEED_EP1_ID)})`, 5000);
+    await b.sleep(300);
+    ok("ArrowLeft 이전 화 복귀", true);
+
+    // 4) 회차 목차 드로어 열기 -> 현재 회차 강조 -> Escape 닫기 -> 다시 열어 3화로 점프
+    await b.click("", "[data-testid=reader-toc-btn]");
+    await b.waitFor("!!document.querySelector('[data-testid=reader-toc-drawer]')");
+    const ep1Active = await b.evaluate(
+      "document.querySelector('[data-testid=toc-ep-1]')?.getAttribute('aria-current') === 'page'",
+    );
+    ok("목차 드로어 열기 및 현재 회차 강조", ep1Active);
+
+    await dispatchKey("Escape");
+    await b.waitFor("!document.querySelector('[data-testid=reader-toc-drawer]')");
+    ok("Escape 키로 목차 드로어 닫기", true);
+
+    await b.click("", "[data-testid=reader-toc-bottom-btn]");
+    await b.waitFor("!!document.querySelector('[data-testid=reader-toc-drawer]')");
+    await b.click("", "[data-testid=toc-ep-3]");
+    await b.waitFor(`location.search.includes(${JSON.stringify(SEED_EP3_ID)}) && !document.querySelector('[data-testid=reader-toc-drawer]')`, 5000);
+    ok("목차 드로어에서 원하는 회차(3화) 즉시 점프", true);
+
+    // 5) 독서 맞춤 설정(세피아/야간 테마, 줄간격, 본문 폭) 저장 및 DOM 반영
+    await b.click("", "[data-testid=reader-settings-btn]");
+    await b.waitFor("!!document.querySelector('[data-testid=reader-settings-panel]')");
+    await b.click("", "[data-testid=reader-theme-sepia]");
+    await b.click("", "[data-testid=reader-lh-relaxed]");
+    await b.click("", "[data-testid=reader-width-narrow]");
+    await b.sleep(250);
+    const readerAttrs = await b.evaluate(`(() => {
+      const m = document.querySelector('main');
+      const p = JSON.parse(localStorage.getItem('mn_prefs') || '{}');
+      return {
+        theme: m?.getAttribute('data-reader-theme'),
+        lh: m?.getAttribute('data-reader-line-height'),
+        width: m?.getAttribute('data-reader-width'),
+        prefs: p,
+      };
+    })()`);
+    ok(
+      "독서 맞춤 설정(세피아 테마 · 줄간격 · 본문 폭) 연동",
+      readerAttrs.theme === "sepia" &&
+        readerAttrs.lh === "relaxed" &&
+        readerAttrs.width === "narrow" &&
+        readerAttrs.prefs.readerTheme === "sepia",
+      JSON.stringify(readerAttrs),
+    );
+
+    await b.click("", "[data-testid=reader-theme-night]");
+    await b.sleep(150);
+    ok(
+      "차분한 야간 테마 전환",
+      (await b.evaluate("document.querySelector('main')?.getAttribute('data-reader-theme')")) === "night",
+    );
+  });
+
+  await step("홈 전체 장르 필터 · 단편 속성 · Cmd+K 및 `/` 검색 단축키 · 줄거리 검색 · 방향키 이동 · 배지 통일", async () => {
+    await b.goto(`${BASE}/`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-tabs]')");
+
+    // 1) 기존 누락 장르(미스터리·라이트노벨·게임·스포츠·대체역사) 탭 존재 및 필터링
+    const missingGenreTabs = await b.evaluate(`['미스터리','라이트노벨','게임','스포츠','대체역사'].every(g => !!document.querySelector('[data-testid="home-tab-' + g + '"]'))`);
+    ok("홈 전체 장르 탭(미스터리·라이트노벨·게임·스포츠·대체역사) 제공", missingGenreTabs);
+
+    await b.click("", "[data-testid='home-tab-미스터리']");
+    await b.waitFor("location.search.includes('%EB%AF%B8%EC%8A%A4%ED%84%B0%EB%A6%AC') || location.search.includes('미스터리')");
+    await b.sleep(300);
+    const mysteryText = await b.evaluate("document.querySelector('[data-testid=home-filtered-grid]')?.innerText || ''");
+    ok("미스터리 장르 필터 결과 표시", mysteryText.includes("야근 후 퇴마사는 생존 신호를 모은다"));
+
+    // 2) 단편 명시 속성(isShort / genres:["단편"]) 우선 지원 + TypeBadges 집필실 배지 조건(draftId != null)
+    await b.evaluate(`(() => {
+      const works = [
+        {
+          id: 'studio-direct-short',
+          source: 'writer',
+          draftId: null,
+          title: '새벽의 별자리',
+          author: '직접작가',
+          kind: '소설',
+          genres: ['단편'],
+          isShort: true,
+          views: 50,
+          hue: 2,
+          adult: false,
+          completed: false,
+          synopsis: '직접 스튜디오에서 만든 단편입니다.',
+          episodes: [{ id: 'sd-1', no: 1, title: '1화', paragraphs: ['내용'], views: 0, date: '12/26/2026' }],
+        },
+        {
+          id: 'writer-linked-work',
+          source: 'writer',
+          draftId: 808,
+          title: '집필실 연동 소설',
+          author: '집필작가',
+          kind: '소설',
+          genres: ['판타지'],
+          views: 60,
+          hue: 3,
+          adult: false,
+          completed: false,
+          synopsis: '집필실 초안에서 가져온 작품입니다.',
+          episodes: [{ id: 'wl-1', no: 1, title: '1화', paragraphs: ['내용'], views: 0, date: '12/26/2026' }],
+        },
+      ];
+      localStorage.setItem('mn_published_novels', JSON.stringify(works));
+      dispatchEvent(new CustomEvent('mn-store-change', { detail: 'mn_published_novels' }));
+    })()`);
+    await b.click("", "[data-testid='home-tab-단편']");
+    await b.sleep(350);
+    const shortGrid = await b.evaluate("document.querySelector('[data-testid=home-filtered-grid]')?.innerText || ''");
+    ok("단편 분류 명시 장르/속성 우선 지원", shortGrid.includes("새벽의 별자리"));
+
+    // 3) `/` 단축키로 검색 모달 열기 -> Escape 닫기 -> Cmd+K로 다시 열기
+    await b.evaluate("document.activeElement?.blur()");
+    await dispatchKey("/");
+    await b.waitFor("!!document.querySelector('[role=dialog][aria-label=\"작품 검색\"]')");
+    ok("`/` 단축키로 검색 모달 즉시 열기", true);
+
+    await dispatchKey("Escape");
+    await b.waitFor("!document.querySelector('[role=dialog][aria-label=\"작품 검색\"]')");
+
+    await dispatchKey("k", { metaKey: true });
+    await b.waitFor("!!document.querySelector('[role=dialog][aria-label=\"작품 검색\"]')");
+    ok("Cmd+K 단축키로 검색 모달 열기", true);
+
+    // 4) Cover TypeBadges 집필실 배지 기준(draftId != null) 확인
+    await b.fill("[role=dialog] input[placeholder*='작품 제목']", "새벽의 별자리");
+    await b.sleep(250);
+    const directHasWriterBadge = await b.evaluate(
+      "document.querySelector('[data-testid=search-result-item]')?.innerText.includes('집필실') || false",
+    );
+    await b.fill("[role=dialog] input[placeholder*='작품 제목']", "집필실 연동 소설");
+    await b.sleep(250);
+    const linkedHasWriterBadge = await b.evaluate(
+      "document.querySelector('[data-testid=search-result-item]')?.innerText.includes('집필실') || false",
+    );
+    ok(
+      "Cover TypeBadges 집필실 배지 조건(draftId != null) 통일",
+      directHasWriterBadge === false && linkedHasWriterBadge === true,
+      `direct=${directHasWriterBadge}, linked=${linkedHasWriterBadge}`,
+    );
+
+    // 5) 줄거리(synopsis) 검색 스니펫 + ArrowDown/ArrowUp + Enter 즉시 이동
+    await b.fill("[role=dialog] input[placeholder*='작품 제목']", "서당 도술");
+    await b.sleep(250);
+    const snippetText = await b.evaluate("document.querySelector('[data-testid=search-synopsis-snippet]')?.innerText || ''");
+    ok("줄거리(synopsis) 검색 및 매칭 스니펫 표시", snippetText.includes("서당 도술"), snippetText);
+
+    await b.fill("[role=dialog] input[placeholder*='작품 제목']", "판타지");
+    await b.sleep(250);
+    await dispatchKey("ArrowDown");
+    await b.sleep(150);
+    const secondHref = await b.evaluate(
+      "document.querySelectorAll('[data-testid=search-result-item]')[1]?.querySelector('a')?.getAttribute('href') || ''",
+    );
+    const secondActive = await b.evaluate(
+      "document.querySelectorAll('[data-testid=search-result-item]')[1]?.getAttribute('data-active') === 'true'",
+    );
+    await dispatchKey("Enter");
+    await b.waitFor("!document.querySelector('[role=dialog][aria-label=\"작품 검색\"]')", 5000);
+    await b.sleep(400);
+    const currentHref = await b.evaluate("location.pathname + location.search");
+    ok(
+      "검색 결과 ArrowDown 선택 및 Enter 즉시 이동",
+      secondActive && !!secondHref && currentHref.includes(secondHref.replace(/\/$/, "")),
+      `active=${secondActive}, target=${secondHref}, now=${currentHref}`,
+    );
+  });
+
+  await step("집필실(/writer/) WASM 로딩 오버레이 UX 및 초기화 후 자동 숨김", async () => {
+    const html = readFileSync(join(OUT_DIR, "writer/index.html"), "utf8");
+    ok(
+      "writer/index.html 로딩 오버레이 UI 및 writer-sync 브리지 유지",
+      html.includes('data-testid="writer-loading"') &&
+        html.includes("loading-fill") &&
+        html.includes('const SYNC_CHANNEL = "mn_writer_sync"'),
+    );
+
+    await b.goto(`${BASE}/writer/`);
+    await b.waitFor("!document.querySelector('#loading')", 15000);
+    const hasCanvas = await b.evaluate("!!document.querySelector('#the_canvas_id')");
+    ok("집필실 캔버스 준비 완료 후 로딩 오버레이 자동 숨김", hasCanvas);
+  });
+
+  console.log("console:", b.logs.filter((l) => !l.includes("deprecated")).slice(0, 15));
+} catch (err) {
+  fatalError = err;
+  console.error("FATAL:", err);
+} finally {
+  srv?.close();
+  if (b) await b.close();
+  const fails = results.filter((r) => r[0] === "FAIL");
+  console.log(`\n${results.length - fails.length}/${results.length} 통과`);
+  if (fatalError || fails.length > 0 || results.length === 0) {
+    process.exitCode = 1;
+  }
+}

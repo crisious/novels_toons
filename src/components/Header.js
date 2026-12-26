@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SearchIcon, PenIcon, LockIcon } from "./Icons";
 import ThemeToggle from "./ThemeToggle";
 import SearchModal from "./SearchModal";
@@ -18,12 +18,47 @@ const NAV = [
   { href: "/studio/", label: "작가 스튜디오" },
 ];
 
+function isEditableTarget(target) {
+  if (!target || typeof target !== "object") return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  return false;
+}
+
 // 큰 플랫폼식 머리말: 왼쪽 로고와 굵은 메뉴, 오른쪽 둥근 검색창과 아이콘
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [user] = useUser();
   const path = usePathname() || "/";
   const tab = useSearchParams()?.get("tab") || null;
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.defaultPrevented) return;
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((v) => !v);
+        return;
+      }
+      if (
+        e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !open &&
+        !isEditableTarget(e.target) &&
+        !isEditableTarget(document.activeElement) &&
+        !document.querySelector('[role="dialog"]')
+      ) {
+        e.preventDefault();
+        setOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   const isActive = (item) => {
     if (item.tab) return path === "/" && tab === item.tab;
     if (item.href === "/") return path === "/" && !["웹소설", "웹툰"].includes(tab);
@@ -33,12 +68,12 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 bg-background px-4 py-6 md:px-8">
         <div className="mx-auto flex max-w-[1154px] flex-wrap items-center gap-x-10 gap-y-3 md:h-12 md:flex-nowrap">
-          <h1 className="shrink-0 text-[22px] font-black tracking-[-0.04em]">
+          <div className="shrink-0 text-[22px] font-black tracking-[-0.04em]">
             <Link href="/" className="flex items-center gap-1.5">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-foreground text-[13px] font-black text-background">N</span>
               {SITE_NAME}
             </Link>
-          </h1>
+          </div>
           <nav className="order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto no-scrollbar px-4 md:order-none md:mx-0 md:w-auto md:px-0">
             <ul className="flex items-center gap-7 whitespace-nowrap md:gap-8">
               {NAV.map((item) => (
@@ -59,10 +94,15 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="hidden h-[34px] w-[200px] items-center justify-between rounded-full border border-border px-3 text-[13px] text-muted-foreground transition hover:border-foreground/40 md:flex"
+              data-testid="header-search-btn"
+              title="작품 검색 (⌘K 또는 /)"
+              className="hidden h-[34px] w-[236px] items-center justify-between gap-2 rounded-full border border-border px-3 text-[13px] text-muted-foreground transition hover:border-foreground/40 md:flex"
             >
-              제목, 작가를 입력하세요.
-              <SearchIcon size={16} className="text-foreground" />
+              <span className="truncate">제목, 작가를 입력하세요.</span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <kbd className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">⌘K</kbd>
+                <SearchIcon size={16} className="text-foreground" />
+              </span>
             </button>
             <button type="button" onClick={() => setOpen(true)} className="md:hidden" aria-label="검색">
               <SearchIcon size={22} />

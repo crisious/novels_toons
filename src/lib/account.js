@@ -2,7 +2,7 @@
 // 작가 계정: 서버 없이 이 브라우저에만 저장한다.
 // 비밀번호는 그대로 두지 않고, 계정마다 다른 소금값(salt)을 섞어 PBKDF2로 여러 번 돌린 값만 남긴다.
 // 예전 방식(소금 없는 SHA-256)으로 만든 계정은 로그인에 성공하는 순간 새 방식으로 바꿔 둔다.
-import { KEYS, readJSON, writeJSON } from "./store";
+import { KEYS, readJSON, writeJSON } from "./storage-core.mjs";
 
 const ITER = 120000;
 const enc = (s) => new TextEncoder().encode(s);

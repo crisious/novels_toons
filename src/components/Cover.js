@@ -82,7 +82,7 @@ export function TypeBadges({ novel }) {
           19금
         </span>
       )}
-      {novel.source === "writer" && (
+      {novel.draftId != null && (
         <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold shadow-sm bg-primary/15 text-primary">
           집필실
         </span>

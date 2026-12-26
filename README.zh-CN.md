@@ -37,14 +37,14 @@ python scripts/gen_webtoon.py --letter-only     # 保留原图，仅重新合成
 
 | 页面 | 路径 | 主要功能 |
 | --- | --- | --- |
-| 首页 | `/` | 实时人气 TOP 10、分题材推荐书架、最近阅读快捷继续阅读、隐藏 19+ 作品筛选、关键词搜索、深色模式切换 |
+| 首页 | `/` | 实时人气 TOP 10、全题材筛选（含悬疑、轻小说、游戏、体育、架空历史、短篇）、最近阅读快捷继续阅读、隐藏 19+ 作品筛选、全局搜索快捷键（`⌘K`/`Ctrl+K`、`/`）与简介匹配摘要及方向键跳转、深色模式切换 |
 | 我的书架 | `/library/` | 最近阅读记录继续阅读（单条/全部清除、拒绝存储同意时的提示与 `/policy/` 链接）、收藏作品列表与取消收藏、隐藏 19+ 筛选 |
-| 作品详情 | `/novel/…`、`/work/?id=…` | 封面横幅、简介、章节列表、收藏、继续阅读、19+ 成人内容确认门禁 |
-| 阅读器 | `/read/?n=…&e=…` | 小说支持 Nanum Myeongjo / Pretendard 字体切换与字号调节，网漫支持竖屏条漫连续浏览与上下话切换，19+ 会话确认保护 |
+| 作品详情 | `/novel/…`、`/work/?id=…` | 封面横幅、简介、章节列表、收藏、继续阅读、19+ 成人内容确认门禁、作品独立 OpenGraph/Twitter/Canonical SEO 元标签 |
+| 阅读器 | `/read/?n=…&e=…` | 顶部阅读进度条、分章节滚动位置保存与恢复、键盘方向键（`←`/`→`）切话、侧滑章节目录抽屉（`Esc` 关闭）、字体/字号/行距/正文宽度/背景主题（默认/护眼纸色/柔和夜间）定制、同会话防重复计数、竖屏条漫浏览、19+ 会话确认保护 |
 | 作者工作室 | `/studio/` | 写作室同步（检测已打开写作室标签页）、Markdown 转换连载、直接新建小说、章节管理（草稿暂存・预约发布/立即公开・分镜说明编辑）、网漫上传、**网漫分镜工作室**（维基百科素材检索・多话分镜表编辑・Canvas 气泡合成一键连载）、按账号隔离的 AI 写作代理（SSE 流式预览・写作室维基注入・Claude/Gemini/OpenAI 兼容与自定义模型输入）、v2 JSON 备份恢复、公开出版包导出 |
 | 拼写检查器 | `/spell/` | 对粘贴的文稿即时进行拼写与分词校对（含复合名词与边界防误报规则） |
-| 写作室 | `/writer/` | 集章节与设定维基于一体的网页写作环境（基于 `BroadcastChannel`、`storage` 与心跳锁的跨标签页防覆盖保护，详见 [`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)） |
-| 账号 · 政策 | `/login/`、`/policy/` | 含笔名、密码确认与政策同意的本地注册、加盐 PBKDF2 登录、修改密码与注销账号、按账号隔离作品管理、运营政策说明及阅读记录存储同意设置 |
+| 写作室 | `/writer/` | 集章节与设定维基于一体的网页写作环境（15MB WASM 首次加载进度遮罩、基于 `BroadcastChannel`、`storage` 与心跳锁的跨标签页防覆盖保护，详见 [`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)） |
+| 账号 · 政策 · SEO | `/login/`、`/policy/`、`/robots.txt`、`/sitemap.xml` | 含笔名、密码确认与政策同意的本地注册、加盐 PBKDF2 登录、修改密码与注销账号、按账号隔离作品管理、运营政策说明及阅读记录存储同意设置、静态 `robots.txt` 与 `sitemap.xml` 及每页单一 `<h1>` 无障碍结构 |
 
 ## 本地构建与测试
 
@@ -56,7 +56,7 @@ npm run dev        # 启动本地开发服务器
 npm run lint       # 运行 ESLint 9 静态代码检查
 npm test           # 运行 Node 单元测试（tests/*.test.mjs）
 npm run build      # 在 out/ 目录生成静态站点（含 flatten-rsc.mjs）
-npm run test:e2e   # 依次运行 6 项核心 E2E 测试（基于 out/）
+npm run test:e2e   # 依次运行 7 项核心 E2E 测试（基于 out/）
 npx serve out      # 使用本地静态服务器预览
 ```
 
@@ -78,13 +78,14 @@ npm run publish:import -- novels-toons-publish-bundle.json            # 正式�
 端到端测试基于 headless Chrome（CDP），兼容 macOS、Linux 与 Windows，并会在测试内部自动启停静态服务器与模拟 AI 服务器。如 Chrome 位于自定义路径，可通过 `CHROME_PATH` 环境变量指定。
 
 ```sh
-npm run test:e2e                               # 顺序运行以下 6 项 E2E 测试
+npm run test:e2e                               # 顺序运行以下 7 项 E2E 测试
 node scripts/e2e/studio-e2e.mjs local          # 登录・连载・网漫上传・AI 代理・备份（基于 out/）
 node scripts/e2e/studio-manage-e2e.mjs         # 章节管理・网漫分镜编辑・含图备份恢复
 node scripts/e2e/account-e2e.mjs               # 注册・PBKDF2 登录・改密・注销・账号作品隔离
 node scripts/e2e/md-import-e2e.mjs             # MD 文稿转写作室 JSON・直接连载・重传更新・发送到写作室
 node scripts/e2e/phase2-e2e.mjs                # 第 2 阶段集成（标题修改・alt 保留・隔离・出版包・书架・19+ 门禁）
 node scripts/e2e/phase3-e2e.mjs                # 第 3 阶段集成（Canvas 分镜连载・预约发布・AI 流式/维基・写作室冲突防护）
+node scripts/e2e/phase4-e2e.mjs                # 第 4 阶段集成（阅读器进度/目录/主题/方向键/防重计数・搜索快捷键/简介・SEO・单一 h1）
 node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # 针对线上站点运行
 ```
 

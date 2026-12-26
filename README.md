@@ -37,14 +37,14 @@ python scripts/gen_webtoon.py --letter-only     # 그림은 두고 말풍선만 
 
 | 화면 | 경로 | 주요 기능 |
 | --- | --- | --- |
-| 첫 화면 | `/` | 실시간 인기 TOP 10, 장르별 추천 서가, 최근 읽던 작품 이어 읽기, 19금 작품 숨기기 필터, 키워드 검색, 다크 모드 전환 |
+| 첫 화면 | `/` | 실시간 인기 TOP 10, 전체 장르 필터(미스터리·라이트노벨·게임·스포츠·대체역사·단편 포함), 최근 읽던 작품 이어 읽기, 19금 작품 숨기기 필터, 전역 단축키(`⌘K`/`Ctrl+K`, `/`)·줄거리 스니펫·방향키 이동 검색, 다크 모드 전환 |
 | 내 서재 | `/library/` | 최근 읽은 작품 이어 읽기(개별·전체 기록 지우기, 저장 동의 거부 시 안내), 즐겨찾기 목록·해제, 19금 작품 숨기기 필터 |
-| 작품 상세 | `/novel/…`, `/work/?id=…` | 표지 배너, 줄거리, 회차 목록, 즐겨찾기, 이어 읽기, 19금 성인 콘텐츠 열람 확인 게이트 |
-| 뷰어 | `/read/?n=…&e=…` | 소설은 나눔명조·프리텐다드 글꼴 전환과 글자 크기 조절, 웹툰은 세로로 이어지는 컷, 이전·다음 화 이동, 19금 열람 확인 보호 |
+| 작품 상세 | `/novel/…`, `/work/?id=…` | 표지 배너, 줄거리, 회차 목록, 즐겨찾기, 이어 읽기, 19금 성인 콘텐츠 열람 확인 게이트, 작품별 OpenGraph·Twitter·Canonical SEO 메타 태그 |
+| 뷰어 | `/read/?n=…&e=…` | 상단 독서 진행률 바, 회차별 마지막 스크롤 위치 저장·복원, 키보드 방향키(`←`/`→`) 회차 이동, 슬라이드 회차 목차 드로어(`Esc` 닫기), 명조·고딕·글자 크기·줄간격·본문 폭·배경 테마(기본/세피아/차분한 야간) 맞춤 설정, 세션 중복 조회수 방지, 웹툰 세로 컷, 19금 열람 확인 보호 |
 | 작가 스튜디오 | `/studio/` | 집필실 원고 연동(열린 집필실 탭 감지), Markdown(`.md`·`.txt`) 변환·연재, 새 웹소설 시작, 회차 관리(임시 초안·이탈 보호·예약 연재/즉시 공개 전환·웹툰 컷 설명 편집), 웹툰 올리기, **웹툰 콘티 스튜디오**(위키백과 소재 조사·다회차 콘티 표 편집·Canvas 말풍선 합성 바로 연재), 계정별 격리 AI 집필 에이전트(실시간 SSE 스트리밍·집필실 위키 자동 주입·Claude/Gemini/OpenAI 호환·모델 직접 입력), JSON 백업(v2)·복원, 정적 사이트 공개 출판 번들 내보내기 |
 | 맞춤법 검사기 | `/spell/` | 붙여 넣은 원고의 표기·띄어쓰기 즉시 교정(복합명사·경계 오탐 보정 포함) |
-| 집필실 | `/writer/` | 회차·설정 위키 통합 웹 집필 환경(`BroadcastChannel`·`storage`·하트비트 기반 탭 간 동시 저장 충돌 방지 가드, [아키텍처 문서](docs/writer-wasm-architecture.md)) |
-| 계정 · 정책 | `/login/`, `/policy/` | 필명·비밀번호 확인·정책 동의를 거치는 계정 만들기, 로그인(소금값을 섞은 PBKDF2 저장), 비밀번호 바꾸기·계정 지우기, 계정별 작품 관리, 운영 정책 안내 및 열람 기록 동의 설정 |
+| 집필실 | `/writer/` | 회차·설정 위키 통합 웹 집필 환경(15MB WASM 초기 로딩 진행 오버레이, `BroadcastChannel`·`storage`·하트비트 기반 탭 간 동시 저장 충돌 방지 가드, [아키텍처 문서](docs/writer-wasm-architecture.md)) |
+| 계정 · 정책 · SEO | `/login/`, `/policy/`, `/robots.txt`, `/sitemap.xml` | 필명·비밀번호 확인·정책 동의를 거치는 계정 만들기, 로그인(소금값을 섞은 PBKDF2 저장), 비밀번호 바꾸기·계정 지우기, 계정별 작품 관리, 운영 정책 안내 및 열람 기록 동의 설정, 정적 `robots.txt`·`sitemap.xml` 및 페이지당 단일 `<h1>` 접근성 구조 |
 
 ## 로컬 빌드 및 시험
 
@@ -56,7 +56,7 @@ npm run dev        # 로컬 개발 서버 실행
 npm run lint       # ESLint 9 정적 검사
 npm test           # Node 단위 테스트 실행 (tests/*.test.mjs)
 npm run build      # out/ 폴더에 정적 사이트 생성 (flatten-rsc.mjs 포함)
-npm run test:e2e   # 6개 핵심 E2E 테스트 일괄 실행 (out/ 기준)
+npm run test:e2e   # 7개 핵심 E2E 테스트 일괄 실행 (out/ 기준)
 npx serve out      # 로컬 정적 서버로 미리보기
 ```
 
@@ -78,13 +78,14 @@ npm run publish:import -- novels-toons-publish-bundle.json            # 정적 �
 작가 스튜디오 기능 시험은 headless Chrome(CDP)으로 macOS·Linux·Windows에서 동작하며, 가짜 AI 서버와 정적 서버를 시험 안에서 띄웠다가 닫습니다. 크롬 실행 파일 경로가 기본값과 다르면 `CHROME_PATH` 환경 변수로 지정할 수 있습니다.
 
 ```sh
-npm run test:e2e                               # 아래 6개 E2E를 순서대로 실행
+npm run test:e2e                               # 아래 7개 E2E를 순서대로 실행
 node scripts/e2e/studio-e2e.mjs local          # 로그인·연재·웹툰·AI 에이전트·백업 (out/ 폴더 기준)
 node scripts/e2e/studio-manage-e2e.mjs         # 회차 관리·웹툰 컷 편집·그림 포함 백업
 node scripts/e2e/account-e2e.mjs               # 계정 만들기·로그인·비밀번호 바꾸기·계정 지우기·계정별 작품
 node scripts/e2e/md-import-e2e.mjs             # MD 원고 → 집필실 JSON 변환·바로 연재·다시 올려 업데이트·집필실로 보내기
 node scripts/e2e/phase2-e2e.mjs                # 2단계 통합 (제목 수정·alt 보존·계정 격리·출판 번들·내 서재·19금 필터/게이트)
 node scripts/e2e/phase3-e2e.mjs                # 3단계 통합 (콘티 Canvas 바로 연재·예약 연재·AI 스트리밍/위키 연동·집필실 충돌 방지)
+node scripts/e2e/phase4-e2e.mjs                # 4단계 통합 (뷰어 진행률/목차/테마/방향키/중복조회 방지·검색 단축키/줄거리·SEO·단일 h1)
 node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # 배포된 사이트
 ```
 

@@ -3,12 +3,9 @@ import Header from "@/components/Header";
 import CookieBanner from "@/components/CookieBanner";
 import Footer from "@/components/Footer";
 import { Suspense } from "react";
+import { buildSiteMetadata } from "@/lib/seo.mjs";
 
-export const metadata = {
-  title: "Novels&Toons - 직접 쓰고 연재하는 나만의 AI 소설·웹툰",
-  description: "집필실에서 쓴 소설을 그대로 가져와 연재하는 나만의 AI 허용 웹소설·웹툰 사이트.",
-  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/favicon.ico` },
-};
+export const metadata = buildSiteMetadata(process.env.NEXT_PUBLIC_BASE_PATH || "");
 
 export const viewport = { width: "device-width", initialScale: 1 };
 
