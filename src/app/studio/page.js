@@ -167,7 +167,8 @@ function PublishedRow({ n, onChange, onRemove, onExportPublish, setToast }) {
             <p className="text-xs text-muted-foreground mt-1">
               {n.kind || "소설"} · {n.author} · {n.episodes.length}화
               {scheduledCount > 0 ? ` (예약 ${scheduledCount}화)` : ""}
-              {n.completed ? " 완결" : ""} · 조회 {(n.views || 0).toLocaleString("en-US")} · {n.updatedAt} 갱신
+              {n.completed ? " 완결" : ""}
+              {n.views > 0 ? ` · 조회 ${n.views.toLocaleString("en-US")}` : ""} · {n.updatedAt} 갱신
             </p>
           </div>
         </div>

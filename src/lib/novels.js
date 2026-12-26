@@ -81,8 +81,8 @@ for (const item of IMPORTED_NOVELS) {
   else OFFICIAL_WORKS.push(entry);
 }
 
-// 대표작 순서 (조회수가 같을 때의 순위. catalog.json에 적힌 순서를 따르고 비공개 작품은 뺀다)
-export const TOP10_IDS = CATALOG.filter((w) => w.published !== false)
+// 홈 추천 순서 (편집자가 catalog.json에 적은 순서. 순위가 아니며 비공개 작품은 뺀다)
+export const FEATURED_IDS = CATALOG.filter((w) => w.published !== false)
   .slice(0, 10)
   .map((w) => w.id);
 

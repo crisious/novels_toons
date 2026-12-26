@@ -260,6 +260,40 @@ try {
     const hiddenPages = HIDDEN_WORKS.filter((n) => existsSync(join(OUT_DIR, "novel", n.id)));
     ok("비공개 작품은 홈·정적 상세 경로에서 제외", HIDDEN_WORKS.every((n) => !homeText.includes(n.title)) && hiddenPages.length === 0);
 
+    // 근거 없는 순위 표시가 없고, 같은 작품 목록이 여러 줄로 반복되지 않으며, 조회수 0은 숨긴다
+    await b.evaluate("localStorage.removeItem('mn_views'); localStorage.removeItem('mn_last_read')");
+    await b.goto(`${BASE}/`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-recommended]')");
+    const rankWords = (await b.text()).match(/랭킹|TOP ?10|인기|지금 ?핫|순위|\bUP\b/g) || [];
+    ok("홈에 근거 없는 순위·인기 표시 없음", rankWords.length === 0, rankWords.join(", "));
+    const repeats = await b.evaluate(`(() => {
+      const seen = {};
+      for (const a of document.querySelectorAll('main ul a[href*="/novel/"]')) seen[a.getAttribute('href')] = (seen[a.getAttribute('href')] || 0) + 1;
+      return Object.values(seen);
+    })()`);
+    ok("홈 작품 줄에 같은 작품이 반복되지 않음", repeats.length === SEED_NOVELS.length && repeats.every((n) => n === 1), repeats.join(","));
+    await b.goto(`${BASE}/novel/${MYSTERY_NOVEL.id}/`);
+    ok("조회수가 0이면 상세·회차 목록에서 숨김", await b.evaluate("!!document.querySelector('h1') && !document.querySelector('[data-testid=novel-views], [data-testid=episode-views]')"));
+
+    // 내가 많이 읽은: 이 브라우저 기록만, 많이 읽은 순서로
+    await b.goto(`${BASE}/?tab=rank`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-empty-tab]')");
+    ok("많이 읽은 작품: 기록이 없으면 안내 표시", (await b.text()).includes("아직 읽은 기록이 없어요"));
+    const [less, more] = SEED_NOVELS;
+    await b.evaluate(`localStorage.setItem('mn_views', ${JSON.stringify(JSON.stringify({ [less.id]: 2, [more.id]: 5 }))})`);
+    await b.goto(`${BASE}/?tab=most-read`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-filtered-grid]')");
+    const mostRead = await b.evaluate("[...document.querySelectorAll('[data-testid=home-filtered-grid] li')].map((li) => li.innerText)");
+    ok(
+      "많이 읽은 작품: 이 브라우저 횟수 순으로 표시",
+      mostRead.length === 2 && mostRead[0].includes(more.title) && mostRead[0].includes("이 브라우저에서 5회") && mostRead[1].includes(less.title),
+      JSON.stringify(mostRead),
+    );
+    await b.goto(`${BASE}/novel/${more.id}/`);
+    await b.waitFor("!!document.querySelector('[data-testid=novel-views]')");
+    ok("조회수가 0보다 크면 상세에 표시", (await b.evaluate("document.querySelector('[data-testid=novel-views]').innerText")).includes("5회 조회"));
+    await b.goto(`${BASE}/`);
+
     // 2) 단편 명시 속성(isShort / genres:["단편"]) 우선 지원 + TypeBadges 집필실 배지 조건(draftId != null)
     await b.evaluate(`(() => {
       const works = [

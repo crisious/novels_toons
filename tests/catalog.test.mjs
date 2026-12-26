@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { GENRES, OFFICIAL_WORKS, SEED_NOVELS, TOP10_IDS, seedById } from "../src/lib/novels.js";
+import { GENRES, OFFICIAL_WORKS, SEED_NOVELS, FEATURED_IDS, seedById } from "../src/lib/novels.js";
 import { checkNovelBody, checkToonEpisode, findMetaPhrase, validateCatalog } from "../scripts/validate-catalog.mjs";
 import { syncNovelEpisodes } from "../scripts/sync-novel-episodes.mjs";
 
@@ -65,13 +65,13 @@ describe("official catalog", () => {
       assert.equal(work.views, 0);
       assert.ok(work.episodes.every((e) => e.views === 0), id);
     }
-    assert.ok(TOP10_IDS.every((id) => seedById(id)));
+    assert.ok(FEATURED_IDS.every((id) => seedById(id)));
   });
 
   it("hides unpublished works everywhere the public list is used, and keeps their data", () => {
     for (const w of OFFICIAL_WORKS) {
       assert.equal(!!seedById(w.id), w.published, w.id);
-      if (!w.published) assert.ok(!TOP10_IDS.includes(w.id));
+      if (!w.published) assert.ok(!FEATURED_IDS.includes(w.id));
       if (w.kind === "웹툰") assert.ok(w.episodes.length >= 10, w.id);
     }
   });
@@ -99,7 +99,7 @@ describe("validate-catalog", () => {
   it("passes a complete catalog in strict mode", () => {
     const f = fixture();
     try {
-      const { errors, pending } = validateCatalog({ ...f, top10: ["n1", "t1"] });
+      const { errors, pending } = validateCatalog({ ...f, featured: ["n1", "t1"] });
       assert.deepEqual([errors, pending], [[], []]);
     } finally {
       f.done();
@@ -113,8 +113,8 @@ describe("validate-catalog", () => {
       rmSync(join(f.rootDir, "public/toons/t1/ep03/02.jpg"));
       rmSync(join(f.rootDir, "public/novels/n1/4.json"));
       f.works[0].episodes[3].hasBody = false;
-      assert.equal(validateCatalog({ ...f, top10: [] }).errors.length, 3);
-      const relaxed = validateCatalog({ ...f, top10: [], allowPendingAssets: true });
+      assert.equal(validateCatalog({ ...f, featured: [] }).errors.length, 3);
+      const relaxed = validateCatalog({ ...f, featured: [], allowPendingAssets: true });
       assert.deepEqual([relaxed.errors.length, relaxed.pending.length], [0, 3]);
     } finally {
       f.done();
@@ -131,17 +131,17 @@ describe("validate-catalog", () => {
       mkdirSync(join(f.rootDir, "scripts/webtoons"), { recursive: true });
       const save = () => writeFileSync(join(f.rootDir, "scripts/webtoons/t1.json"), JSON.stringify(spec));
       save();
-      const clean = validateCatalog({ ...f, top10: ["n1"] });
+      const clean = validateCatalog({ ...f, featured: ["n1"] });
       assert.deepEqual(clean.errors, []);
       assert.ok(clean.warnings.some((w) => w.includes("60개")));
       spec.episodes[0].panels[0].scene = "{모르는이} waving";
       save();
       toon.episodes[1].alt.pop();
-      const errors = validateCatalog({ ...f, top10: ["n1"] }).errors.join("\n");
+      const errors = validateCatalog({ ...f, featured: ["n1"] }).errors.join("\n");
       assert.match(errors, /인물 시트에 없는 이름/);
       assert.match(errors, /수가 다름/);
       toon.published = true;
-      assert.ok(validateCatalog({ ...f, top10: [] }).errors.length > 60);
+      assert.ok(validateCatalog({ ...f, featured: [] }).errors.length > 60);
     } finally {
       f.done();
     }
@@ -153,7 +153,7 @@ describe("validate-catalog", () => {
       f.put("covers/n1.jpg", Buffer.alloc(10));
       f.put("novels/n1/2.json", JSON.stringify({ ...goodBody(2), summary: "제2화 전체 본문 집필 완료." }));
       f.works[1].episodes[4].no = 9;
-      const { errors } = validateCatalog({ ...f, top10: [], allowPendingAssets: true });
+      const { errors } = validateCatalog({ ...f, featured: [], allowPendingAssets: true });
       assert.ok(errors.some((e) => e.includes("너무 작음")));
       assert.ok(errors.some((e) => e.includes("summary에 작업 보고 문구")));
       assert.ok(errors.some((e) => e.includes("회차 번호가 이어지지 않음")));

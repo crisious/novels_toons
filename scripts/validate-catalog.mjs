@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GENRES, OFFICIAL_WORKS, TOP10_IDS } from "../src/lib/novels.js";
+import { GENRES, OFFICIAL_WORKS, FEATURED_IDS } from "../src/lib/novels.js";
 import { countParagraphChars } from "../src/lib/publish-bundle.mjs";
 
 const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -143,10 +143,10 @@ function readJson(path) {
 }
 
 /**
- * @param {{ works?: object[], rootDir?: string, allowPendingAssets?: boolean, top10?: string[] }} options
+ * @param {{ works?: object[], rootDir?: string, allowPendingAssets?: boolean, featured?: string[] }} options
  * @returns {{ errors: string[], pending: string[], warnings: string[], stats: object }}
  */
-export function validateCatalog({ works = OFFICIAL_WORKS, rootDir = DEFAULT_ROOT, allowPendingAssets = false, top10 = TOP10_IDS } = {}) {
+export function validateCatalog({ works = OFFICIAL_WORKS, rootDir = DEFAULT_ROOT, allowPendingAssets = false, featured = FEATURED_IDS } = {}) {
   const errors = [];
   const pending = [];
   const warnings = [];
@@ -186,7 +186,7 @@ export function validateCatalog({ works = OFFICIAL_WORKS, rootDir = DEFAULT_ROOT
   if (new Set(ids).size !== ids.length) errors.push("작품 id 중복");
   const publicIds = works.filter((w) => w.published !== false).map((w) => w.id);
   if (works.length && !publicIds.length) errors.push("공개 작품이 없음");
-  for (const id of top10) if (!publicIds.includes(id)) errors.push(`TOP10_IDS에 공개 중이 아닌 작품: ${id}`);
+  for (const id of featured) if (!publicIds.includes(id)) errors.push(`FEATURED_IDS에 공개 중이 아닌 작품: ${id}`);
 
   for (const work of works) {
     const fail = (msg) => errors.push(`[${work.id}] ${msg}`);

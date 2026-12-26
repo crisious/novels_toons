@@ -20,6 +20,7 @@ export default function NovelView({ novel }) {
 
   const fav = favs.includes(novel.id);
   const totalViews = (novel.views || 0) + (views[novel.id] || 0);
+  const epViews = (ep) => (ep.views || 0) + (views[ep.id] || 0);
   const eps = visibleEpisodes(novel, Date.now());
   const shownEps = desc ? [...eps].reverse() : eps;
   const last = lastRead[novel.id] && eps.find((e) => e.id === lastRead[novel.id]);
@@ -50,11 +51,15 @@ export default function NovelView({ novel }) {
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-white/80 md:justify-start">
               <p className="font-medium text-white">{novel.author}</p>
               <span className="opacity-50">·</span>
-              <span className="flex items-center gap-1">
-                <EyeIcon size={15} />
-                {totalViews.toLocaleString("en-US")}회 조회
-              </span>
-              <span className="opacity-50">·</span>
+              {totalViews > 0 && (
+                <>
+                  <span className="flex items-center gap-1" data-testid="novel-views">
+                    <EyeIcon size={15} />
+                    {totalViews.toLocaleString("en-US")}회 조회
+                  </span>
+                  <span className="opacity-50">·</span>
+                </>
+              )}
               <span>{novel.completed ? `총 ${eps.length}화 완결` : `${eps.length}화`}</span>
             </div>
             {genres.length > 0 && <p className="mt-1 text-xs text-white/60">{genres.slice(0, 4).join(" · ")}</p>}
@@ -140,10 +145,12 @@ export default function NovelView({ novel }) {
                     </div>
                     <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
                       {ep.charCount ? <span className="hidden sm:inline">약 {ep.charCount.toLocaleString("en-US")}자</span> : null}
-                      <span className="flex items-center gap-1">
-                        <EyeIcon size={13} />
-                        {(ep.views + (views[ep.id] || 0)).toLocaleString("en-US")}
-                      </span>
+                      {epViews(ep) > 0 && (
+                        <span className="flex items-center gap-1" data-testid="episode-views">
+                          <EyeIcon size={13} />
+                          {epViews(ep).toLocaleString("en-US")}
+                        </span>
+                      )}
                       <span className="hidden sm:inline">{ep.date}</span>
                     </div>
                   </Link>

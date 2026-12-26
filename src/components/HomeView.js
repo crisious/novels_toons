@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Cover from "./Cover";
-import { useAllNovels, useLastRead, usePrefs, novelHref, readHref } from "@/lib/store";
-import { GENRES, TOP10_IDS } from "@/lib/novels";
+import { useAllNovels, useLastRead, usePrefs, useViews, novelHref, readHref } from "@/lib/store";
+import { GENRES, FEATURED_IDS } from "@/lib/novels";
 import { visibleEpisodes } from "@/lib/schedule.mjs";
 import { ArrowLeftIcon, ArrowRightIcon, BookIcon } from "./Icons";
 
@@ -35,15 +35,15 @@ const GENRE_TABS = [
 ].map((g) => ({ id: g, label: g }));
 
 const TABS = [
-  { id: "hot", label: "⚡ 지금핫한" },
-  { id: "rank", label: "실시간 랭킹" },
+  { id: "home", label: "추천" },
+  { id: "most-read", label: "내가 많이 읽은" },
   { id: "웹소설", label: "웹소설" },
   { id: "웹툰", label: "웹툰" },
   ...GENRE_TABS,
   { id: "단편", label: "단편" },
 ];
 
-const TOP10_RANK = new Map(TOP10_IDS.map((id, idx) => [id, idx]));
+const FEATURED_ORDER = new Map(FEATURED_IDS.map((id, idx) => [id, idx]));
 
 function isShortWork(n) {
   return Boolean(n.genres?.includes("단편") || n.isShort || /단편|모음|메모|끄적/.test(n.title || ""));
@@ -58,9 +58,8 @@ function matches(n, tab) {
   return Boolean(n.genres?.includes(tab));
 }
 
-// 왼쪽 위 작은 표시들 (연재 중·완결·새 작품·19금)
-function Badges({ novel, rank }) {
-  const fresh = novel.source === "writer";
+// 왼쪽 위 작은 표시들 (연재 중·완결·이 브라우저에서 연재한 내 작품·19금)
+function Badges({ novel }) {
   return (
     <>
       <div className="pointer-events-none absolute left-1 top-1 flex gap-0.5">
@@ -69,8 +68,8 @@ function Badges({ novel, rank }) {
         ) : (
           <span className="rounded-full bg-black/80 px-1.5 py-px text-[10px] font-bold leading-[14px] text-[#ffd200]">◷ 연재</span>
         )}
-        {(fresh || (rank && rank <= 3)) && (
-          <span className="rounded-full bg-[#ff3b30] px-1.5 py-px text-[10px] font-bold leading-[14px] text-white">{fresh ? "NEW" : "UP"}</span>
+        {novel.source === "writer" && (
+          <span className="rounded-full bg-[#ff3b30] px-1.5 py-px text-[10px] font-bold leading-[14px] text-white">MY</span>
         )}
       </div>
       {novel.adult && (
@@ -81,20 +80,18 @@ function Badges({ novel, rank }) {
 }
 
 // 그림 위에 제목을 얹은 세로 카드 (152×274 비율)
-export function TallCard({ novel, rank, sub }) {
+export function TallCard({ novel, sub }) {
+  const note = sub ?? (novel.views > 0 ? shortViews(novel.views) : null);
   return (
     <Link href={novelHref(novel)} className="group relative block aspect-[152/274] overflow-hidden rounded-lg bg-muted">
       <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
         <Cover novel={novel} showTitle={false} />
       </div>
       <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-      <Badges novel={novel} rank={rank} />
+      <Badges novel={novel} />
       <div className="absolute inset-x-0 bottom-0 px-2 pb-2.5 text-center text-white">
         <p className="line-clamp-2 text-[15px] font-bold leading-5 break-keep [overflow-wrap:anywhere] md:text-base">{novel.title}</p>
-        <p className="mt-1 text-[10px] text-white/80">{sub ?? shortViews(novel.views)}</p>
-        {rank && (
-          <span className="mt-1.5 inline-flex min-w-7 items-center justify-center rounded-full bg-white px-2 text-[11px] font-bold leading-4 text-black">{rank}</span>
-        )}
+        {note && <p className="mt-1 text-[10px] text-white/80">{note}</p>}
       </div>
     </Link>
   );
@@ -132,12 +129,12 @@ function SectionHead({ title, onMore }) {
 }
 
 // 6열 줄 (휴대폰에서는 옆으로 넘기기)
-function CardRow({ items, ranked }) {
+function CardRow({ items }) {
   return (
     <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
-      {items.map((n, i) => (
+      {items.map((n) => (
         <li key={n.id} className="w-[38%] shrink-0 snap-start sm:w-[24%] md:w-auto">
-          <TallCard novel={n} rank={ranked ? i + 1 : undefined} />
+          <TallCard novel={n} />
         </li>
       ))}
     </ul>
@@ -154,25 +151,31 @@ function CategoryRow({ title, items, onMore }) {
   );
 }
 
-// 아직 작품이 없는 분류: 무엇을 할 수 있는지 함께 알려 준다
+// 보여 줄 작품이 없는 분류: 무엇을 할 수 있는지 함께 알려 준다
 function EmptyTab({ tab, onBrowse }) {
   const toon = tab === "웹툰";
+  const mostRead = tab === "most-read";
+  const [icon, title, body] = toon
+    ? ["🎨", "새 웹툰을 준비하고 있어요", "그림이 완성되는 대로 이곳에서 공개할게요. 스튜디오에서 직접 만들어 연재할 수도 있어요."]
+    : mostRead
+      ? ["📖", "아직 읽은 기록이 없어요", "작품을 읽으면 이 브라우저에서 많이 읽은 순서대로 모아 드려요."]
+      : ["📚", "이 분류의 작품을 준비하고 있어요", "그동안 다른 이야기를 먼저 만나 보세요."];
   return (
     <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center" data-testid="home-empty-tab">
-      <p className="text-3xl" aria-hidden="true">{toon ? "🎨" : "📚"}</p>
-      <p className="mt-3 text-base font-bold">{toon ? "새 웹툰을 준비하고 있어요" : "이 분류의 작품을 준비하고 있어요"}</p>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground break-keep">
-        {toon ? "그림이 완성되는 대로 이곳에서 공개할게요. 스튜디오에서 직접 만들어 연재할 수도 있어요." : "그동안 다른 이야기를 먼저 만나 보세요."}
-      </p>
+      <p className="text-3xl" aria-hidden="true">{icon}</p>
+      <p className="mt-3 text-base font-bold">{title}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground break-keep">{body}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         {tab !== "웹소설" && (
           <button type="button" onClick={onBrowse} className="h-10 rounded-full bg-foreground px-5 text-sm font-bold text-background">
             웹소설 보기
           </button>
         )}
-        <Link href="/studio/" className="flex h-10 items-center rounded-full border border-border px-5 text-sm font-bold hover:border-foreground/40">
-          {toon ? "웹툰 만들기" : "직접 연재하기"}
-        </Link>
+        {!mostRead && (
+          <Link href="/studio/" className="flex h-10 items-center rounded-full border border-border px-5 text-sm font-bold hover:border-foreground/40">
+            {toon ? "웹툰 만들기" : "직접 연재하기"}
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -255,10 +258,12 @@ export default function HomeView() {
   const { all } = useAllNovels();
   const [prefs, setPrefs] = usePrefs();
   const [lastRead] = useLastRead();
+  const [myViews] = useViews();
   const params = useSearchParams();
   const router = useRouter();
-  const tab = params.get("tab") || "hot";
-  const setTab = (id) => router.replace(id === "hot" ? "/" : `/?tab=${encodeURIComponent(id)}`, { scroll: false });
+  const requested = params.get("tab") || "home";
+  const tab = { hot: "home", rank: "most-read" }[requested] || requested; // 예전 주소도 열리게
+  const setTab = (id) => router.replace(id === "home" ? "/" : `/?tab=${encodeURIComponent(id)}`, { scroll: false });
   const hideAdult = !!prefs.hideAdult;
 
   const visibleAll = useMemo(() => {
@@ -274,30 +279,17 @@ export default function HomeView() {
       .filter(Boolean);
   }, [all, hideAdult]);
 
-  const byViews = useMemo(
-    () =>
-      [...visibleAll].sort((a, b) => {
-        if (b.views !== a.views) return b.views - a.views;
-        const ra = TOP10_RANK.has(a.id) ? TOP10_RANK.get(a.id) : Number.MAX_SAFE_INTEGER;
-        const rb = TOP10_RANK.has(b.id) ? TOP10_RANK.get(b.id) : Number.MAX_SAFE_INTEGER;
-        return ra - rb;
-      }),
-    [visibleAll],
-  );
+  // 편집자가 정한 순서(FEATURED_IDS)대로 놓고, 목록에 없는 작품은 그 뒤에 붙인다. 순위가 아니다.
+  const ordered = useMemo(() => {
+    const order = (n) => (FEATURED_ORDER.has(n.id) ? FEATURED_ORDER.get(n.id) : Number.MAX_SAFE_INTEGER);
+    return [...visibleAll].sort((a, b) => order(a) - order(b));
+  }, [visibleAll]);
 
-  // TOP10_IDS 큐레이션 기반 웹소설 인기 TOP 10 (내 연재작과 공식 연재작 결합)
-  const curatedTopNovels = useMemo(() => {
-    const byId = new Map(visibleAll.map((n) => [n.id, n]));
-    const picked = TOP10_IDS.map((id) => byId.get(id)).filter(Boolean);
-    const seen = new Set(picked.map((n) => n.id));
-    const extras = byViews.filter((n) => n.kind !== "웹툰" && !seen.has(n.id));
-    return [...picked, ...extras].sort((a, b) => {
-      if (b.views !== a.views) return b.views - a.views;
-      const ra = TOP10_RANK.has(a.id) ? TOP10_RANK.get(a.id) : Number.MAX_SAFE_INTEGER;
-      const rb = TOP10_RANK.has(b.id) ? TOP10_RANK.get(b.id) : Number.MAX_SAFE_INTEGER;
-      return ra - rb;
-    });
-  }, [visibleAll, byViews]);
+  // 이 브라우저에서 실제로 읽은 횟수로만 정렬한다 (작품에 저장된 조회수는 섞지 않는다)
+  const mostRead = useMemo(
+    () => ordered.filter((n) => myViews[n.id] > 0).sort((a, b) => myViews[b.id] - myViews[a.id]),
+    [ordered, myViews],
+  );
 
   const recentReads = useMemo(() => {
     const byId = new Map(visibleAll.map((n) => [n.id, n]));
@@ -312,16 +304,21 @@ export default function HomeView() {
       .filter(Boolean)
       .slice(0, 4);
   }, [lastRead, visibleAll]);
-  // 추천 줄에는 분류에 맞는 작품만 싣고, 맞는 작품이 없으면 줄을 통째로 숨긴다
-  const pick = (f, n = 6) => byViews.filter(f).slice(0, n);
-  const hasToons = byViews.some((n) => n.kind === "웹툰");
+  const recommended = ordered.slice(0, 12);
+  // 분류별 줄은 추천 작품 줄에 없는 작품이 하나라도 있을 때만 싣는다 (같은 작품이 줄마다 반복되지 않게)
+  const inRecommended = new Set(recommended.map((n) => n.id));
+  const pick = (f) => {
+    const items = ordered.filter(f).slice(0, 6);
+    return items.some((n) => !inRecommended.has(n.id)) ? items : [];
+  };
+  const hasToons = ordered.some((n) => n.kind === "웹툰");
   const rows = {
     fantasy: pick((n) => matches(n, "판타지")),
     romance: pick((n) => n.genres.includes("로맨스판타지") || n.genres.includes("로맨스")),
     modern: pick((n) => n.genres.includes("현대판타지")),
     extra: pick((n) => n.kind === "웹툰" || matches(n, "단편")),
   };
-  const filtered = tab === "hot" || tab === "rank" ? byViews : byViews.filter((n) => matches(n, tab));
+  const filtered = tab === "most-read" ? mostRead : ordered.filter((n) => matches(n, tab));
 
   return (
     <main className="min-h-screen bg-background pb-20 text-foreground">
@@ -395,7 +392,7 @@ export default function HomeView() {
           </section>
         )}
 
-        {tab === "hot" ? (
+        {tab === "home" ? (
           <>
             <Link href="/studio/" className="mt-8 mb-3 flex h-11 items-center justify-between rounded-lg bg-muted px-3 text-[13px] font-bold">
               <span>✍️ 집필실에서 쓴 이야기를 바로 연재해 보세요</span>
@@ -403,16 +400,11 @@ export default function HomeView() {
                 <ArrowRightIcon size={14} />
               </span>
             </Link>
-            <Hero items={byViews.slice(0, 6)} />
-            {byViews.length >= 12 && (
-              <div className="mt-1">
-                <CardRow items={byViews.slice(6, 12)} />
-              </div>
-            )}
+            <Hero items={ordered.slice(0, 4)} />
 
-            <SectionHead title="실시간 랭킹" onMore={() => setTab("rank")} />
-            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0">
-              {byViews.slice(0, 12).map((n) => (
+            <SectionHead title="추천 작품" onMore={() => setTab("웹소설")} />
+            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0" data-testid="home-recommended">
+              {recommended.map((n) => (
                 <li key={n.id}>
                   <SmallCard novel={n} />
                 </li>
@@ -420,8 +412,6 @@ export default function HomeView() {
             </ul>
             <Banner href="/studio/" title="작가 스튜디오" sub="집필실 원고를 불러와 한 번에 연재해요" tone="bg-[#131313]" icon="🖋️" />
 
-            <SectionHead title="웹소설 인기 TOP 10" onMore={() => setTab("웹소설")} />
-            <CardRow items={curatedTopNovels.slice(0, 6)} ranked />
             <CategoryRow title="추천 판타지 웹소설" items={rows.fantasy} onMore={() => setTab("판타지")} />
             <Banner href="/spell/" title="맞춤법 검사기" sub="원고를 붙여 넣으면 틀린 표기와 띄어쓰기를 바로 고쳐 줘요" tone="bg-[#e13000]" icon="✏️" />
             <CategoryRow title="추천 로맨스 · 로맨스판타지" items={rows.romance} onMore={() => setTab("로맨스")} />
@@ -434,14 +424,19 @@ export default function HomeView() {
           </>
         ) : (
           <>
-            <SectionHead title={tab === "rank" ? "실시간 랭킹" : `${TABS.find((t) => t.id === tab)?.label || tab} 작품`} />
+            <SectionHead title={tab === "most-read" ? "내가 많이 읽은 작품" : `${TABS.find((t) => t.id === tab)?.label || tab} 작품`} />
+            {tab === "most-read" && (
+              <p className="-mt-2 mb-3 px-1 text-xs text-muted-foreground break-keep">
+                이 브라우저에서 읽은 횟수가 많은 순서예요. 다른 독자의 기록은 들어 있지 않아요.
+              </p>
+            )}
             {filtered.length === 0 ? (
               <EmptyTab tab={tab} onBrowse={() => setTab("웹소설")} />
             ) : (
               <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 md:grid-cols-6" data-testid="home-filtered-grid">
-                {filtered.map((n, i) => (
+                {filtered.map((n) => (
                   <li key={n.id}>
-                    <TallCard novel={n} rank={tab === "rank" ? i + 1 : undefined} />
+                    <TallCard novel={n} sub={tab === "most-read" ? `이 브라우저에서 ${shortViews(myViews[n.id])}회` : undefined} />
                   </li>
                 ))}
               </ul>
