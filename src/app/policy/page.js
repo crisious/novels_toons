@@ -42,8 +42,13 @@ export default function PolicyPage() {
             <p className="leading-relaxed text-muted-foreground">
               <b className="text-foreground">외부 전송 예외 (AI 집필 에이전트):</b> 사용자가 작가 스튜디오의 AI 집필 에이전트에
               직접 API 키 또는 서버 주소를 입력하고 실행 버튼을 눌렀을 때에 한해, 입력한 줄거리·회차 문맥이 브라우저에서
-              사용자가 선택한 외부 LLM API(Anthropic, OpenAI 또는 사용자 지정 서버)로 직접 전송됩니다. API 키 역시 이 브라우저에만
+              사용자가 선택한 외부 LLM API(Anthropic, Google Gemini, OpenAI 또는 사용자 지정 서버)로 직접 전송됩니다. API 키 역시 이 브라우저에만
               저장되며 Novels&amp;Toons가 별도로 수집하지 않습니다.
+            </p>
+            <p className="leading-relaxed text-muted-foreground">
+              <b className="text-foreground">외부 전송 예외 (위키백과 소재 조사):</b> 사용자가 스튜디오에서 위키백과 소재 조사
+              검색 버튼을 직접 실행할 때만 입력한 검색어가 인증 정보 없이 한국어 위키백과 공개 API(
+              <code className="px-1.5 py-0.5 rounded bg-muted text-foreground text-xs">ko.wikipedia.org</code>)로 전송됩니다.
             </p>
             <ConsentControls />
           </section>

@@ -6,6 +6,7 @@ import ToonImage from "./ToonImage";
 import AdultGate, { useAdultAccess } from "./AdultGate";
 import { ArrowLeftIcon, EyeIcon, HeartIcon } from "./Icons";
 import { KEYS, useFavorites, useStored, useViews, readHref } from "@/lib/store";
+import { visibleEpisodes } from "@/lib/schedule.mjs";
 
 export default function NovelView({ novel }) {
   const [favs, setFavs] = useFavorites();
@@ -19,7 +20,7 @@ export default function NovelView({ novel }) {
 
   const fav = favs.includes(novel.id);
   const totalViews = (novel.views || 0) + (views[novel.id] || 0);
-  const eps = novel.episodes;
+  const eps = visibleEpisodes(novel, Date.now());
   const shownEps = desc ? [...eps].reverse() : eps;
   const last = lastRead[novel.id] && eps.find((e) => e.id === lastRead[novel.id]);
   const first = last || eps[0];

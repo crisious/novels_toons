@@ -12,6 +12,7 @@ import { checkNovel, countManuscriptIssues, fixNovel } from "@/lib/spell";
 import { NovelSpellPanel, SpellChecker } from "@/components/SpellPanel";
 import AgentPanel from "@/components/AgentPanel";
 import ToonUpload from "@/components/ToonUpload";
+import WebtoonStudio from "@/components/WebtoonStudio";
 import { blobToDataURL, dataURLToBlob, deleteImages, getImage, listImages, putImage } from "@/lib/imagestore";
 import EpisodeManager from "@/components/EpisodeManager";
 import AccountPanel from "@/components/AccountPanel";
@@ -19,6 +20,13 @@ import MdImportReport, { SAMPLE_MD } from "@/components/MdImport";
 import { addToWriterLibrary, parseMarkdownNovel } from "@/lib/markdown";
 import { listAccounts, setPenName, signOut } from "@/lib/account";
 import { buildPublishBundle, PUBLISH_BUNDLE_FILENAME } from "@/lib/publish-bundle.mjs";
+import { isEpisodeScheduled } from "@/lib/schedule.mjs";
+import {
+  WRITER_LOCK_KEY,
+  WRITER_SYNC_CHANNEL,
+  isWriterTabOpen,
+  notifyWriterLibraryChanged,
+} from "@/lib/writer-sync.mjs";
 
 function Card({ title, desc, children, right }) {
   return (
@@ -116,6 +124,7 @@ function PublishedRow({ n, onChange, onRemove, onExportPublish, setToast }) {
   const [titleDraft, setTitleDraft] = useState(n.title);
   const [titleError, setTitleError] = useState("");
   const spellCount = checkNovel(n).length;
+  const scheduledCount = (n.episodes || []).filter((e) => isEpisodeScheduled(e)).length;
 
   useEffect(() => {
     setTitleDraft(n.title);
@@ -156,7 +165,9 @@ function PublishedRow({ n, onChange, onRemove, onExportPublish, setToast }) {
           <div className="min-w-0">
             <p className="font-bold truncate">{n.title}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              {n.kind || "소설"} · {n.author} · {n.episodes.length}화{n.completed ? " 완결" : ""} · 조회 {(n.views || 0).toLocaleString("en-US")} · {n.updatedAt} 갱신
+              {n.kind || "소설"} · {n.author} · {n.episodes.length}화
+              {scheduledCount > 0 ? ` (예약 ${scheduledCount}화)` : ""}
+              {n.completed ? " 완결" : ""} · 조회 {(n.views || 0).toLocaleString("en-US")} · {n.updatedAt} 갱신
             </p>
           </div>
         </div>
@@ -329,16 +340,35 @@ export default function StudioPage() {
   const fileInput = useRef(null);
   const [withImages, setWithImages] = useState(true);
   const [newNovel, setNewNovel] = useState(null); // 사이트에서 바로 시작하는 새 웹소설 { title, genres, synopsis }
+  const [incomingBoard, setIncomingBoard] = useState(null); // AI 에이전트 → 콘티 스튜디오 전달용
+  const [writerTabOpen, setWriterTabOpen] = useState(false);
   const backupInput = useRef(null);
 
-  const reload = useCallback(() => setLibrary(readWriterLibrary() || []), []);
+  const reload = useCallback(() => {
+    setLibrary(readWriterLibrary() || []);
+    setWriterTabOpen(isWriterTabOpen());
+  }, []);
   useEffect(() => {
     reload();
-    const onStorage = (e) => e.key === "novel_like_library" && reload();
+    const onStorage = (e) => {
+      if (e.key === "novel_like_library" || e.key === WRITER_LOCK_KEY) reload();
+    };
     const onFocus = () => reload();
+    let ch = null;
+    if (typeof BroadcastChannel === "function") {
+      try {
+        ch = new BroadcastChannel(WRITER_SYNC_CHANNEL);
+        ch.addEventListener("message", (event) => {
+          if (event?.data?.type === "library-updated") reload();
+        });
+      } catch {}
+    }
+    const hbCheck = window.setInterval(() => setWriterTabOpen(isWriterTabOpen()), 5000);
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", onFocus);
     return () => {
+      window.clearInterval(hbCheck);
+      ch?.close?.();
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("focus", onFocus);
     };
@@ -573,6 +603,7 @@ export default function StudioPage() {
         } else {
           writeJSON(WRITER_LIBRARY_KEY, data.writerLibrary);
         }
+        notifyWriterLibraryChanged({ source: "studio", reason: "backup-restore" });
         restoredDrafts = data.writerLibrary.novels.length;
         reload();
       }
@@ -715,6 +746,15 @@ export default function StudioPage() {
             </div>
           }
         >
+          {writerTabOpen && (
+            <div
+              className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200"
+              data-testid="writer-open-notice"
+              role="status"
+            >
+              집필실 탭이 열려 있어요. 스튜디오에서 MD 원고를 보내거나 백업을 복원하면 열려 있는 집필실 탭의 자동 덮어쓰기를 막고 새로고침 안내를 띄워 드려요.
+            </div>
+          )}
           {draftList.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground space-y-2">
               <p>아직 집필실에 저장된 소설이 없어요.</p>
@@ -876,10 +916,23 @@ export default function StudioPage() {
         </Card>
 
         <Card
-          title="AI 집필 에이전트"
-          desc="작품 소개와 지난 회차를 읽고 다음 회차를 기획·집필·퇴고까지 알아서 써 줘요. 새 작품을 처음부터 시작할 수도 있어요."
+          title="웹툰 콘티 스튜디오"
+          desc="위키백과 소재 조사, 파이프(|) 대본·JSON 편집, 브라우저 Canvas 말풍선 합성으로 다운로드 없이 바로 연재하거나 예약 연재해요."
         >
-          <AgentPanel user={user} published={published} setToast={setToast} />
+          <WebtoonStudio
+            user={user}
+            published={published}
+            incomingBoard={incomingBoard}
+            onClearIncoming={() => setIncomingBoard(null)}
+            setToast={setToast}
+          />
+        </Card>
+
+        <Card
+          title="AI 집필 에이전트"
+          desc="작품 소개·지난 회차·집필실 위키를 읽고 실시간 스트리밍으로 다음 회차를 기획·집필·퇴고까지 써 줘요. Claude·Gemini·OpenAI 호환을 모두 지원해요."
+        >
+          <AgentPanel user={user} published={published} onStoryboardReady={setIncomingBoard} setToast={setToast} />
         </Card>
 
         <Card title="맞춤법 검사기" desc="회차 원고나 작가의 말을 붙여 넣으면 자주 틀리는 표기와 띄어쓰기를 찾아 고쳐 줘요.">

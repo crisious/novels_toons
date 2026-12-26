@@ -14,18 +14,18 @@ A personal web-novel and webtoon platform where you draft manuscripts in the bui
 
 1. **Draft manuscripts in the Writing Room (`/writer/`) or directly in Studio.** Manage chapters alongside a story wiki while your draft auto-saves to browser storage every 5 seconds. You can drag and drop desktop project exports (`.json`), or convert Markdown (`.md` / `.txt`) manuscripts into Writing Room JSON and publish immediately.
 2. **Manage episodes and polish drafts in the Author Studio (`/studio/`).** Review episode counts, character counts, drafting status, and spelling suggestions at a glance; create, edit, reorder, or unpublish episodes; and upload cover art cropped to a 2:3 vertical ratio. Works co-authored with AI can carry an "AI Co-authored" badge.
-3. **Draft chapters and webtoon storyboards with the AI Writing Agent.** Run a connection test against Claude (Anthropic) or any OpenAI-compatible endpoint (OpenAI, Ollama, LM Studio, etc.), then generate episodes through a 5-stage pipeline (**Plan → Draft → Revise → Spellcheck → Summarize**) with persistent local drafts or generate multi-episode webtoon storyboards.
-4. **Publish and update instantly.** Author comment blocks and memo episodes are automatically stripped and dividers are normalized to `* * *` across the home screen, series page, and reader. Updating an already-published chapter preserves its existing view count and publish date.
+3. **Draft chapters and webtoon storyboards with the AI Writing Agent.** Connect to Claude (Anthropic), Google Gemini, or any OpenAI-compatible endpoint (OpenAI, Ollama, LM Studio, etc.) using quick-select chips or custom model names, then run the 5-stage pipeline (**Plan → Draft → Revise → Spellcheck → Summarize**) with live SSE streaming previews (with automatic JSON fallback) and automatic Writing Room wiki context injection.
+4. **Publish immediately or schedule releases.** Author comment blocks and memo episodes are stripped and dividers normalized to `* * *`. Episodes support optional scheduled release timestamps (`publishAt`: immediate, 24-hour, or 7-day intervals), keeping future episodes hidden from reader pages while editable and instantly publishable in Studio.
 
 ### Built-in Korean Spell Checker
 
-Detects and fixes 60+ common Korean spelling and spacing mistakes using in-browser rule-based checks. Manuscript text is never sent to an external server, and context-dependent expressions are never altered automatically.
+Detects and fixes 60+ common Korean spelling and spacing mistakes using in-browser rule-based checks, including exception dictionaries and context guards preventing false positives on compound nouns (`물때`, `밀물때`, `썰물때`, `제때`, `한때`, etc.) and `구지` boundaries. Manuscript text is never sent to an external server.
 
 > 몇일 → **며칠** · 안되요 → **안 돼요** · 갈께요 → **갈게요** · 할수있다 → **할 수 있다** · 금새 → **금세** · 설겆이 → **설거지**
 
 ### Webtoon Creation & Publishing
 
-The 3 sample webtoons (10 episodes · 50 panels each) follow a pipeline of storyboard JSON → local ComfyUI panel generation → Korean speech bubble & narration lettering. The Studio's **AI Writing Agent** can draft these storyboard files, and finished panels can be published single-episode or by episode folders via **Upload Webtoon**. Uploaded panels are resized to 720px width and stored in browser `IndexedDB`, with the first panel automatically cropped into a cover.
+In the **Webtoon Storyboard Studio**, authors can research topics via Korean Wikipedia, generate AI storyboards, import pipe-delimited (`|`) scripts or `scripts/webtoons/*.json`, edit up to 10 episodes (2–12 panels each), and synthesize `720×960` JPEG panels with Korean speech bubbles and narration directly on browser Canvas for one-click immediate or scheduled publishing. The local ComfyUI script (`scripts/gen_webtoon.py`) supports `WEBTOON_FONT` and auto-detects macOS, Linux, and Windows Korean fonts.
 
 ```sh
 python scripts/gen_webtoon.py                   # Generate missing panels from scripts/webtoons/*.json
@@ -41,9 +41,9 @@ python scripts/gen_webtoon.py --letter-only     # Re-render speech bubbles/narra
 | My Library | `/library/` | Continue reading history (single/all clear, consent-declined notice with `/policy/` link), favorites shelf & removal, 19+ hide filter |
 | Series Detail | `/novel/…`, `/work/?id=…` | Cover banner, synopsis, episode list, favorites, resume reading, 19+ adult verification gate |
 | Reader | `/read/?n=…&e=…` | Nanum Myeongjo / Pretendard font switch & font size controls for novels, vertical scrolling panels for webtoons, prev/next episode navigation, 19+ session verification gate |
-| Author Studio | `/studio/` | Writing Room sync, Markdown (`.md` / `.txt`) import & publishing, direct new web-novel creation, episode management (auto-saved drafts, unsaved-leave guard, editable webtoon panel alt text), webtoon upload, account-isolated AI Writing Agent (API keys & drafts isolated per account), title/metadata/cover/completion editing, v2 JSON backup (includes Writing Room library, favorites, reading history & webtoon images), static publish bundle export |
-| Spell Checker | `/spell/` | Instant spelling and spacing correction for pasted drafts |
-| Writing Room | `/writer/` | Integrated web writing workspace for episodes and worldbuilding wiki |
+| Author Studio | `/studio/` | Writing Room sync (with open-tab detection), Markdown (`.md` / `.txt`) import, direct new web-novel creation, episode management (auto-saved drafts, unsaved-leave guard, scheduled release & instant publish toggle, panel alt text), webtoon upload, **Webtoon Storyboard Studio** (Wikipedia research, multi-episode table editor, Canvas bubble compositor & one-click publish), account-isolated AI Writing Agent (SSE streaming preview, Writing Room wiki injection, Claude/Gemini/OpenAI-compatible with custom model input), v2 JSON backup, publish bundle export |
+| Spell Checker | `/spell/` | Instant spelling and spacing correction with compound-noun and boundary false-positive guards |
+| Writing Room | `/writer/` | Integrated web writing workspace with cross-tab overwrite guard (`BroadcastChannel`, `storage`, heartbeat lock; see [`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)) |
 | Account · Policy | `/login/`, `/policy/` | Local account sign-up (pen name, password confirmation, policy agreement), salted PBKDF2 login, password change & account deletion, per-account work ownership, operating policy & reading-history consent controls |
 
 ## Local Build and Testing
@@ -56,7 +56,7 @@ npm run dev        # Start local development server
 npm run lint       # Run ESLint 9 checks
 npm test           # Run Node unit tests (tests/*.test.mjs)
 npm run build      # Generate static site in out/ (includes flatten-rsc.mjs)
-npm run test:e2e   # Run all 4 core E2E suites against out/
+npm run test:e2e   # Run all 6 core E2E suites against out/
 npx serve out      # Preview locally on a static server
 ```
 
@@ -78,11 +78,13 @@ npm run publish:import -- novels-toons-publish-bundle.json            # Apply st
 End-to-end tests run via headless Chrome (CDP) across macOS, Linux, and Windows, starting and closing local static and mock AI servers automatically. Set `CHROME_PATH` if your Chrome/Chromium binary is in a custom location.
 
 ```sh
-npm run test:e2e                               # Run all 4 E2E suites sequentially
+npm run test:e2e                               # Run all 6 E2E suites sequentially
 node scripts/e2e/studio-e2e.mjs local          # Login, publishing, webtoon upload, AI agent, backup (using out/)
 node scripts/e2e/studio-manage-e2e.mjs         # Episode management, webtoon panel editing, image-inclusive backup
 node scripts/e2e/account-e2e.mjs               # Sign-up, PBKDF2 login, password change, deletion, per-account works
 node scripts/e2e/md-import-e2e.mjs             # Markdown import to Writing Room JSON, publish, update, send to Writing Room
+node scripts/e2e/phase2-e2e.mjs                # Phase 2 suite (title editing, alt preservation, isolation, publish bundle, library, 19+ gate)
+node scripts/e2e/phase3-e2e.mjs                # Phase 3 suite (Canvas storyboard publish, scheduled release, AI SSE/wiki, writer tab sync)
 node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # Against live site
 ```
 

@@ -1,27 +1,147 @@
 // AI 집필 에이전트: 기획 → 집필 → 퇴고 → 맞춤법 → 요약을 차례로 돌려 회차 하나를 써 낸다.
 // 서버 없이 브라우저에서 작가 본인의 AI 키로 바로 부른다. 키는 이 브라우저에만 저장된다.
-import { fixAll } from "./spell";
+// 3단계: 실시간 SSE 스트리밍(JSON 자동 폴백), 집필실 위키 자동 주입, Google Gemini 프로바이더 및 모델 직접 입력 지원.
+import { fixAll } from "./spell.js";
 
 export const AGENT_KEY = "mn_agent_settings";
+export const WRITER_LIBRARY_KEY = "novel_like_library";
+export const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
 
 export const PROVIDERS = {
-  anthropic: { label: "Claude (Anthropic)", models: ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"], needsKey: true },
-  openai: { label: "OpenAI 호환 (OpenAI·Ollama·LM Studio 등)", models: [], needsKey: false },
+  anthropic: {
+    label: "Claude (Anthropic)",
+    models: ["claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"],
+    defaultModel: "claude-sonnet-4-6",
+    placeholder: "예: claude-sonnet-4-6, claude-opus-4-6",
+    needsKey: true,
+  },
+  gemini: {
+    label: "Google Gemini",
+    models: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"],
+    defaultModel: "gemini-2.5-flash",
+    placeholder: "예: gemini-2.5-flash, gemini-2.5-pro",
+    needsKey: true,
+  },
+  openai: {
+    label: "OpenAI 호환 (OpenAI·Ollama·LM Studio 등)",
+    models: ["gpt-4o-mini", "gpt-4.1-mini", "qwen2.5:14b"],
+    defaultModel: "",
+    placeholder: "예: gpt-4o-mini, qwen2.5:14b",
+    needsKey: false,
+  },
 };
 
 export const DEFAULT_SETTINGS = {
   provider: "anthropic",
   apiKey: "",
-  model: "claude-sonnet-5-5",
+  model: "claude-sonnet-4-6",
   baseUrl: "https://api.openai.com/v1",
   length: 4000,
 };
 
+// ── SSE 스트림 파싱 및 JSON 자동 폴백 ────────────────────────
+export function extractTextFromJson(provider, data) {
+  if (!data || typeof data !== "object") return "";
+  if (provider === "anthropic") {
+    return (data.content || [])
+      .filter((b) => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+  }
+  if (provider === "gemini") {
+    return (data.candidates || [])
+      .flatMap((c) => c?.content?.parts || [])
+      .map((p) => p?.text || "")
+      .join("");
+  }
+  return data.choices?.[0]?.message?.content || "";
+}
+
+export function extractDeltaFromSSEPayload(provider, payload) {
+  if (!payload || typeof payload !== "object") return "";
+  if (provider === "anthropic") {
+    if (payload.type === "content_block_delta" && payload.delta?.type === "text_delta") {
+      return payload.delta.text || "";
+    }
+    return "";
+  }
+  if (provider === "gemini") {
+    return (payload.candidates || [])
+      .flatMap((c) => c?.content?.parts || [])
+      .map((p) => p?.text || "")
+      .join("");
+  }
+  // OpenAI 호환
+  const choice = payload.choices?.[0];
+  if (typeof choice?.delta?.content === "string") return choice.delta.content;
+  if (typeof choice?.message?.content === "string") return choice.message.content;
+  return "";
+}
+
+/**
+ * HTTP 응답이 text/event-stream이면 SSE로 실시간 파싱하고,
+ * application/json 등 비스트리밍 응답이면 기존 JSON 파싱으로 자동 폴백한다.
+ */
+export async function readLLMResponse(res, provider, onToken) {
+  const ct = (res.headers?.get?.("content-type") || "").toLowerCase();
+  if (ct.includes("text/event-stream") && res.body && typeof res.body.getReader === "function") {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    let fullText = "";
+
+    const handleLine = (rawLine) => {
+      const line = rawLine.trim();
+      if (!line || !line.startsWith("data:")) return;
+      const dataStr = line.slice(5).trim();
+      if (!dataStr || dataStr === "[DONE]") return;
+      try {
+        const parsed = JSON.parse(dataStr);
+        const delta = extractDeltaFromSSEPayload(provider, parsed);
+        if (delta) {
+          fullText += delta;
+          if (typeof onToken === "function") onToken(delta, fullText);
+        }
+      } catch {}
+    };
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() || "";
+        for (const line of lines) handleLine(line);
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) {
+        for (const line of buffer.split(/\r?\n/)) handleLine(line);
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    return fullText;
+  }
+
+  // JSON 자동 폴백 (기존 mockai.mjs 및 스트리밍 미지원 로컬 서버 100% 호환)
+  const data = await res.json().catch(() => ({}));
+  const text = extractTextFromJson(provider, data);
+  if (typeof onToken === "function" && text) {
+    onToken(text, text);
+  }
+  return text;
+}
+
 // ── AI 부르기 ────────────────────────────────────────────────
-export async function callLLM(settings, system, user, { maxTokens = 8000, signal } = {}) {
+export async function callLLM(settings, system, user, { maxTokens = 8000, signal, onToken, fetchImpl = globalThis.fetch } = {}) {
+  const stream = typeof onToken === "function";
+
   if (settings.provider === "anthropic") {
     if (!settings.apiKey) throw new Error("Claude API 키를 넣어 주세요.");
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const model = (settings.model || DEFAULT_SETTINGS.model).trim();
+    if (!model) throw new Error("Claude 모델 이름을 넣어 주세요.");
+    const res = await fetchImpl("https://api.anthropic.com/v1/messages", {
       method: "POST",
       signal,
       headers: {
@@ -31,19 +151,56 @@ export async function callLLM(settings, system, user, { maxTokens = 8000, signal
         "anthropic-dangerous-direct-browser-access": "true",
       },
       body: JSON.stringify({
-        model: settings.model || DEFAULT_SETTINGS.model,
+        model,
         max_tokens: maxTokens,
+        stream,
         system,
         messages: [{ role: "user", content: user }],
       }),
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(`Claude 오류 (${res.status}): ${data?.error?.message || "응답을 읽지 못했어요"}`);
-    return (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(`Claude 오류 (${res.status}): ${data?.error?.message || "응답을 읽지 못했어요"}`);
+    }
+    return readLLMResponse(res, "anthropic", onToken);
   }
+
+  if (settings.provider === "gemini") {
+    if (!settings.apiKey) throw new Error("Gemini API 키를 넣어 주세요.");
+    const model = (settings.model || PROVIDERS.gemini.defaultModel).trim();
+    if (!model) throw new Error("Gemini 모델 이름을 넣어 주세요.");
+    const base = (
+      settings.baseUrl && /generativelanguage|localhost|127\.0\.0\.1/.test(settings.baseUrl)
+        ? settings.baseUrl
+        : GEMINI_BASE_URL
+    ).replace(/\/+$/, "");
+    const endpoint = stream
+      ? `${base}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`
+      : `${base}/models/${encodeURIComponent(model)}:generateContent`;
+    const res = await fetchImpl(endpoint, {
+      method: "POST",
+      signal,
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": settings.apiKey,
+      },
+      body: JSON.stringify({
+        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { maxOutputTokens: maxTokens },
+      }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(`Gemini 오류 (${res.status}): ${data?.error?.message || "응답을 읽지 못했어요"}`);
+    }
+    return readLLMResponse(res, "gemini", onToken);
+  }
+
   const base = (settings.baseUrl || DEFAULT_SETTINGS.baseUrl).replace(/\/+$/, "");
-  if (!settings.model) throw new Error("모델 이름을 넣어 주세요. (예: gpt-4o-mini, qwen2.5:14b)");
-  const res = await fetch(`${base}/chat/completions`, {
+  const model = (settings.model || "").trim();
+  if (!model) throw new Error("모델 이름을 넣어 주세요. (예: gpt-4o-mini, qwen2.5:14b)");
+  const res = await fetchImpl(`${base}/chat/completions`, {
     method: "POST",
     signal,
     headers: {
@@ -51,17 +208,81 @@ export async function callLLM(settings, system, user, { maxTokens = 8000, signal
       ...(settings.apiKey ? { authorization: `Bearer ${settings.apiKey}` } : {}),
     },
     body: JSON.stringify({
-      model: settings.model,
+      model,
       max_tokens: maxTokens,
+      ...(stream ? { stream: true } : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
       ],
     }),
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`AI 서버 오류 (${res.status}): ${data?.error?.message || "응답을 읽지 못했어요"}`);
-  return data.choices?.[0]?.message?.content || "";
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(`AI 서버 오류 (${res.status}): ${data?.error?.message || "응답을 읽지 못했어요"}`);
+  }
+  return readLLMResponse(res, "openai", onToken);
+}
+
+// ── 집필실 위키(novel_like_library → wiki) 자동 연동 ─────────
+function readRawWriterLibrary() {
+  if (typeof globalThis === "undefined") return null;
+  try {
+    const s = globalThis.window?.localStorage || globalThis.localStorage;
+    if (!s) return null;
+    const raw = s.getItem(WRITER_LIBRARY_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeWikiItem(item) {
+  if (!item || typeof item !== "object") return null;
+  const title = String(item.title ?? item.name ?? "").trim();
+  const category = String(item.category ?? item.kind ?? item.type ?? "").trim();
+  const content = String(item.content ?? item.body ?? item.description ?? item.text ?? "").trim();
+  const tags = Array.isArray(item.tags) ? item.tags.map((t) => String(t).trim()).filter(Boolean) : [];
+  if (!title && !content) return null;
+  return { title: title || "설정", category, content, tags };
+}
+
+/**
+ * novel_like_library에서 동일 작품(draftId 우선, 없으면 제목 일치)의 wiki 설정 항목을 찾는다.
+ */
+export function findWriterWikiEntries(novel, writerLibrary = null) {
+  if (!novel || typeof novel !== "object") return [];
+  const lib = writerLibrary ?? readRawWriterLibrary();
+  const novels = Array.isArray(lib?.novels) ? lib.novels : Array.isArray(lib) ? lib : [];
+  if (novels.length === 0) return [];
+
+  let matched = null;
+  if (novel.draftId != null) {
+    matched = novels.find((w) => w && String(w.id) === String(novel.draftId)) || null;
+  }
+  if (!matched && novel.title && String(novel.title).trim()) {
+    const targetTitle = String(novel.title).trim();
+    matched = novels.find((w) => w && String(w.title || "").trim() === targetTitle) || null;
+  }
+  if (!matched || !Array.isArray(matched.wiki)) return [];
+  return matched.wiki.map(normalizeWikiItem).filter(Boolean);
+}
+
+export function formatWikiContext(entries = [], { maxChars = 2400 } = {}) {
+  const lines = [];
+  let len = 0;
+  for (const raw of entries || []) {
+    const item = normalizeWikiItem(raw);
+    if (!item) continue;
+    const prefix = item.category ? `[${item.category}] ` : "";
+    const tagStr = item.tags.length > 0 ? ` (${item.tags.join(", ")})` : "";
+    const body = item.content ? `: ${item.content.replace(/\s+/g, " ")}` : "";
+    const line = `- ${prefix}${item.title}${tagStr}${body}`;
+    if (len + line.length + 1 > maxChars && lines.length > 0) break;
+    lines.push(line);
+    len += line.length + 1;
+  }
+  return lines.join("\n");
 }
 
 // ── 프롬프트 ────────────────────────────────────────────────
@@ -72,7 +293,7 @@ const WRITER_SYSTEM = `당신은 한국 웹소설 플랫폼에서 오래 연재�
 - 회차 끝은 다음 화가 궁금해지는 장면에서 끊습니다.
 - 앞 회차와 설정이 어긋나지 않게 합니다. 모르는 설정은 새로 만들되 기존 설정과 부딪치지 않게 합니다.`;
 
-function contextBlock(novel, recentCount = 2) {
+export function contextBlock(novel, recentCount = 2, { useWiki = true, wikiEntries = null, writerLibrary = null } = {}) {
   const eps = novel.episodes || [];
   const summaries = eps
     .map((e) => `${e.no}화 「${e.title}」: ${e.summary || textOf(e).slice(0, 160).replace(/\s+/g, " ")}`)
@@ -82,9 +303,12 @@ function contextBlock(novel, recentCount = 2) {
     .slice(-recentCount)
     .map((e) => `### ${e.no}화 「${e.title}」 (끝부분)\n${textOf(e).slice(-1800)}`)
     .join("\n\n");
+  const resolvedWiki = useWiki ? (Array.isArray(wikiEntries) ? wikiEntries : findWriterWikiEntries(novel, writerLibrary)) : [];
+  const wikiText = resolvedWiki.length > 0 ? formatWikiContext(resolvedWiki) : "";
+
   return `[작품] ${novel.title}
 [장르] ${(novel.genres || []).join(", ") || "미정"}
-[작품 소개] ${novel.synopsis || "(없음)"}
+[작품 소개] ${novel.synopsis || "(없음)"}${wikiText ? `\n\n[작품 설정·위키]\n${wikiText}` : ""}
 ${summaries ? `\n[지난 회차 요약]\n${summaries}` : "\n[지난 회차] 아직 없음 — 이번이 1화입니다."}
 ${recent ? `\n[최근 회차 원문]\n${recent}` : ""}`;
 }
@@ -119,10 +343,22 @@ function stripTitle(text) {
 
 // ── 에이전트 한 번 돌리기 (회차 하나) ─────────────────────────
 // onStep({ id, label, status: "run"|"done"|"error", detail })
-export async function writeEpisode({ settings, novel, direction = "", onStep = () => {}, signal }) {
+// onStream({ id, label, delta, text })
+export async function writeEpisode({
+  settings,
+  novel,
+  direction = "",
+  onStep = () => {},
+  onStream,
+  useWiki = true,
+  wikiEntries = null,
+  signal,
+}) {
   const length = Number(settings.length) || DEFAULT_SETTINGS.length;
   const no = (novel.episodes?.length || 0) + 1;
-  const ctx = contextBlock(novel);
+  const ctx = contextBlock(novel, 2, { useWiki, wikiEntries });
+  const makeOnToken = (id, label) => (typeof onStream === "function" ? (delta, text) => onStream({ id, label, delta, text }) : undefined);
+
   const step = async (id, label, fn) => {
     onStep({ id, label, status: "run" });
     try {
@@ -146,7 +382,7 @@ export async function writeEpisode({ settings, novel, direction = "", onStep = (
 
 ${no}화를 기획하세요. 아래 JSON 하나만 \`\`\`json 블록으로 답하세요.
 {"title": "회차 제목(15자 이내)", "beats": ["장면1", "장면2", "장면3", "장면4", "장면5"], "hook": "회차를 끊을 마지막 장면", "notes": "지켜야 할 설정·말투"}`,
-      { maxTokens: 1500, signal },
+      { maxTokens: 1500, signal, onToken: makeOnToken("plan", `${no}화 기획`) },
     );
     return pickJSON(raw);
   });
@@ -166,7 +402,7 @@ ${no}화를 기획하세요. 아래 JSON 하나만 \`\`\`json 블록으로 답�
 
 위 기획대로 ${no}화 본문을 공백 포함 약 ${length}자로 쓰세요.
 첫 줄에 "제목: ${plan.title}"을 쓰고, 빈 줄 뒤에 본문만 씁니다. 문단 사이는 빈 줄 하나로 띄웁니다. 해설·메모는 쓰지 마세요.`,
-      { maxTokens: Math.min(16000, Math.round(length * 2.2) + 1000), signal },
+      { maxTokens: Math.min(16000, Math.round(length * 2.2) + 1000), signal, onToken: makeOnToken("draft", `${no}화 집필`) },
     ),
   );
 
@@ -185,7 +421,7 @@ ${draft}
 - 늘어지는 설명, 반복 표현, 번역투, 상투적인 AI식 문장
 - 끝 장면이 다음 화를 기대하게 하는지
 분량은 비슷하게 유지하고, 첫 줄 "제목: ..." 형식을 지키세요. 고친 원고만 답하세요.`,
-      { maxTokens: Math.min(16000, Math.round(length * 2.2) + 1000), signal },
+      { maxTokens: Math.min(16000, Math.round(length * 2.2) + 1000), signal, onToken: makeOnToken("revise", "퇴고") },
     ),
   );
 
@@ -199,6 +435,7 @@ ${draft}
       await callLLM(settings, "주어진 웹소설 회차를 다음 회차 작가가 참고할 수 있게 2~3문장으로 요약합니다. 요약만 답하세요.", fixed.slice(0, 12000), {
         maxTokens: 400,
         signal,
+        onToken: makeOnToken("summary", "요약"),
       })
     ).trim(),
   );
@@ -220,18 +457,32 @@ ${draft}
 }
 
 // 새 작품의 작품 소개를 만들어 준다 (제목·장르·발상만 있을 때)
-export async function draftSynopsis({ settings, title, genres, premise, signal }) {
+export async function draftSynopsis({ settings, title, genres, premise, onStream, signal }) {
   const out = await callLLM(
     settings,
     WRITER_SYSTEM,
     `제목: ${title}\n장르: ${genres.join(", ") || "미정"}\n발상: ${premise || "(없음)"}\n\n이 웹소설의 작품 소개를 독자를 끌어들이는 문장으로 3~4문장 쓰세요. 소개만 답하세요.`,
-    { maxTokens: 600, signal },
+    {
+      maxTokens: 600,
+      signal,
+      onToken: typeof onStream === "function" ? (delta, text) => onStream({ id: "synopsis", label: "작품 소개 쓰기", delta, text }) : undefined,
+    },
   );
   return out.trim();
 }
 
-// ── 웹툰 콘티: 제작 도구(scripts/gen_webtoon.py)가 바로 읽는 JSON을 만든다 ──
-export async function writeStoryboard({ settings, title, genres = [], premise = "", episodes = 10, panels = 5, onStep = () => {}, signal }) {
+// ── 웹툰 콘티: 제작 도구(scripts/gen_webtoon.py) 및 콘티 스튜디오가 바로 읽는 JSON을 만든다 ──
+export async function writeStoryboard({
+  settings,
+  title,
+  genres = [],
+  premise = "",
+  episodes = 10,
+  panels = 5,
+  onStep = () => {},
+  onStream,
+  signal,
+}) {
   onStep({ id: "board-plan", label: "인물·화풍 정하기", status: "run" });
   const head = pickJSON(
     await callLLM(
@@ -243,7 +494,11 @@ export async function writeStoryboard({ settings, title, genres = [], premise = 
  "characters": {"인물이름": "영어 외모 묘사 (나이, 머리, 옷 — 매 컷 같은 모습이 나오도록 구체적으로)"},
  "cover": "영어 표지 장면 ({인물이름} 형태로 인물 표시)",
  "outline": ["1화 한 줄 요약", "... ${episodes}화까지"]}`,
-      { maxTokens: 3000, signal },
+      {
+        maxTokens: 3000,
+        signal,
+        onToken: typeof onStream === "function" ? (delta, text) => onStream({ id: "board-plan", label: "인물·화풍 정하기", delta, text }) : undefined,
+      },
     ),
   );
   onStep({ id: "board-plan", label: "인물·화풍 정하기", status: "done", detail: Object.keys(head.characters || {}).join(", ") });
@@ -266,12 +521,27 @@ export async function writeStoryboard({ settings, title, genres = [], premise = 
 \`\`\`json
 {"title": "회차 제목", "panels": [{"scene": "...", "say": [["이름", "대사"]], "narr": "..."}]}
 \`\`\``,
-        { maxTokens: 2500, signal },
+        {
+          maxTokens: 2500,
+          signal,
+          onToken: typeof onStream === "function" ? (delta, text) => onStream({ id: `board-${i}`, label, delta, text }) : undefined,
+        },
       ),
     );
     eps.push({ title: ep.title || `${i + 1}화`, panels: (ep.panels || []).slice(0, panels) });
     onStep({ id: `board-${i}`, label, status: "done", detail: ep.title });
   }
   const slug = `toon-${Date.now().toString(36)}`;
-  return { id: slug, title, author: "", genres, hue: Math.floor(Math.random() * 8), synopsis: head.synopsis, style: head.style, characters: head.characters, cover: head.cover, episodes: eps };
+  return {
+    id: slug,
+    title,
+    author: "",
+    genres,
+    hue: Math.floor(Math.random() * 8),
+    synopsis: head.synopsis,
+    style: head.style,
+    characters: head.characters,
+    cover: head.cover,
+    episodes: eps,
+  };
 }

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Cover, { TypeBadges } from "./Cover";
 import { ArrowRightIcon, BookIcon, HeartIcon, TrashIcon } from "./Icons";
 import { SEED_NOVELS } from "@/lib/novels";
+import { visibleEpisodes } from "@/lib/schedule.mjs";
 import {
   clearReadingHistory,
   novelHref,
@@ -29,14 +30,15 @@ export default function LibraryView() {
   const declined = consent === "declined";
   const hideAdult = !!prefs.hideAdult;
 
-  // 즐겨찾기·이어 읽기 대상은 예시 작품 숨김 설정과 무관하게 찾아준다
+  // 즐겨찾기·이어 읽기 대상은 예시 작품 숨김 설정과 무관하게 찾아준다 (단, 미래 예약 회차는 독자에게 숨긴다)
   const novelMap = useMemo(() => {
+    const now = Date.now();
     const map = new Map();
     for (const n of SEED_NOVELS) {
-      map.set(n.id, { ...n, views: (n.views || 0) + (views[n.id] || 0) });
+      map.set(n.id, { ...n, views: (n.views || 0) + (views[n.id] || 0), episodes: visibleEpisodes(n, now) });
     }
     for (const n of published) {
-      map.set(n.id, { ...n, views: (n.views || 0) + (views[n.id] || 0) });
+      map.set(n.id, { ...n, views: (n.views || 0) + (views[n.id] || 0), episodes: visibleEpisodes(n, now) });
     }
     return map;
   }, [published, views]);

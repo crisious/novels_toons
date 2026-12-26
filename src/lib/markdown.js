@@ -11,6 +11,7 @@
 // - <!-- 메모 --> 또는 %% 메모 %% → 독자에게 안 보이는 주석
 // - "작가의 말" 줄 아래 → 그 회차의 작가의 말
 // 서식 맞춤: 마크다운 기호 지우기, 곧은 따옴표 → “ ” ‘ ’, ... → …, 줄 끝이 문장이 아닌 줄바꿈 이어 붙이기, 앞뒤 공백 정리
+import { notifyWriterLibraryChanged } from "./writer-sync.mjs";
 
 const EP_TITLE = /^(?:제\s*)?\d+\s*[화회편장](?:\s|[.:：\-–—]|$)|^(?:프롤로그|에필로그|외전|번외(?:편)?|특별편|후일담|서장|종장|막간)(?:\s|[.:：\-–—]|$)|^(?:episode|ep\.?|chapter|ch\.?)\s*\d+/i;
 const DIVIDER = /^\s*(?:[-*_＊※◆◇○●■□☆★~=•·]\s*){3,}$/;
@@ -384,5 +385,6 @@ export function addToWriterLibrary(novel, key = "novel_like_library") {
   else lib.novels.unshift(copy);
   lib.next_id = top;
   window.localStorage.setItem(key, JSON.stringify(lib));
+  notifyWriterLibraryChanged({ source: "studio", reason: "md-import" });
   return { replaced: same >= 0, id: copy.id };
 }

@@ -14,18 +14,18 @@
 
 1. **在写作室（`/writer/`）或工作室撰写文稿。** 同时管理章节与作品设定维基，写作内容每 5 秒自动保存到浏览器本地存储。支持拖放导入桌面端项目文件（`.json`），也可将 Markdown（`.md`・`.txt`）文稿转换为写作室 JSON 格式并直接连载。
 2. **在作者工作室（`/studio/`）管理章节与校对拼写。** 一览草稿的章节数、字数、写作状态与拼写提示，支持新增、修改、排序与下架章节，并按竖版 2:3 比例上传封面。与 AI 协同创作的作品可标注“AI 协作”标识。
-3. **使用 AI 写作代理生成章节草稿与网漫分镜。** 可先对 Claude（Anthropic）或 OpenAI 兼容接口（OpenAI、Ollama、LM Studio 等）进行连接测试，再按**策划 → 撰写 → 润色 → 拼写校对 → 摘要** 5 阶段生成章节草稿并暂存本地，同时支持生成多话网漫分镜 JSON。
-4. **一键连载与即时更新。** 作者备注块与备忘章节会自动剔除，分隔线统一规整为 `* * *`，同步呈现在首页、作品详情页与阅读页中。修改已发布章节并**更新**时，原有阅读量与连载日期将完整保留。
+3. **使用 AI 写作代理生成章节草稿与网漫分镜。** 支持 Claude（Anthropic）、Google Gemini 及 OpenAI 兼容接口（OpenAI、Ollama、LM Studio 等），提供推荐模型快捷标签与自由输入模型名，并以实时 SSE 流式预览（自动兼容 JSON 回退）与写作室维基自动注入完成**策划 → 撰写 → 润色 → 拼写校对 → 摘要** 5 阶段写作。
+4. **即时连载或定时预约发布。** 作者备注块与备忘章节自动剔除、分隔线规整为 `* * *`。支持章节预约发布时间（`publishAt`：立即、24 小时或 7 天间隔），未到公开时间的章节不会在读者端露出，作者可在工作室查看预约标记或一键立即公开。
 
 ### 内置韩语拼写校对
 
-在浏览器本地基于规则检测并修正 60 余种常见韩语拼写与分词错误。正文不会上传至外部服务器，因语境不同而含义各异的表达也不会被擅自替换。
+在浏览器本地基于规则检测并修正 60 余种常见韩语拼写与分词错误，内置 `물때`、`밀물때`、`썰물때`、`제때`、`한때` 等复合名词例外词典与 `구지` 边界语境保护，避免误报。正文不会上传至外部服务器。
 
 > 몇일 → **며칠** · 안되요 → **안 돼요** · 갈께요 → **갈게요** · 할수있다 → **할 수 있다** · 금새 → **금세** · 설겆이 → **설거지**
 
 ### 网漫制作与连载
 
-3 部示例网漫（各 10 话・50 格）采用“分镜 JSON → 本地 ComfyUI 生成画面 → 韩语气泡与旁白合成”流程制作。作者工作室的 **AI 写作代理**可代为编写分镜脚本，完成后的单话画面或整套章节文件夹均可在**上传网漫**中直接连载。上传的分镜图会缩放至 720px 宽并保存在浏览器 `IndexedDB` 中，第一格会自动裁剪为作品封面。
+在作者工作室的**网漫分镜工作室**中，可通过韩语维基百科素材检索、AI 分镜生成、竖线（`|`）脚本或 `scripts/webtoons/*.json` 导入编辑最多 10 话（每话 2~12 格）分镜，并直接在浏览器 Canvas 中合成 `720×960` JPEG 气泡与旁白画面，一键即时或预约连载。本地 ComfyUI 脚本（`scripts/gen_webtoon.py`）支持 `WEBTOON_FONT` 并自动识别 macOS、Linux 与 Windows 韩文字体。
 
 ```sh
 python scripts/gen_webtoon.py                   # 仅根据 scripts/webtoons/*.json 生成缺失画面
@@ -41,9 +41,9 @@ python scripts/gen_webtoon.py --letter-only     # 保留原图，仅重新合成
 | 我的书架 | `/library/` | 最近阅读记录继续阅读（单条/全部清除、拒绝存储同意时的提示与 `/policy/` 链接）、收藏作品列表与取消收藏、隐藏 19+ 筛选 |
 | 作品详情 | `/novel/…`、`/work/?id=…` | 封面横幅、简介、章节列表、收藏、继续阅读、19+ 成人内容确认门禁 |
 | 阅读器 | `/read/?n=…&e=…` | 小说支持 Nanum Myeongjo / Pretendard 字体切换与字号调节，网漫支持竖屏条漫连续浏览与上下话切换，19+ 会话确认保护 |
-| 作者工作室 | `/studio/` | 写作室文稿同步、Markdown（`.md`・`.txt`）转换连载、直接新建小说、章节管理（草稿自动暂存・防误离开保护・网漫分镜说明编辑）、网漫上传、按账号隔离的 AI 写作代理（API 密钥与草稿独立隔离）、作品标题/信息/封面/完结编辑、含写作室书库/收藏/阅读记录的 v2 JSON 备份恢复、公开出版包导出 |
-| 拼写检查器 | `/spell/` | 对粘贴的文稿即时进行拼写与分词校对 |
-| 写作室 | `/writer/` | 集章节与设定维基于一体的网页写作环境 |
+| 作者工作室 | `/studio/` | 写作室同步（检测已打开写作室标签页）、Markdown 转换连载、直接新建小说、章节管理（草稿暂存・预约发布/立即公开・分镜说明编辑）、网漫上传、**网漫分镜工作室**（维基百科素材检索・多话分镜表编辑・Canvas 气泡合成一键连载）、按账号隔离的 AI 写作代理（SSE 流式预览・写作室维基注入・Claude/Gemini/OpenAI 兼容与自定义模型输入）、v2 JSON 备份恢复、公开出版包导出 |
+| 拼写检查器 | `/spell/` | 对粘贴的文稿即时进行拼写与分词校对（含复合名词与边界防误报规则） |
+| 写作室 | `/writer/` | 集章节与设定维基于一体的网页写作环境（基于 `BroadcastChannel`、`storage` 与心跳锁的跨标签页防覆盖保护，详见 [`docs/writer-wasm-architecture.md`](docs/writer-wasm-architecture.md)） |
 | 账号 · 政策 | `/login/`、`/policy/` | 含笔名、密码确认与政策同意的本地注册、加盐 PBKDF2 登录、修改密码与注销账号、按账号隔离作品管理、运营政策说明及阅读记录存储同意设置 |
 
 ## 本地构建与测试
@@ -56,7 +56,7 @@ npm run dev        # 启动本地开发服务器
 npm run lint       # 运行 ESLint 9 静态代码检查
 npm test           # 运行 Node 单元测试（tests/*.test.mjs）
 npm run build      # 在 out/ 目录生成静态站点（含 flatten-rsc.mjs）
-npm run test:e2e   # 依次运行 4 项核心 E2E 测试（基于 out/）
+npm run test:e2e   # 依次运行 6 项核心 E2E 测试（基于 out/）
 npx serve out      # 使用本地静态服务器预览
 ```
 
@@ -78,11 +78,13 @@ npm run publish:import -- novels-toons-publish-bundle.json            # 正式�
 端到端测试基于 headless Chrome（CDP），兼容 macOS、Linux 与 Windows，并会在测试内部自动启停静态服务器与模拟 AI 服务器。如 Chrome 位于自定义路径，可通过 `CHROME_PATH` 环境变量指定。
 
 ```sh
-npm run test:e2e                               # 顺序运行以下 4 项 E2E 测试
+npm run test:e2e                               # 顺序运行以下 6 项 E2E 测试
 node scripts/e2e/studio-e2e.mjs local          # 登录・连载・网漫上传・AI 代理・备份（基于 out/）
 node scripts/e2e/studio-manage-e2e.mjs         # 章节管理・网漫分镜编辑・含图备份恢复
 node scripts/e2e/account-e2e.mjs               # 注册・PBKDF2 登录・改密・注销・账号作品隔离
 node scripts/e2e/md-import-e2e.mjs             # MD 文稿转写作室 JSON・直接连载・重传更新・发送到写作室
+node scripts/e2e/phase2-e2e.mjs                # 第 2 阶段集成（标题修改・alt 保留・隔离・出版包・书架・19+ 门禁）
+node scripts/e2e/phase3-e2e.mjs                # 第 3 阶段集成（Canvas 分镜连载・预约发布・AI 流式/维基・写作室冲突防护）
 node scripts/e2e/studio-e2e.mjs https://crisious.github.io/novels_toons   # 针对线上站点运行
 ```
 

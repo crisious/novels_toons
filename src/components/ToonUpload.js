@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { GENRES } from "@/lib/novels";
 import { KEYS, readJSON, writeJSON } from "@/lib/store";
 import { coverFromBlob, deleteImages, getImage, putImage, resizeToWidth } from "@/lib/imagestore";
+import { SCHEDULE_MODES, computeScheduledPublishTimes, formatPublishAt, isEpisodeScheduled } from "@/lib/schedule.mjs";
 
 const btn = "inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition disabled:opacity-40";
 const btnPrimary = `${btn} bg-primary text-primary-foreground hover:opacity-90`;
@@ -33,6 +34,7 @@ export default function ToonUpload({ user, published, setToast }) {
   const [epTitle, setEpTitle] = useState("");
   const [files, setFiles] = useState([]); // 한 회차의 컷
   const [groups, setGroups] = useState([]); // 폴더로 고른 여러 회차 [{ name, files }]
+  const [scheduleMode, setScheduleMode] = useState("immediate");
   const [busy, setBusy] = useState(null); // { done, total }
   const one = useRef(null);
   const folder = useRef(null);
@@ -95,10 +97,12 @@ export default function ToonUpload({ user, published, setToast }) {
       if (!isNew && !existing) throw new Error("웹툰 작품을 찾지 못했어요.");
       const baseEpCount = existing ? existing.episodes.length : 0;
       let cover = existing?.coverImage || null;
+      const scheduleTimes = computeScheduledPublishTimes(batches.length, { mode: scheduleMode, startAt: Date.now() });
       const added = [];
 
       // 1) 모든 컷 변환 및 IndexedDB 저장을 먼저 완료한다 (실패 시 0화 유령 작품이 남지 않게)
-      for (const b of batches) {
+      for (let bi = 0; bi < batches.length; bi++) {
+        const b = batches[bi];
         const no = baseEpCount + added.length + 1;
         const epId = `${novelId}-t${Date.now().toString(36)}${no}`;
         const epPrefix = `${novelId}/${epId}/`;
@@ -112,6 +116,7 @@ export default function ToonUpload({ user, published, setToast }) {
           if (!cover && i === 0) cover = await coverFromBlob(blob);
           setBusy({ done: ++done, total });
         }
+        const publishAt = scheduleTimes[bi];
         added.push({
           id: epId,
           no,
@@ -119,6 +124,7 @@ export default function ToonUpload({ user, published, setToast }) {
           images,
           views: 0,
           date: today(),
+          ...(publishAt ? { publishAt } : {}),
         });
       }
 
@@ -269,6 +275,18 @@ export default function ToonUpload({ user, published, setToast }) {
           {groups.length > 0 && (
             <span className="text-xs text-muted-foreground">{groups.map((g, i) => titleFromFolder(g.name, i + 1)).slice(0, 6).join(", ")}{groups.length > 6 ? " …" : ""}</span>
           )}
+          <select
+            value={scheduleMode}
+            onChange={(e) => setScheduleMode(e.target.value)}
+            aria-label="웹툰 예약 연재"
+            className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs"
+          >
+            {SCHEDULE_MODES.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
           <button type="button" className={`${btnPrimary} ml-auto`} disabled={!!busy} onClick={upload}>
             {busy ? `올리는 중 ${busy.done}/${busy.total}` : "연재하기"}
           </button>
@@ -283,6 +301,11 @@ export default function ToonUpload({ user, published, setToast }) {
               <li key={ep.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
                 <span className="min-w-0 truncate">
                   {ep.no}화 {ep.title} <span className="text-xs text-muted-foreground">· 컷 {ep.images?.length || 0}장</span>
+                  {isEpisodeScheduled(ep) && (
+                    <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                      예약 · {formatPublishAt(ep.publishAt)}
+                    </span>
+                  )}
                 </span>
                 <button type="button" className="text-xs text-muted-foreground hover:text-red-500" onClick={() => removeEpisode(ep)}>
                   내리기

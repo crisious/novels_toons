@@ -3,8 +3,49 @@
 // 확실하지 않은 규칙은 level "check"(확인 필요)로 표시한다.
 
 const H = "[가-힣]";
-const NOT_H_BEFORE = `(?<!${H})`;
 const NOT_H_AFTER = `(?!${H})`;
+
+// '때'가 앞말과 붙어 하나의 복합명사·부사로 굳어진 예외 사전 (띄어쓰기 오탐 방지)
+const TTAE_EXCEPTIONS = new Set([
+  "물때",
+  "밀물때",
+  "썰물때",
+  "들물때",
+  "날물때",
+  "한물때",
+  "제때",
+  "한때",
+  "그때",
+  "이때",
+  "저때",
+  "요때",
+  "고때",
+  "조때",
+  "어느때",
+  "아무때",
+  "옛때",
+  "철때",
+  "겨울때",
+  "가을때",
+  "불때",
+  "풀때",
+  "흙때",
+  "손때",
+  "발때",
+  "몸때",
+  "옷때",
+  "기름때",
+  "얼굴때",
+  "묵은때",
+  "빨때",
+  "굴때",
+]);
+
+function isTtaeException(wordWithTtae) {
+  if (TTAE_EXCEPTIONS.has(wordWithTtae)) return true;
+  if (wordWithTtae.endsWith("물때")) return true;
+  return false;
+}
 
 // 받침 번호 (0이면 받침 없음, 8이면 ㄹ)
 function jong(ch) {
@@ -46,7 +87,15 @@ const RULES = [
   [/오랫만/g, "오랜만", "‘오래간만’의 준말은 ‘오랜만’이에요."],
   [/오랜동안/g, "오랫동안", "‘오랫동안’이 맞아요."],
   [/역활/g, "역할", "‘역할’이 맞아요."],
-  [new RegExp(`${NOT_H_BEFORE}구지${NOT_H_AFTER}`, "g"), "굳이", "‘굳이’가 맞아요."],
+  [
+    new RegExp(`(?<![가-힣0-9A-Za-z_-])구지(?![가-힣0-9A-Za-z_(-])`, "g"),
+    (m, _ctx) => {
+      const after = _ctx.text.slice(_ctx.index + m.length);
+      // 부사 ‘굳이’는 뒤따르는 서술어·부사구(공백·쉼표 뒤 한글)를 수식할 때만 교정한다 (고유명사·문장 끝 명사 오탐 방지)
+      return /^[,\s]+[가-힣]/.test(after) ? "굳이" : null;
+    },
+    "‘굳이’가 맞아요.",
+  ],
   [/눈꼽/g, "눈곱", "‘눈곱’이 맞아요."],
   [/뒤치닥거리/g, "뒤치다꺼리", "‘뒤치다꺼리’가 맞아요."],
   [/내노라/g, "내로라", "‘내로라하다’가 맞아요."],
@@ -81,7 +130,16 @@ const RULES = [
   [/것같/g, "것 같", "‘같다’는 앞말과 띄어 써요."],
   [new RegExp(`(${H})줄 ?(?=알|몰)`, "g"), (m, a) => (jong(a) === 8 ? `${a} 줄 ` : null), "‘줄’은 앞말과 띄어 써요. (예: 할 줄 알다)"],
   [/거같/g, "거 같", "‘같다’는 앞말과 띄어 써요."],
-  [new RegExp(`(${H})때(?=${NOT_H_AFTER}|[는도마에까의])`, "g"), (m, a) => (jong(a) === 8 ? `${a} 때` : null), "‘때’는 앞말과 띄어 써요. (예: 할 때)"],
+  [
+    new RegExp(`(${H}+)때(?=${NOT_H_AFTER}|[는도마에까의])`, "g"),
+    (_m, word) => {
+      const full = `${word}때`;
+      if (isTtaeException(full)) return null;
+      const lastChar = word[word.length - 1];
+      return jong(lastChar) === 8 ? `${word} 때` : null;
+    },
+    "‘때’는 앞말과 띄어 써요. (예: 할 때)",
+  ],
   // 문장부호
   [/ {2,}/g, " ", "빈칸이 두 번 이상 들어갔어요."],
   [/ +(?=[.,!?…])/g, "", "문장부호 앞에는 빈칸을 두지 않아요."],
@@ -101,7 +159,7 @@ export function checkText(text) {
         continue;
       }
       let suggestion;
-      if (typeof rep === "function") suggestion = rep(...m);
+      if (typeof rep === "function") suggestion = rep(...m, { text, index: m.index });
       else suggestion = expand(rep, m);
       if (suggestion == null || suggestion === m[0]) continue;
       found.push({ start: m.index, end: m.index + m[0].length, original: m[0], suggestion, message, level: level || "fix", rule: ruleIndex });

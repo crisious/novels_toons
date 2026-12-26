@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, ListIcon } from "@/components/Icons";
 import { countView, findNovel, novelHref, readHref, setLastRead, usePrefs } from "@/lib/store";
+import { formatPublishAt, isEpisodeVisible, visibleEpisodes } from "@/lib/schedule.mjs";
 import { sampleBody } from "@/lib/novels";
 import { BASE_PATH } from "@/lib/base";
 import ToonImage from "@/components/ToonImage";
@@ -41,11 +42,18 @@ export default function ReadPage() {
     if (!q) return null;
     const novel = findNovel(q.n);
     if (!novel) return { missing: true };
-    const idx = Math.max(0, novel.episodes.findIndex((e) => e.id === q.e));
-    const ep = novel.episodes[idx];
+    const now = Date.now();
+    const rawMatched = q.e ? novel.episodes.find((e) => e.id === q.e) : null;
+    if (rawMatched && !isEpisodeVisible(rawMatched, now)) {
+      return { missing: true, scheduled: true, novel, publishAt: rawMatched.publishAt };
+    }
+    const visEps = visibleEpisodes(novel, now);
+    if (visEps.length === 0) return { missing: true, novel };
+    const idx = Math.max(0, visEps.findIndex((e) => e.id === q.e));
+    const ep = visEps[idx];
     if (!ep) return { missing: true };
     const isToon = !!ep.images?.length;
-    return { novel, ep, idx, isToon, prev: novel.episodes[idx - 1], next: novel.episodes[idx + 1] };
+    return { novel, ep, idx, isToon, prev: visEps[idx - 1], next: visEps[idx + 1] };
   }, [q]);
 
   const isAdult = Boolean(data && !data.missing && data.novel.adult);
@@ -92,11 +100,23 @@ export default function ReadPage() {
   if (!q) return <main className="min-h-screen" />;
   if (!data || data.missing) {
     return (
-      <main className="min-h-[70vh] flex flex-col items-center justify-center gap-4 p-8 text-center">
-        <p className="text-xl font-bold">회차를 찾을 수 없어요</p>
-        <Link href="/" className="px-6 py-2 rounded-full bg-primary text-primary-foreground font-bold">
-          첫 화면으로
-        </Link>
+      <main className="min-h-[70vh] flex flex-col items-center justify-center gap-4 p-8 text-center" data-testid={data?.scheduled ? "scheduled-blocked" : "episode-missing"}>
+        <p className="text-xl font-bold">
+          {data?.scheduled ? "아직 공개되지 않은 예약 회차예요" : "회차를 찾을 수 없어요"}
+        </p>
+        {data?.scheduled && data?.publishAt && (
+          <p className="text-sm text-muted-foreground">공개 예정 시각: {formatPublishAt(data.publishAt)}</p>
+        )}
+        <div className="flex flex-wrap justify-center gap-2">
+          {data?.novel && (
+            <Link href={novelHref(data.novel)} className="px-5 py-2 rounded-full bg-muted text-foreground font-bold">
+              작품 페이지로
+            </Link>
+          )}
+          <Link href="/" className="px-6 py-2 rounded-full bg-primary text-primary-foreground font-bold">
+            첫 화면으로
+          </Link>
+        </div>
       </main>
     );
   }
