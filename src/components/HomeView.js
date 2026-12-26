@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Cover from "./Cover";
-import { useAllNovels, novelHref } from "@/lib/store";
-import { ArrowLeftIcon, ArrowRightIcon } from "./Icons";
+import { useAllNovels, useLastRead, usePrefs, novelHref, readHref } from "@/lib/store";
+import { ArrowLeftIcon, ArrowRightIcon, BookIcon } from "./Icons";
 
 // 조회수: 만 단위로 줄여 보여 준다 (7,336 / 1.2만)
 export function shortViews(n) {
@@ -195,12 +195,29 @@ function Banner({ href, title, sub, tone, icon }) {
 
 export default function HomeView() {
   const { all } = useAllNovels();
+  const [prefs, setPrefs] = usePrefs();
+  const [lastRead] = useLastRead();
   const params = useSearchParams();
   const router = useRouter();
   const tab = params.get("tab") || "hot";
   const setTab = (id) => router.replace(id === "hot" ? "/" : `/?tab=${encodeURIComponent(id)}`, { scroll: false });
+  const hideAdult = !!prefs.hideAdult;
 
-  const byViews = useMemo(() => [...all].sort((a, b) => b.views - a.views), [all]);
+  const visibleAll = useMemo(() => (hideAdult ? all.filter((n) => !n.adult) : all), [all, hideAdult]);
+  const byViews = useMemo(() => [...visibleAll].sort((a, b) => b.views - a.views), [visibleAll]);
+  const recentReads = useMemo(() => {
+    const byId = new Map(visibleAll.map((n) => [n.id, n]));
+    return Object.entries(lastRead || {})
+      .reverse()
+      .map(([novelId, epId]) => {
+        const novel = byId.get(novelId);
+        if (!novel) return null;
+        const ep = novel.episodes.find((e) => e.id === epId) || novel.episodes[0];
+        return ep ? { novel, ep } : null;
+      })
+      .filter(Boolean)
+      .slice(0, 4);
+  }, [lastRead, visibleAll]);
   const pick = (f, n = 6) => {
     const hit = byViews.filter(f);
     return hit.length >= n ? hit.slice(0, n) : [...hit, ...byViews.filter((x) => !hit.includes(x))].slice(0, n);
@@ -211,21 +228,71 @@ export default function HomeView() {
   return (
     <main className="min-h-screen bg-background pb-20 text-foreground">
       <div className="mx-auto max-w-[934px] px-4 md:px-0">
-        <ul className="-mx-4 flex gap-1.5 overflow-x-auto no-scrollbar px-4 py-1.5 md:mx-0 md:px-0">
-          {TABS.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`h-9 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors ${
-                  tab === t.id ? "bg-foreground font-bold text-background" : "border border-border bg-background text-foreground hover:border-foreground/40"
-                }`}
-              >
-                {t.label}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="flex items-center gap-2 py-1.5">
+          <ul className="-mx-4 flex flex-1 gap-1.5 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0">
+            {TABS.map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`h-9 whitespace-nowrap rounded-full px-4 text-[13px] transition-colors ${
+                    tab === t.id ? "bg-foreground font-bold text-background" : "border border-border bg-background text-foreground hover:border-foreground/40"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => setPrefs({ ...prefs, hideAdult: !hideAdult })}
+            aria-pressed={hideAdult}
+            data-testid="toggle-hide-adult"
+            className={`h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition-colors ${
+              hideAdult
+                ? "bg-[#ff3b30] text-white"
+                : "border border-border bg-background text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {hideAdult ? "19금 숨김 중" : "19금 숨기기"}
+          </button>
+        </div>
+
+        {recentReads.length > 0 && (
+          <section className="mt-5 rounded-2xl border border-border bg-card p-4" data-testid="home-continue-reading">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BookIcon size={16} className="text-primary" />
+                <h2 className="text-sm font-bold">최근 읽던 작품 이어 읽기</h2>
+              </div>
+              <Link href="/library/" className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground">
+                내 서재 <ArrowRightIcon size={13} />
+              </Link>
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {recentReads.map(({ novel, ep }) => (
+                <li key={novel.id}>
+                  <Link
+                    href={readHref(novel, ep)}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-background p-2.5 transition hover:border-foreground/40"
+                  >
+                    <div className="relative h-14 w-10 shrink-0 overflow-hidden rounded bg-muted">
+                      <Cover novel={novel} showTitle={false} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold">{novel.title}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {ep.no}화 {ep.title}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#ffd200] px-2.5 py-1 text-[11px] font-bold text-black">이어 읽기</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {tab === "hot" ? (
           <>

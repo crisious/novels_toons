@@ -1,6 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
-import { AGENT_KEY, DEFAULT_SETTINGS, PROVIDERS, callLLM, draftSynopsis, textOf, writeEpisode, writeStoryboard } from "@/lib/agent";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DEFAULT_SETTINGS, PROVIDERS, callLLM, draftSynopsis, textOf, writeEpisode, writeStoryboard } from "@/lib/agent";
+import { agentDraftsKey, agentSettingsKey, getAccountScope, migrateLegacyAgentData } from "@/lib/agent-storage.mjs";
 import { GENRES } from "@/lib/novels";
 import { KEYS, readJSON, useStored, writeJSON } from "@/lib/store";
 
@@ -25,13 +26,21 @@ function StepRow({ s }) {
   );
 }
 
-const DRAFTS_KEY = "mn_agent_drafts";
 const NO_DRAFTS = [];
 
 export default function AgentPanel({ user, published: all, setToast }) {
   // 웹툰은 글 회차를 이어 쓰지 않는다 (콘티 만들기에는 고를 수 있게 따로 둔다)
-  const published = all.filter((n) => n.kind !== "웹툰");
-  const [settings, setSettings] = useStored(AGENT_KEY, DEFAULT_SETTINGS);
+  const published = useMemo(() => all.filter((n) => n.kind !== "웹툰"), [all]);
+  const scope = getAccountScope(user);
+  const settingsKey = agentSettingsKey(scope);
+  const draftsKey = agentDraftsKey(scope);
+
+  // 기존 단일 키(mn_agent_settings, mn_agent_drafts) 데이터가 있으면 현재 계정 격리 키로 안전하게 이관한다
+  useEffect(() => {
+    migrateLegacyAgentData(user);
+  }, [scope, user]);
+
+  const [settings, setSettings] = useStored(settingsKey, DEFAULT_SETTINGS);
   const s = { ...DEFAULT_SETTINGS, ...settings };
   const set = (patch) => setSettings({ ...s, ...patch });
 
@@ -42,13 +51,36 @@ export default function AgentPanel({ user, published: all, setToast }) {
   const [autoPublish, setAutoPublish] = useState(false);
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState([]);
-  // 초안은 이 브라우저에 남겨 둔다 (화면을 닫아도 사라지지 않게) { novelId, novelTitle, ep, published }
-  const [drafts, saveDrafts] = useStored(DRAFTS_KEY, NO_DRAFTS);
+  // 초안은 계정별로 격리해 이 브라우저에 남겨 둔다 (화면을 닫아도 사라지지 않게)
+  const [drafts, saveDrafts] = useStored(draftsKey, NO_DRAFTS);
   const setDrafts = (fn) => saveDrafts((old) => (typeof fn === "function" ? fn(old || []) : fn));
   const [probe, setProbe] = useState(null); // 연결 시험 결과
   const [open, setOpen] = useState(null);
   const [boardEps, setBoardEps] = useState(10);
   const abort = useRef(null);
+  const prevScopeRef = useRef(scope);
+  const prevCountRef = useRef(published.length);
+
+  // 계정 전환이나 작품 추가/삭제 시 대상 작품(target)을 유효한 목록으로 즉시 재동기화한다
+  useEffect(() => {
+    const scopeChanged = prevScopeRef.current !== scope;
+    const hadNone = prevCountRef.current === 0 && published.length > 0;
+    prevScopeRef.current = scope;
+    prevCountRef.current = published.length;
+
+    if (scopeChanged) {
+      setTarget(published[0]?.id || NEW);
+      setOpen(null);
+      setProbe(null);
+      return;
+    }
+    setTarget((prev) => {
+      if (prev === NEW) {
+        return hadNone && !newWork.title.trim() ? published[0].id : NEW;
+      }
+      return published.some((n) => n.id === prev) ? prev : published[0]?.id || NEW;
+    });
+  }, [scope, published, newWork.title]);
 
   const targetNovel = published.find((n) => n.id === target);
   const prov = PROVIDERS[s.provider];

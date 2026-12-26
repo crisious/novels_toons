@@ -1,4 +1,4 @@
-// 4개 핵심 E2E 테스트를 순차 실행하고, 하나라도 실패하면 종료 코드 1을 반환한다.
+// 5개 핵심 E2E 테스트를 순차 실행하고, 하나라도 실패하면 종료 코드 1을 반환한다.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -9,6 +9,7 @@ const SUITES = [
   "studio-manage-e2e.mjs",
   "account-e2e.mjs",
   "md-import-e2e.mjs",
+  "phase2-e2e.mjs",
 ];
 
 const target = process.argv[2] || "";

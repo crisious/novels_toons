@@ -12,6 +12,7 @@ export const KEYS = {
 };
 
 export const EVT = "mn-store-change";
+export const EVT_ERR = "mn-store-error";
 
 function storage() {
   if (typeof globalThis === "undefined") return null;
@@ -30,6 +31,34 @@ function emitChange(key) {
   }
 }
 
+function isQuotaError(error) {
+  if (!error) return false;
+  return (
+    error.name === "QuotaExceededError" ||
+    error.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+    error.code === 22 ||
+    error.code === 1014 ||
+    /quota/i.test(String(error.message || ""))
+  );
+}
+
+function emitError(key, error) {
+  if (typeof globalThis === "undefined") return;
+  const target = globalThis.window || globalThis;
+  if (typeof target?.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    target.dispatchEvent(
+      new CustomEvent(EVT_ERR, {
+        detail: {
+          key,
+          error,
+          isQuota: isQuotaError(error),
+          message: error?.message || String(error || ""),
+        },
+      }),
+    );
+  }
+}
+
 export function readJSON(key, fallback) {
   const s = storage();
   if (!s) return fallback;
@@ -43,16 +72,28 @@ export function readJSON(key, fallback) {
 
 export function writeJSON(key, value) {
   const s = storage();
-  if (!s) return;
-  s.setItem(key, JSON.stringify(value));
-  emitChange(key);
+  if (!s) return false;
+  try {
+    s.setItem(key, JSON.stringify(value));
+    emitChange(key);
+    return true;
+  } catch (error) {
+    emitError(key, error);
+    return false;
+  }
 }
 
 export function removeKey(key) {
   const s = storage();
-  if (!s) return;
-  s.removeItem(key);
-  emitChange(key);
+  if (!s) return false;
+  try {
+    s.removeItem(key);
+    emitChange(key);
+    return true;
+  } catch (error) {
+    emitError(key, error);
+    return false;
+  }
 }
 
 // 현재 저장 동의 상태 조회: "accepted" | "declined" | "dismissed" | null
@@ -90,8 +131,13 @@ export function setStorageConsent(status) {
     removeKey(KEYS.cookie);
     return null;
   }
-  s.setItem(KEYS.cookie, status);
-  emitChange(KEYS.cookie);
+  try {
+    s.setItem(KEYS.cookie, status);
+    emitChange(KEYS.cookie);
+  } catch (error) {
+    emitError(KEYS.cookie, error);
+    return null;
+  }
   if (status === "declined") {
     clearReadingHistory();
   }
@@ -108,14 +154,21 @@ export function countView(novelId) {
   if (!novelId || !isTrackingAllowed()) return false;
   const v = readJSON(KEYS.views, {});
   v[novelId] = (v[novelId] || 0) + 1;
-  writeJSON(KEYS.views, v);
-  return true;
+  return writeJSON(KEYS.views, v);
 }
 
 export function setLastRead(novelId, episodeId) {
   if (!novelId || !episodeId || !isTrackingAllowed()) return false;
   const last = readJSON(KEYS.lastRead, {});
+  delete last[novelId];
   last[novelId] = episodeId;
-  writeJSON(KEYS.lastRead, last);
-  return true;
+  return writeJSON(KEYS.lastRead, last);
+}
+
+export function removeLastRead(novelId) {
+  if (!novelId) return false;
+  const last = readJSON(KEYS.lastRead, {});
+  if (!(novelId in last)) return false;
+  delete last[novelId];
+  return writeJSON(KEYS.lastRead, last);
 }

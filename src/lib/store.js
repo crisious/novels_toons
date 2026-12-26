@@ -5,6 +5,7 @@ import { SEED_NOVELS, seedById } from "./novels";
 import {
   KEYS,
   EVT,
+  EVT_ERR,
   readJSON,
   writeJSON,
   removeKey,
@@ -14,10 +15,13 @@ import {
   clearReadingHistory,
   countView,
   setLastRead,
+  removeLastRead,
 } from "./storage-core.mjs";
 
 export {
   KEYS,
+  EVT,
+  EVT_ERR,
   readJSON,
   writeJSON,
   removeKey,
@@ -27,6 +31,7 @@ export {
   clearReadingHistory,
   countView,
   setLastRead,
+  removeLastRead,
 };
 
 // 저장소가 바뀌면 다시 그리는 훅
@@ -88,7 +93,7 @@ export function useStorageConsent() {
 
 const EMPTY_LIST = [];
 const EMPTY_OBJ = {};
-const DEFAULT_PREFS = { showSamples: true };
+export const DEFAULT_PREFS = { showSamples: true, hideAdult: false };
 
 export function usePublished() {
   return useStored(KEYS.published, EMPTY_LIST);
@@ -105,6 +110,9 @@ export function useFavorites() {
 }
 export function useViews() {
   return useStored(KEYS.views, EMPTY_OBJ);
+}
+export function useLastRead() {
+  return useStored(KEYS.lastRead, EMPTY_OBJ);
 }
 
 // 첫 화면에 보일 작품 전체: 연재한 작품이 먼저, 그다음 예시 작품
