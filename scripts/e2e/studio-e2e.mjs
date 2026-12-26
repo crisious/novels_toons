@@ -144,7 +144,7 @@ try {
     ]);
     ok("컷 준비", await has("컷 3장 준비됨"));
     await b.click("연재하기", "button.ml-auto");
-    await b.waitFor("document.body.innerText.includes('올린 회차')", 15000);
+    await b.waitFor("!!document.querySelector('ul.max-h-64 li')", 15000);
     const t = (await published()).find((n) => n.kind === "웹툰");
     ok("웹툰 회차 저장", t?.episodes.length === 1 && t.episodes[0].images.length === 3 && !!t.coverImage);
     await b.goto(`${BASE}/read/?n=${encodeURIComponent(t.id)}&e=${encodeURIComponent(t.episodes[0].id)}`);
@@ -197,7 +197,7 @@ try {
 
   await step("웹툰 회차 내리기", async () => {
     await b.goto(BASE + "/studio/");
-    await b.waitFor("document.body.innerText.includes('올린 회차')");
+    await b.waitFor("!!document.querySelector('ul.max-h-64 li')");
     await b.evaluate("window.confirm = () => true");
     await b.click("내리기", "li li button, ul.max-h-64 button");
     await b.sleep(800);

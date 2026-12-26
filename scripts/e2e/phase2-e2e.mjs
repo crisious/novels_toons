@@ -93,7 +93,7 @@ try {
     await b.fill("input[placeholder='회차 제목']", "1화");
     await b.setFiles("input[type=file][accept='image/*'][multiple]:not([webkitdirectory]):not([data-testid])", [IMG(1, 1), IMG(1, 2)]);
     await b.click("연재하기", "button.ml-auto");
-    await b.waitFor("document.body.innerText.includes('올린 회차')", 15000);
+    await b.waitFor("!!document.querySelector('ul.max-h-64 li')", 15000);
 
     await rowClick("알트 테스트 웹툰", "회차 관리");
     await b.click("고치기", "[data-testid=episode-manager] ol button");

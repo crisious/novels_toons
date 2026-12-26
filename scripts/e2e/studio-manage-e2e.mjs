@@ -184,7 +184,7 @@ try {
       IMG(1, 3),
     ]);
     await b.click("연재하기", "button.ml-auto");
-    await b.waitFor("document.body.innerText.includes('올린 회차')", 15000);
+    await b.waitFor("!!document.querySelector('ul.max-h-64 li')", 15000);
     toon = await byTitle("관리 웹툰");
     const orig = toon.episodes[0].images;
     await rowClick("관리 웹툰", "회차 관리");
