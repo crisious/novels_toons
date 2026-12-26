@@ -4,6 +4,7 @@
     "title": "잿빛 왕관의 기록관",
     "author": "서윤하",
     "kind": "소설",
+    "published": true,
     "genres": [
       "판타지",
       "미스터리"
@@ -21,6 +22,7 @@
     "title": "종남산 끝자락의 찻집 주인",
     "author": "묵향재",
     "kind": "소설",
+    "published": true,
     "genres": [
       "무협",
       "판타지"
@@ -38,6 +40,7 @@
     "title": "폐기된 공작부인의 회계장부",
     "author": "클레어 한",
     "kind": "소설",
+    "published": true,
     "genres": [
       "로맨스판타지",
       "로맨스"
@@ -55,6 +58,7 @@
     "title": "서울 심연구조대 0번 출동반",
     "author": "강태준",
     "kind": "소설",
+    "published": true,
     "genres": [
       "현대판타지",
       "게임"
@@ -72,6 +76,7 @@
     "title": "라그랑주 L2의 등대지기",
     "author": "윤궤도",
     "kind": "소설",
+    "published": true,
     "genres": [
       "SF",
       "미스터리"
@@ -89,6 +94,7 @@
     "title": "경성 증기기관차와 비변사 밀서",
     "author": "이도경",
     "kind": "소설",
+    "published": true,
     "genres": [
       "대체역사",
       "미스터리",
@@ -107,6 +113,7 @@
     "title": "자정의 벨벳 아틀리에",
     "author": "채린",
     "kind": "소설",
+    "published": true,
     "genres": [
       "로맨스"
     ],
@@ -123,6 +130,7 @@
     "title": "도깨비 세탁소는 새벽에 연다",
     "author": "달빛세탁",
     "kind": "웹툰",
+    "published": false,
     "genres": [
       "현대판타지",
       "로맨스"
@@ -140,6 +148,7 @@
     "title": "던전 앞 포장마차 1호점",
     "author": "불판위의검",
     "kind": "웹툰",
+    "published": false,
     "genres": [
       "판타지",
       "게임",
@@ -158,6 +167,7 @@
     "title": "9회말 투아웃의 바람",
     "author": "마운드청춘",
     "kind": "웹툰",
+    "published": false,
     "genres": [
       "스포츠",
       "로맨스"

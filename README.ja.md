@@ -82,7 +82,10 @@ npm run publish:import -- novels-toons-publish-bundle.json            # 静的�
 ```sh
 npm run validate:catalog                            # 厳格モード（本文・画像の不足も失敗）
 npm run validate:catalog -- --allow-pending-assets  # 制作中：不足ファイルのみ保留として集計
+npm run sync:novels                                 # 小説本文から話一覧（題名・要約・文字数）を更新（-- --check：確認のみ）
 ```
+
+準備中の作品は [`src/lib/catalog.json`](src/lib/catalog.json) でその作品の `published` を `true` にすると、トップ画面・検索・詳細ページ・sitemap にまとめて表示されます。非公開作品はデータとコンテだけを検査し、画像の不足は警告として表示します。
 
 E2E テストは macOS・Linux・Windows の headless Chrome（CDP）で動作し、テスト内で静的サーバーとモック AI サーバーを自動起動・終了します。Chrome の実行パスを明示したい場合は `CHROME_PATH` 環境変数を指定してください。
 
@@ -109,6 +112,8 @@ python scripts/gen_covers.py --force               # すべての表紙を再生
 python scripts/gen_covers.py --only archive-of-ash-crown --force   # 指定作品のみ再生成
 ```
 
+現在公開中の小説の表紙は、ヘッドレス Chrome で描いた仮の表紙です（`npm run covers:temp`）。同じファイル名で置き換えれば差し替わります。
+
 - [`src/app/`](src/app/) · [`src/components/`](src/components/)：Next.js App Router ページおよびヘッダー・表紙・検索・スペルチェック・アカウント・エピソード管理 UI コンポーネント
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js)：執筆室原稿および Markdown（`.md`・`.txt`）→ 読者向け連載エピソード変換器
 - [`src/lib/agent.js`](src/lib/agent.js)：企画→執筆→推敲→スペルチェック→要約の 5 段階 AI 執筆エージェントおよびウェブトゥーンコンテ生成
@@ -128,4 +133,4 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 指定作�
 - 作家アカウントと連載作品は**現在使用中のブラウザのみ**に保存されます。同一ブラウザで複数アカウントを切り替えても連載作品・AI 執筆設定（API キー）・AI 下書きはアカウントごとに隔離されます。別端末へ移行する際は、執筆室書庫・お気に入り・閲覧履歴も含む v2 **バックアップ作成／復元**をご利用ください。
 - JSON バックアップファイルには、`IndexedDB` に保存されたウェブトゥーンのコマ画像も Base64 データ URL として含まれ、一緒に復元されます。ただしブラウザ保存用に横幅 720px へのリサイズおよび JPEG 圧縮が適用されるため、高解像度の元画像は別途保管することをおすすめします。
 - AI 執筆エージェントは、ユーザーが自ら API キーやサーバー URL を入力して実行した場合にのみ、入力されたあらすじやエピソード文脈を選択した外部 LLM API へ直接送信します。
-- トップ画面には、このサイトが企画したオリジナル公式連載作品（ウェブ小説7作品・ウェブトゥーン3作品）が並びます。閲覧数は0から始まり、スタジオ設定の **공식 연재작 함께 표시**（公式連載作品を一緒に表示）をオフにすると自分の作品だけを表示できます。
+- トップ画面には、このサイトが企画したオリジナル公式連載作品（ウェブ小説7作品・全80話）が並びます。ウェブトゥーン3作品は作画の準備中のため、まだ公開していません。閲覧数は0から始まり、スタジオ設定の **공식 연재작 함께 표시**（公式連載作品を一緒に表示）をオフにすると自分の作品だけを表示できます。

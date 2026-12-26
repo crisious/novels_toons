@@ -31,11 +31,13 @@ export const COVER_PAIRS = [
 
 // 정식 연재작 목록. 작품 메타는 catalog.json, 회차는 novels-episodes.json(소설)·toons.json(웹툰)에 있다.
 // 조회수는 지어내지 않고 0에서 시작하며, 이 브라우저에서 읽은 만큼만 store.js가 더한다.
-export const SEED_NOVELS = CATALOG.map((w) => ({
+// OFFICIAL_WORKS는 비공개까지 전부, 아래 SEED_NOVELS는 화면에 내보내는 작품만 담는다.
+export const OFFICIAL_WORKS = CATALOG.map((w) => ({
   id: w.id,
   title: w.title,
   author: w.author,
   kind: w.kind,
+  published: w.published !== false,
   genres: w.genres,
   isShort: !!w.isShort,
   views: w.views ?? 0,
@@ -60,6 +62,7 @@ for (const item of IMPORTED_NOVELS) {
     title: item.title,
     author: item.author,
     kind: item.kind || "소설",
+    published: true,
     genres: item.genres || [],
     isShort: Boolean(item.isShort || (item.genres || []).includes("단편")),
     views: item.views || 0,
@@ -72,13 +75,15 @@ for (const item of IMPORTED_NOVELS) {
     cover: item.cover ?? null,
     episodes: NOVEL_EPISODES[item.id] || [],
   };
-  const idx = SEED_NOVELS.findIndex((n) => n.id === entry.id);
-  if (idx >= 0) SEED_NOVELS[idx] = entry;
-  else SEED_NOVELS.push(entry);
+  const idx = OFFICIAL_WORKS.findIndex((n) => n.id === entry.id);
+  if (idx >= 0) OFFICIAL_WORKS[idx] = entry;
+  else OFFICIAL_WORKS.push(entry);
 }
 
-// 대표작 10선 순서 (조회수가 같을 때의 순위. catalog.json에 적힌 순서를 따른다)
-export const TOP10_IDS = CATALOG.slice(0, 10).map((w) => w.id);
+// 대표작 순서 (조회수가 같을 때의 순위. catalog.json에 적힌 순서를 따르고 비공개 작품은 뺀다)
+export const TOP10_IDS = CATALOG.filter((w) => w.published !== false)
+  .slice(0, 10)
+  .map((w) => w.id);
 
 // ComfyUI로 그린 웹툰 (scripts/gen_webtoon.py 또는 scripts/import-publish-bundle.mjs 가 toons.json 을 갱신한다)
 const CATALOG_BY_ID = new Map(CATALOG.map((w) => [w.id, w]));
@@ -89,6 +94,7 @@ const TOON_SEEDS = TOONS.map((t) => {
     title: meta.title,
     author: meta.author,
     kind: "웹툰",
+    published: meta.published !== false,
     genres: meta.genres || [],
     isShort: !!meta.isShort,
     views: meta.views ?? 0,
@@ -112,10 +118,14 @@ const TOON_SEEDS = TOONS.map((t) => {
   };
 });
 for (const entry of TOON_SEEDS) {
-  const idx = SEED_NOVELS.findIndex((n) => n.id === entry.id);
-  if (idx >= 0) SEED_NOVELS[idx] = entry;
-  else SEED_NOVELS.push(entry);
+  const idx = OFFICIAL_WORKS.findIndex((n) => n.id === entry.id);
+  if (idx >= 0) OFFICIAL_WORKS[idx] = entry;
+  else OFFICIAL_WORKS.push(entry);
 }
+
+// 홈·검색·서재·상세 정적 경로·sitemap에 나오는 공개 작품.
+// 준비 중인 작품은 catalog.json에서 그 작품의 "published"를 true로 바꾸면 모두 한꺼번에 켜진다.
+export const SEED_NOVELS = OFFICIAL_WORKS.filter((w) => w.published);
 
 export function seedById(id) {
   return SEED_NOVELS.find((n) => n.id === id) || null;

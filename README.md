@@ -82,7 +82,10 @@ npm run publish:import -- novels-toons-publish-bundle.json            # 정적 �
 ```sh
 npm run validate:catalog                            # 엄격 모드 (빠진 본문·그림도 실패)
 npm run validate:catalog -- --allow-pending-assets  # 제작 중: 빠진 파일만 대기로 집계
+npm run sync:novels                                 # 소설 본문을 읽어 회차 목록(제목·요약·글자 수)을 맞춤 (-- --check: 미리 보기)
 ```
+
+준비 중인 작품은 [`src/lib/catalog.json`](src/lib/catalog.json)에서 그 작품의 `published`를 `true`로 바꾸면 홈·검색·상세 페이지·sitemap에 함께 나옵니다. 비공개 작품은 데이터와 콘티만 검사하고 그림 대기는 경고로 알립니다.
 
 작가 스튜디오 기능 시험은 headless Chrome(CDP)으로 macOS·Linux·Windows에서 동작하며, 가짜 AI 서버와 정적 서버를 시험 안에서 띄웠다가 닫습니다. 크롬 실행 파일 경로가 기본값과 다르면 `CHROME_PATH` 환경 변수로 지정할 수 있습니다.
 
@@ -109,6 +112,8 @@ python scripts/gen_covers.py --force               # 전체 표지 재생성
 python scripts/gen_covers.py --only archive-of-ash-crown --force   # 특정 작품만 재생성
 ```
 
+지금 공개 중인 소설 표지는 헤드리스 Chrome으로 그린 임시 표지입니다(`npm run covers:temp`). 같은 파일 이름으로 바꾸면 교체됩니다.
+
 - [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router 페이지와 헤더·표지·검색·맞춤법·계정·회차 관리 UI 컴포넌트
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js): 집필실 원고 및 Markdown(`.md`·`.txt`) → 독자용 연재 회차 변환기
 - [`src/lib/agent.js`](src/lib/agent.js): 기획→집필→퇴고→맞춤법→요약 AI 집필 에이전트와 웹툰 콘티 작성
@@ -128,4 +133,4 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 특정 작�
 - 작가 계정과 연재 작품은 **현재 브라우저에만** 저장됩니다. 동일 브라우저에서 여러 계정을 사용하더라도 연재 작품·AI 집필 설정(API 키)·AI 초안은 계정별로 격리되며, 다른 기기나 브라우저로 옮길 때는 집필실 서재·즐겨찾기·이어 읽기까지 담는 v2 **백업 파일 만들기 / 되살리기**를 사용하세요.
 - JSON 백업 파일에는 브라우저(`IndexedDB`)에 저장된 웹툰 컷 이미지도 Base64 형식으로 함께 백업·복원됩니다. 다만 웹툰 컷은 브라우저 저장용으로 폭 720px 리사이즈 및 JPEG 압축이 적용되므로, 고해상도 원본 이미지는 별도로 보관하는 것을 권장합니다.
 - AI 집필 에이전트는 사용자가 직접 API 키 또는 서버 주소를 입력해 실행할 때만 입력한 줄거리·회차 문맥을 사용자가 선택한 외부 LLM API로 직접 전송합니다.
-- 첫 화면에는 이 사이트가 직접 기획한 오리지널 공식 연재작(웹소설 7편·웹툰 3편)이 함께 실립니다. 조회수는 0에서 시작하며, 스튜디오 설정의 **공식 연재작 함께 표시**를 끄면 내 스튜디오 작품만 볼 수 있습니다.
+- 첫 화면에는 이 사이트가 직접 기획한 오리지널 공식 연재작(웹소설 7편 80화)이 함께 실립니다. 웹툰 3편은 그림을 준비하는 중이라 아직 공개하지 않습니다. 조회수는 0에서 시작하며, 스튜디오 설정의 **공식 연재작 함께 표시**를 끄면 내 스튜디오 작품만 볼 수 있습니다.

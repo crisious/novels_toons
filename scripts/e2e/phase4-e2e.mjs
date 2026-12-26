@@ -9,7 +9,7 @@
 // 사용법: node scripts/e2e/phase4-e2e.mjs [사이트 주소]
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SEED_NOVELS, pickNovel } from "./catalog.mjs";
+import { HIDDEN_WORKS, SEED_NOVELS, pickNovel } from "./catalog.mjs";
 import { launch } from "./cdp.mjs";
 import { OUT_DIR } from "./helpers.mjs";
 import { serve } from "./serve.mjs";
@@ -78,6 +78,7 @@ try {
       sitemapRes.status === 200 && allSeedIds.length > 0 && allSeedIncluded && staticIncluded,
       `seeds=${allSeedIds.length}`,
     );
+    ok("sitemap.xml에 비공개 작품 없음", HIDDEN_WORKS.every((n) => !sitemapText.includes(n.id)));
   });
 
   await step("작품 상세 OG/Twitter/Canonical/Description 메타 태그 및 전 라우트 단일 <h1> 검증", async () => {
@@ -246,6 +247,17 @@ try {
     await b.sleep(300);
     const mysteryText = await b.evaluate("document.querySelector('[data-testid=home-filtered-grid]')?.innerText || ''");
     ok("미스터리 장르 필터 결과 표시", mysteryText.includes(MYSTERY_NOVEL.title));
+
+    // 비공개 작품은 홈 어디에도 없고, 빈 웹툰 탭은 안내를 보여 준다
+    await b.click("", "[data-testid=home-tab-웹툰]");
+    await b.sleep(300);
+    const toonTab = await b.evaluate("({ empty: !!document.querySelector('[data-testid=home-empty-tab]'), cards: document.querySelectorAll('[data-testid=home-filtered-grid] li').length })");
+    const publicToons = SEED_NOVELS.filter((n) => n.kind === "웹툰").length;
+    ok("웹툰 탭: 공개 작품 수와 일치하고 비었으면 준비 안내", toonTab.cards === publicToons && toonTab.empty === (publicToons === 0), JSON.stringify(toonTab));
+    await b.goto(`${BASE}/`);
+    const homeText = await b.text();
+    const hiddenPages = HIDDEN_WORKS.filter((n) => existsSync(join(OUT_DIR, "novel", n.id)));
+    ok("비공개 작품은 홈·정적 상세 경로에서 제외", HIDDEN_WORKS.every((n) => !homeText.includes(n.title)) && hiddenPages.length === 0);
 
     // 2) 단편 명시 속성(isShort / genres:["단편"]) 우선 지원 + TypeBadges 집필실 배지 조건(draftId != null)
     await b.evaluate(`(() => {

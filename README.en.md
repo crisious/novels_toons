@@ -82,7 +82,10 @@ Checks every work's metadata and episode numbering, novel length, duplicate para
 ```sh
 npm run validate:catalog                            # Strict (missing text or art fails)
 npm run validate:catalog -- --allow-pending-assets  # In production: missing files are only counted as pending
+npm run sync:novels                                 # Rebuild the episode list (title, summary, length) from novel bodies (-- --check: preview)
 ```
+
+To release a work in preparation, set its `published` value to `true` in [`src/lib/catalog.json`](src/lib/catalog.json); it then appears on the home screen, search, detail pages and sitemap together. For unpublished works only the data and storyboards are checked, and missing art is a warning.
 
 End-to-end tests run via headless Chrome (CDP) across macOS, Linux, and Windows, starting and closing local static and mock AI servers automatically. Set `CHROME_PATH` if your Chrome/Chromium binary is in a custom location.
 
@@ -109,6 +112,8 @@ python scripts/gen_covers.py --force               # Regenerate all covers
 python scripts/gen_covers.py --only archive-of-ash-crown --force   # Regenerate a specific title
 ```
 
+The novel covers currently online are temporary typographic covers rendered with headless Chrome (`npm run covers:temp`). Replace a file under the same name to swap it.
+
 - [`src/app/`](src/app/) · [`src/components/`](src/components/): Next.js App Router pages and header, cover, search, spell-check, account, and episode-management UI components
 - [`src/lib/manuscript.js`](src/lib/manuscript.js) · [`src/lib/markdown.js`](src/lib/markdown.js): Converters from Writing Room and Markdown (`.md` / `.txt`) manuscripts to reader-ready episodes
 - [`src/lib/agent.js`](src/lib/agent.js): 5-stage AI Writing Agent (Plan → Draft → Revise → Spellcheck → Summarize) and webtoon storyboard generator
@@ -128,4 +133,4 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # Regenerate 
 - Author accounts and serialized works are stored **only in your current browser**. Works, AI settings (including API keys), and AI drafts are isolated per account even when sharing a browser. Use the v2 **Export / Restore Backup** (which also includes Writing Room drafts/wiki, favorites, and reading history) when moving devices.
 - JSON backup files also back up and restore author-uploaded webtoon panel images from `IndexedDB` as Base64 data URLs. Because panels are resized to 720px width and JPEG-compressed for browser storage, keep your high-resolution original artwork separately.
 - The AI Writing Agent sends entered synopsis and episode context directly to your chosen external LLM API only when you explicitly configure an API key or server URL and run it.
-- The home screen features original official series planned for this site (seven web novels and three webtoons). View counts start at zero, and you can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.
+- The home screen features original official series planned for this site (seven web novels, 80 episodes). Three webtoons are held back until their artwork is ready. View counts start at zero, and you can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // 출판 품질 검증기: 공식 연재작의 메타·회차 번호·소설 본문·웹툰 컷·설정집·콘티를 전수 검사한다.
 // 사용법: npm run validate:catalog                             (엄격 모드: 빠진 파일도 실패)
+// 비공개 작품(catalog.json의 published: false)은 데이터·콘티 규칙만 검사하고 그림 대기는 경고로만 알린다.
 //        npm run validate:catalog -- --allow-pending-assets   (아직 없는 본문·그림만 '대기'로 센다. 있는데 잘못된 파일은 그대로 실패)
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { GENRES, SEED_NOVELS, TOP10_IDS } from "../src/lib/novels.js";
+import { GENRES, OFFICIAL_WORKS, TOP10_IDS } from "../src/lib/novels.js";
 import { countParagraphChars } from "../src/lib/publish-bundle.mjs";
 
 const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -145,15 +146,20 @@ function readJson(path) {
  * @param {{ works?: object[], rootDir?: string, allowPendingAssets?: boolean, top10?: string[] }} options
  * @returns {{ errors: string[], pending: string[], warnings: string[], stats: object }}
  */
-export function validateCatalog({ works = SEED_NOVELS, rootDir = DEFAULT_ROOT, allowPendingAssets = false, top10 = TOP10_IDS } = {}) {
+export function validateCatalog({ works = OFFICIAL_WORKS, rootDir = DEFAULT_ROOT, allowPendingAssets = false, top10 = TOP10_IDS } = {}) {
   const errors = [];
   const pending = [];
   const warnings = [];
-  const stats = { works: works.length, novels: 0, toons: 0, novelEpisodes: 0, toonEpisodes: 0, panels: 0, bodiesReady: 0, panelsReady: 0, coversReady: 0 };
+  const stats = { works: works.length, published: 0, novels: 0, toons: 0, novelEpisodes: 0, toonEpisodes: 0, panels: 0, bodiesReady: 0, panelsReady: 0, coversReady: 0 };
   const missing = (msg) => (allowPendingAssets ? pending : errors).push(msg);
 
-  const checkImage = (publicPath, label) => {
+  const checkImage = (publicPath, label, waiting = null) => {
     const file = join(rootDir, "public", publicPath);
+    // 비공개 작품의 그림은 아직 없거나 덜 되었어도 개수만 센다
+    if (waiting && !(existsSync(file) && statSync(file).size >= LIMITS.minImageBytes)) {
+      waiting.count += 1;
+      return false;
+    }
     if (!existsSync(file)) {
       missing(`${label} 그림 없음: public${publicPath}`);
       return false;
@@ -178,12 +184,17 @@ export function validateCatalog({ works = SEED_NOVELS, rootDir = DEFAULT_ROOT, a
   if (works.length === 0) errors.push("카탈로그에 작품이 없음");
   const ids = works.map((w) => w.id);
   if (new Set(ids).size !== ids.length) errors.push("작품 id 중복");
-  for (const id of top10) if (!ids.includes(id)) errors.push(`TOP10_IDS에 없는 작품: ${id}`);
+  const publicIds = works.filter((w) => w.published !== false).map((w) => w.id);
+  if (works.length && !publicIds.length) errors.push("공개 작품이 없음");
+  for (const id of top10) if (!publicIds.includes(id)) errors.push(`TOP10_IDS에 공개 중이 아닌 작품: ${id}`);
 
   for (const work of works) {
     const fail = (msg) => errors.push(`[${work.id}] ${msg}`);
+    const isPublic = work.published !== false;
+    const waiting = isPublic ? null : { count: 0 };
+    if (isPublic) stats.published += 1;
     checkWork(work, fail);
-    if (checkImage(`/covers/${work.id}.jpg`, `[${work.id}] 표지`)) stats.coversReady += 1;
+    if (checkImage(`/covers/${work.id}.jpg`, `[${work.id}] 표지`, waiting)) stats.coversReady += 1;
 
     const biblePath = join(rootDir, "docs", "bibles", `${work.id}.json`);
     if (existsSync(biblePath)) {
@@ -203,10 +214,11 @@ export function validateCatalog({ works = SEED_NOVELS, rootDir = DEFAULT_ROOT, a
           stats.panels += 1;
           const expected = `/toons/${work.id}/ep${String(ep.no).padStart(2, "0")}/${String(i + 1).padStart(2, "0")}.jpg`;
           if (src !== expected) fail(`${ep.no}화 ${i + 1}번째 컷 경로가 규칙과 다름: ${src}`);
-          if (checkImage(src, `[${work.id}] ${ep.no}화 ${i + 1}번째 컷`)) stats.panelsReady += 1;
+          if (checkImage(src, `[${work.id}] ${ep.no}화 ${i + 1}번째 컷`, waiting)) stats.panelsReady += 1;
         });
       }
       if (storyboards.has(work.id)) checkStoryboard(storyboards.get(work.id), work).forEach(fail);
+      else if (!isPublic) fail("비공개 웹툰의 콘티(scripts/webtoons/*.json)가 없음");
     } else {
       stats.novels += 1;
       for (const ep of work.episodes) {
@@ -215,6 +227,7 @@ export function validateCatalog({ works = SEED_NOVELS, rootDir = DEFAULT_ROOT, a
         const file = join(rootDir, rel);
         if (!existsSync(file)) {
           if (ep.hasBody) fail(`${ep.no}화 목록에는 본문이 있다고 적혔지만 파일이 없음: ${rel}`);
+          else if (!isPublic) waiting.count += 1;
           else missing(`[${work.id}] ${ep.no}화 본문 없음: ${rel}`);
           continue;
         }
@@ -232,6 +245,7 @@ export function validateCatalog({ works = SEED_NOVELS, rootDir = DEFAULT_ROOT, a
         if (problems.length === 0) stats.bodiesReady += 1;
       }
     }
+    if (waiting) warnings.push(`[${work.id}] 비공개 작품: 준비되지 않은 파일 ${waiting.count}개`);
   }
 
   // 카탈로그에 없는 옛 에셋은 사이트 용량만 차지하므로 알려 준다
@@ -256,7 +270,7 @@ function main(argv) {
   const max = argv.includes("--verbose") ? Infinity : 40;
   const { errors, pending, warnings, stats } = validateCatalog({ allowPendingAssets });
   console.log(`카탈로그 검증 (${allowPendingAssets ? "제작 중 허용" : "엄격"} 모드)`);
-  console.log(`  작품 ${stats.works}편 (소설 ${stats.novels} · 웹툰 ${stats.toons}), 표지 ${stats.coversReady}/${stats.works}`);
+  console.log(`  작품 ${stats.works}편, 공개 ${stats.published}편 (소설 ${stats.novels} · 웹툰 ${stats.toons}), 표지 ${stats.coversReady}/${stats.works}`);
   console.log(`  소설 본문 ${stats.bodiesReady}/${stats.novelEpisodes}화, 웹툰 ${stats.toonEpisodes}화 컷 ${stats.panelsReady}/${stats.panels}`);
   printList("[경고]", warnings, max);
   printList("[대기]", pending, max);

@@ -144,6 +144,40 @@ function CardRow({ items, ranked }) {
   );
 }
 
+function CategoryRow({ title, items, onMore }) {
+  if (items.length === 0) return null;
+  return (
+    <>
+      <SectionHead title={title} onMore={onMore} />
+      <CardRow items={items} />
+    </>
+  );
+}
+
+// 아직 작품이 없는 분류: 무엇을 할 수 있는지 함께 알려 준다
+function EmptyTab({ tab, onBrowse }) {
+  const toon = tab === "웹툰";
+  return (
+    <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center" data-testid="home-empty-tab">
+      <p className="text-3xl" aria-hidden="true">{toon ? "🎨" : "📚"}</p>
+      <p className="mt-3 text-base font-bold">{toon ? "새 웹툰을 준비하고 있어요" : "이 분류의 작품을 준비하고 있어요"}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground break-keep">
+        {toon ? "그림이 완성되는 대로 이곳에서 공개할게요. 스튜디오에서 직접 만들어 연재할 수도 있어요." : "그동안 다른 이야기를 먼저 만나 보세요."}
+      </p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {tab !== "웹소설" && (
+          <button type="button" onClick={onBrowse} className="h-10 rounded-full bg-foreground px-5 text-sm font-bold text-background">
+            웹소설 보기
+          </button>
+        )}
+        <Link href="/studio/" className="flex h-10 items-center rounded-full border border-border px-5 text-sm font-bold hover:border-foreground/40">
+          {toon ? "웹툰 만들기" : "직접 연재하기"}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function Hero({ items }) {
   const track = useRef(null);
   const step = (dir) => {
@@ -278,9 +312,14 @@ export default function HomeView() {
       .filter(Boolean)
       .slice(0, 4);
   }, [lastRead, visibleAll]);
-  const pick = (f, n = 6) => {
-    const hit = byViews.filter(f);
-    return hit.length >= n ? hit.slice(0, n) : [...hit, ...byViews.filter((x) => !hit.includes(x))].slice(0, n);
+  // 추천 줄에는 분류에 맞는 작품만 싣고, 맞는 작품이 없으면 줄을 통째로 숨긴다
+  const pick = (f, n = 6) => byViews.filter(f).slice(0, n);
+  const hasToons = byViews.some((n) => n.kind === "웹툰");
+  const rows = {
+    fantasy: pick((n) => matches(n, "판타지")),
+    romance: pick((n) => n.genres.includes("로맨스판타지") || n.genres.includes("로맨스")),
+    modern: pick((n) => n.genres.includes("현대판타지")),
+    extra: pick((n) => n.kind === "웹툰" || matches(n, "단편")),
   };
   const filtered = tab === "hot" || tab === "rank" ? byViews : byViews.filter((n) => matches(n, tab));
 
@@ -365,9 +404,11 @@ export default function HomeView() {
               </span>
             </Link>
             <Hero items={byViews.slice(0, 6)} />
-            <div className="mt-1">
-              <CardRow items={byViews.slice(6, 12)} />
-            </div>
+            {byViews.length >= 12 && (
+              <div className="mt-1">
+                <CardRow items={byViews.slice(6, 12)} />
+              </div>
+            )}
 
             <SectionHead title="실시간 랭킹" onMore={() => setTab("rank")} />
             <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0">
@@ -381,21 +422,21 @@ export default function HomeView() {
 
             <SectionHead title="웹소설 인기 TOP 10" onMore={() => setTab("웹소설")} />
             <CardRow items={curatedTopNovels.slice(0, 6)} ranked />
-            <SectionHead title="추천 판타지 웹소설" onMore={() => setTab("판타지")} />
-            <CardRow items={pick((n) => matches(n, "판타지"))} />
+            <CategoryRow title="추천 판타지 웹소설" items={rows.fantasy} onMore={() => setTab("판타지")} />
             <Banner href="/spell/" title="맞춤법 검사기" sub="원고를 붙여 넣으면 틀린 표기와 띄어쓰기를 바로 고쳐 줘요" tone="bg-[#e13000]" icon="✏️" />
-            <SectionHead title="추천 로맨스판타지" onMore={() => setTab("로맨스판타지")} />
-            <CardRow items={pick((n) => n.genres.includes("로맨스판타지") || n.genres.includes("로맨스"))} />
-            <SectionHead title="추천 현대판타지" onMore={() => setTab("현대판타지")} />
-            <CardRow items={pick((n) => n.genres.includes("현대판타지"))} />
-            <SectionHead title="웹툰 · 단편 모음" onMore={() => setTab("웹툰")} />
-            <CardRow items={pick((n) => n.kind === "웹툰" || matches(n, "단편"))} />
+            <CategoryRow title="추천 로맨스 · 로맨스판타지" items={rows.romance} onMore={() => setTab("로맨스")} />
+            <CategoryRow title="추천 현대판타지" items={rows.modern} onMore={() => setTab("현대판타지")} />
+            <CategoryRow
+              title={hasToons ? "웹툰 · 단편 모음" : "단편 모음"}
+              items={rows.extra}
+              onMore={() => setTab(hasToons ? "웹툰" : "단편")}
+            />
           </>
         ) : (
           <>
             <SectionHead title={tab === "rank" ? "실시간 랭킹" : `${TABS.find((t) => t.id === tab)?.label || tab} 작품`} />
             {filtered.length === 0 ? (
-              <p className="py-20 text-center text-muted-foreground">아직 작품이 없어요.</p>
+              <EmptyTab tab={tab} onBrowse={() => setTab("웹소설")} />
             ) : (
               <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 md:grid-cols-6" data-testid="home-filtered-grid">
                 {filtered.map((n, i) => (

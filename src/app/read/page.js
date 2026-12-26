@@ -311,6 +311,9 @@ export default function ReadPage() {
         <h1 className="text-xl font-bold">
           {data?.scheduled ? "아직 공개되지 않은 예약 회차예요" : "회차를 찾을 수 없어요"}
         </h1>
+        {!data?.scheduled && (
+          <p className="text-sm text-muted-foreground break-keep">주소가 바뀌었거나 연재가 끝나 내려간 작품일 수 있어요.</p>
+        )}
         {data?.scheduled && data?.publishAt && (
           <p className="text-sm text-muted-foreground">공개 예정 시각: {formatPublishAt(data.publishAt)}</p>
         )}

@@ -2,9 +2,9 @@
 // 사용법: node scripts/e2e/phase2-e2e.mjs [사이트 주소]
 import fs from "node:fs";
 import { join } from "node:path";
-import { pickNovel, toonCut } from "./catalog.mjs";
+import { HIDDEN_WORKS, pickNovel } from "./catalog.mjs";
 import { launch } from "./cdp.mjs";
-import { OUT_DIR, signup } from "./helpers.mjs";
+import { OUT_DIR, signup, toonCut } from "./helpers.mjs";
 import { serve } from "./serve.mjs";
 
 const IMG = toonCut;
@@ -196,6 +196,31 @@ try {
       await b.evaluate("!!document.querySelector('[data-testid=library-consent-declined] a[href*=\"/policy/\"]')"),
     );
     await b.evaluate("localStorage.setItem('mn_cookie_consent', 'accepted'); dispatchEvent(new CustomEvent('mn-store-change', { detail: 'mn_cookie_consent' }))");
+  });
+
+  await step("내려간 옛 작품·비공개 작품을 보관하던 독자", async () => {
+    const goneIds = ["4a64223d-7066-4226-ae8b-58f1dbd689fc", "toon-cat-night", ...HIDDEN_WORKS.map((n) => n.id)];
+    const errorsBefore = b.logs.filter((l) => l.startsWith("EXC")).length;
+    await b.evaluate(`(() => {
+      const ids = ${JSON.stringify(goneIds)};
+      localStorage.setItem('mn_favorites', JSON.stringify(ids));
+      localStorage.setItem('mn_last_read', JSON.stringify(Object.fromEntries(ids.map((id) => [id, id + '-ep1']))));
+    })()`);
+    await b.goto(`${BASE}/library/`);
+    await b.waitFor("!!document.querySelector('[data-testid=library-favorites]')");
+    ok("내 서재: 사라진 작품은 건너뛰고 빈 상태 표시", !(await b.evaluate("!!document.querySelector('[data-testid=continue-item],[data-testid=favorite-item]')")));
+    await b.goto(`${BASE}/`);
+    await b.waitFor("!!document.querySelector('[data-testid=home-tabs]')");
+    ok("홈: 사라진 작품의 이어 읽기 숨김", !(await b.evaluate("!!document.querySelector('[data-testid=home-continue-reading]')")));
+    for (const id of goneIds) {
+      await b.goto(`${BASE}/read/?n=${id}&e=${id}-ep1`);
+      await b.waitFor("!!document.querySelector('[data-testid=episode-missing]')");
+    }
+    ok("뷰어: 옛 이어 읽기 주소는 안내 화면", await has("내려간 작품"));
+    const gone = await fetch(`${BASE}/novel/${goneIds[0]}/`);
+    ok("작품 상세: 옛 주소는 404 안내", gone.status === 404);
+    ok("화면 오류 없음", b.logs.filter((l) => l.startsWith("EXC")).length === errorsBefore);
+    await b.evaluate("localStorage.removeItem('mn_favorites'); localStorage.removeItem('mn_last_read')");
   });
 
   await step("19금 필터 토글(홈·검색·내 서재) 및 열람 확인 게이트", async () => {
