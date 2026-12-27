@@ -28,6 +28,17 @@ describe("Korean spell checker — true positives", () => {
     assert.equal(fixAll("구지 가야 하나요?"), "굳이 가야 하나요?");
     assert.equal(fixAll("구지, 안 해도 괜찮아."), "굳이, 안 해도 괜찮아.");
   });
+
+  it("catches genuine '-ㄹ께(요)' verb ending typos including '-들께'", () => {
+    assert.equal(fixAll("내일 직접 만들께."), "내일 직접 만들게.");
+    assert.equal(fixAll("금방 만들께요."), "금방 만들게요.");
+    assert.equal(fixAll("옆에서 조금 거들께."), "옆에서 조금 거들게.");
+    assert.equal(fixAll("다시는 안 건들께요."), "다시는 안 건들게요.");
+    assert.equal(fixAll("지금 바로 드릴께요."), "지금 바로 드릴게요.");
+    assert.equal(fixAll("내가 먼저 할께."), "내가 먼저 할게.");
+    assert.equal(fixAll("무거운 짐은 내가 들께요."), "무거운 짐은 내가 들게요.");
+    assert.equal(fixAll("끝까지 붙들께."), "끝까지 붙들게.");
+  });
 });
 
 describe("Korean spell checker — false positive regression guards", () => {
@@ -68,6 +79,27 @@ describe("Korean spell checker — false positive regression guards", () => {
       "구지-1 구역을 점검했다.",
       "구지(龜旨)는 신화에 나오는 지명이다.",
       "그의 고향은 구지.",
+    ];
+    for (const sentence of safeSentences) {
+      const issues = checkText(sentence).filter((i) => i.level !== "style");
+      assert.equal(issues.length, 0, `unexpected false positive in "${sentence}": ${JSON.stringify(issues)}`);
+      assert.equal(fixAll(sentence), sentence);
+    }
+  });
+
+  it("does not falsely rewrite honorific plural particle '~들께'", () => {
+    const safeSentences = [
+      "끝까지 읽어 주신 독자님들께 감사드립니다.",
+      "그동안 함께해 주신 분들께 인사 올립니다.",
+      "고향에 계신 가족들께 안부를 전했다.",
+      "마을 어르신들께 먼저 절을 올렸다.",
+      "자리에 모인 여러분들께 말씀드립니다.",
+      "가르침을 주신 선생님들께 편지를 썼다.",
+      "찾아와 주신 손님들께 따뜻한 차를 내어 드렸다.",
+      "후손들께 물려줄 기록을 남겼다.",
+      "남편들께도 미리 연락을 넣어 두었다.",
+      "아들께 전할 선물을 챙겼다.",
+      "누구에게 보냈나요? 가족들께요.",
     ];
     for (const sentence of safeSentences) {
       const issues = checkText(sentence).filter((i) => i.level !== "style");
