@@ -381,12 +381,12 @@ export default function ReadPage() {
 
       {/* 뷰어 상단 컨트롤 바 */}
       <div className="border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className={`${readerWidthClass} mx-auto px-4 md:px-8 py-3 flex flex-wrap items-center gap-2 sm:gap-3`}>
+        <div className={`${readerWidthClass} mx-auto px-4 md:px-8 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 gap-y-2 sm:gap-3`}>
           <button
             type="button"
             onClick={() => setTocOpen(true)}
             data-testid="reader-toc-btn"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 -ml-1 rounded-full bg-muted text-foreground hover:opacity-85 transition text-xs font-bold"
+            className="inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 sm:-ml-1 rounded-full bg-muted text-foreground hover:opacity-85 transition text-xs font-bold whitespace-nowrap"
             aria-label="회차 목차 열기"
             aria-expanded={tocOpen}
           >
@@ -397,7 +397,7 @@ export default function ReadPage() {
             </span>
           </button>
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1" data-testid="reader-toolbar-title">
             <Link href={novelHref(novel)} className="block text-xs text-muted-foreground hover:text-foreground truncate">
               {novel.title}
             </Link>
@@ -406,13 +406,16 @@ export default function ReadPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-1 text-sm">
+          <div
+            data-testid="reader-toolbar-controls"
+            className="flex w-full items-center justify-between gap-1.5 border-t border-border/60 pt-2 text-sm sm:w-auto sm:shrink-0 sm:justify-end sm:gap-1 sm:border-t-0 sm:pt-0"
+          >
             {!isToon && (
-              <>
+              <div className="flex items-center gap-1.5 sm:gap-1">
                 <button
                   type="button"
                   onClick={() => setPrefs({ ...prefs, serif: !serif })}
-                  className="px-2.5 py-1 rounded-full bg-muted text-muted-foreground hover:text-foreground transition text-xs font-medium"
+                  className="h-8 px-3 sm:h-auto sm:px-2.5 sm:py-1 rounded-full bg-muted text-muted-foreground hover:text-foreground transition text-xs font-medium whitespace-nowrap"
                   title="글꼴 바꾸기"
                 >
                   {serif ? "명조" : "고딕"}
@@ -420,7 +423,7 @@ export default function ReadPage() {
                 <button
                   type="button"
                   onClick={() => setPrefs({ ...prefs, fontSize: Math.max(14, size - 1) })}
-                  className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition text-xs font-bold"
+                  className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition text-xs font-bold shrink-0"
                   aria-label="글자 작게"
                 >
                   가-
@@ -428,19 +431,19 @@ export default function ReadPage() {
                 <button
                   type="button"
                   onClick={() => setPrefs({ ...prefs, fontSize: Math.min(26, size + 1) })}
-                  className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition text-xs font-bold"
+                  className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground transition text-xs font-bold shrink-0"
                   aria-label="글자 크게"
                 >
                   가+
                 </button>
-              </>
+              </div>
             )}
             <button
               type="button"
               onClick={() => setSettingsOpen((v) => !v)}
               data-testid="reader-settings-btn"
               aria-expanded={settingsOpen}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+              className={`ml-auto sm:ml-0 h-8 px-3 sm:h-auto sm:py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition ${
                 settingsOpen
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:text-foreground"

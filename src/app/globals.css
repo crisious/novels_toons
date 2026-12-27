@@ -84,6 +84,13 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 모바일 하단 고정 쿠키 배너가 떠 있을 때 푸터·하단 버튼이 가려지지 않도록 여백 확보 */
+@media (max-width: 767px) {
+  .cookie-banner-safe-bottom {
+    padding-bottom: var(--cookie-banner-space, 0px);
+  }
+}
+
 /* 원본처럼 얇은 스크롤 막대 (페이지 폭 1432px @1440) */
 ::-webkit-scrollbar {
   width: 8px;

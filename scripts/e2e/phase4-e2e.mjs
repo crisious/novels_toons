@@ -289,6 +289,125 @@ try {
     ok(`소설 ${novels.length}편의 첫 화·마지막 화를 두 폭에서 확인`, novels.length > 0 && problems.length === 0, problems.join(" / "));
   });
 
+  await step("모바일 390px·360px 뷰어·상단 헤더·오버레이·쿠키 배너 레이아웃 회귀 검증", async () => {
+    const targetNovel = SEED_NOVELS.find((n) => n.kind !== "웹툰" && !n.adult && n.episodes.length >= 2) || SEED_NOVEL;
+    const targetEp = targetNovel.episodes[targetNovel.episodes.length - 1];
+    const issues = [];
+    for (const vp of [
+      { width: 390, height: 844, minTitleWidth: 180 },
+      { width: 360, height: 800, minTitleWidth: 150 },
+    ]) {
+      await b.send("Emulation.setDeviceMetricsOverride", {
+        width: vp.width,
+        height: vp.height,
+        deviceScaleFactor: 2,
+        mobile: true,
+      });
+      await b.goto(`${BASE}/`);
+      await b.evaluate("localStorage.clear(); sessionStorage.clear();");
+      await b.goto(`${BASE}/read/?n=${targetNovel.id}&e=${targetEp.id}`);
+      await b.waitFor("document.querySelectorAll('.reader-body p').length > 3 && !!document.querySelector('[data-testid=cookie-banner]')", 10000);
+      await b.sleep(350);
+
+      // 최대 글자 크기(26px)까지 확대 후 보기 설정 패널 열기
+      for (let i = 0; i < 10; i++) {
+        await b.evaluate("document.querySelector('button[aria-label=\"글자 크게\"]')?.click()");
+      }
+      await b.click("", "[data-testid=reader-settings-btn]");
+      await b.waitFor("!!document.querySelector('[data-testid=reader-settings-panel]')");
+      await b.sleep(200);
+
+      const topCheck = await b.evaluate(`(() => {
+        const vw = window.innerWidth;
+        const doc = document.documentElement;
+        const nav = document.querySelector('body > header nav');
+        const navRect = nav?.getBoundingClientRect();
+        const clippedNav = nav ? [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().right > navRect.right + 0.5).map((a) => a.textContent.trim()) : [];
+        const titleBox = document.querySelector('[data-testid=reader-toolbar-title]');
+        const toolbarBtns = [...document.querySelectorAll('[data-testid=reader-toc-btn], [data-testid=reader-toolbar-controls] button')];
+        const toolbarOverflow = toolbarBtns.some((btn) => btn.getBoundingClientRect().right > vw + 0.5);
+        let toolbarOverlap = false;
+        for (let i = 0; i < toolbarBtns.length; i++) {
+          const a = toolbarBtns[i].getBoundingClientRect();
+          for (let j = i + 1; j < toolbarBtns.length; j++) {
+            const c = toolbarBtns[j].getBoundingClientRect();
+            if (a.left < c.right - 0.5 && a.right > c.left + 0.5 && a.top < c.bottom - 0.5 && a.bottom > c.top + 0.5) toolbarOverlap = true;
+          }
+        }
+        const settings = document.querySelector('[data-testid=reader-settings-panel]');
+        const settingsOverflow = settings ? settings.scrollWidth > settings.clientWidth + 1 || [...settings.querySelectorAll('button')].some((btn) => btn.getBoundingClientRect().right > vw + 0.5) : true;
+        const bodyOverflow = [...document.querySelectorAll('.reader-body p, .reader-body [role=separator], article aside')].some(
+          (el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > vw + 0.5,
+        );
+        return {
+          pageOverflow: doc.scrollWidth > doc.clientWidth,
+          navScrollOverflow: nav ? nav.scrollWidth > nav.clientWidth + 1 : true,
+          clippedNav,
+          titleWidth: titleBox ? Math.round(titleBox.getBoundingClientRect().width) : 0,
+          toolbarOverflow,
+          toolbarOverlap,
+          settingsOverflow,
+          bodyOverflow,
+          fontSize: getComputedStyle(document.querySelector('.reader-body')).fontSize,
+        };
+      })()`);
+
+      if (topCheck.pageOverflow) issues.push(`${vp.width}px 페이지 가로 넘침`);
+      if (topCheck.navScrollOverflow || topCheck.clippedNav.length > 0) issues.push(`${vp.width}px 헤더 메뉴 잘림(${topCheck.clippedNav.join(",")})`);
+      if (topCheck.titleWidth < vp.minTitleWidth) issues.push(`${vp.width}px 툴바 제목 폭 과소(${topCheck.titleWidth}px)`);
+      if (topCheck.toolbarOverflow || topCheck.toolbarOverlap) issues.push(`${vp.width}px 툴바 버튼 이탈/겹침`);
+      if (topCheck.settingsOverflow) issues.push(`${vp.width}px 보기 설정 패널 넘침`);
+      if (topCheck.bodyOverflow || topCheck.fontSize !== "26px") issues.push(`${vp.width}px 최대 글자 본문 이상(${topCheck.fontSize})`);
+
+      await b.click("", "[data-testid=reader-settings-btn]");
+      await b.sleep(150);
+
+      // 목차 드로어 확인
+      await b.click("", "[data-testid=reader-toc-btn]");
+      await b.waitFor("!!document.querySelector('[data-testid=reader-toc-drawer]')");
+      const tocOk = await b.evaluate(`(() => {
+        const vw = window.innerWidth;
+        const d = document.querySelector('[data-testid=reader-toc-drawer]');
+        const close = document.querySelector('[data-testid=reader-toc-close]');
+        return d && close && d.getBoundingClientRect().right <= vw + 0.5 && close.getBoundingClientRect().right <= vw + 0.5;
+      })()`);
+      if (!tocOk) issues.push(`${vp.width}px 목차 드로어/닫기 버튼 이탈`);
+      await b.click("", "[data-testid=reader-toc-close]");
+      await b.sleep(150);
+
+      // 최하단 스크롤 시 쿠키 배너가 하단 회차 이동 버튼·푸터 링크를 가리지 않는지 확인
+      await b.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)");
+      await b.sleep(300);
+      const bottomCheck = await b.evaluate(`(() => {
+        const vw = window.innerWidth;
+        const banner = document.querySelector('[data-testid=cookie-banner]');
+        const nav = document.querySelector('nav[aria-label="이전·다음 회차 이동"]');
+        const footerContent = document.querySelector('footer > div');
+        if (!banner || !nav || !footerContent) return { missing: true };
+        const br = banner.getBoundingClientRect();
+        const nr = nav.getBoundingClientRect();
+        const fr = footerContent.getBoundingClientRect();
+        const overlap = (a, b) => Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        return {
+          bannerOverflow: br.left < -0.5 || br.right > vw + 0.5,
+          overlapNav: Math.round(overlap(br, nr)),
+          overlapFooter: Math.round(overlap(br, fr)),
+        };
+      })()`);
+      if (bottomCheck.missing || bottomCheck.bannerOverflow || bottomCheck.overlapNav > 0 || bottomCheck.overlapFooter > 0) {
+        issues.push(`${vp.width}px 쿠키 배너 하단 가림(${JSON.stringify(bottomCheck)})`);
+      }
+
+      // 배너 닫으면 여백 변수 해제 확인
+      await b.click("좋아요! 냠냠", "[data-testid=cookie-banner] button");
+      await b.sleep(200);
+      const spaceCleared = await b.evaluate("!document.documentElement.style.getPropertyValue('--cookie-banner-space')");
+      if (!spaceCleared) issues.push(`${vp.width}px 쿠키 배너 닫힌 뒤 여백 미해제`);
+    }
+    await b.send("Emulation.clearDeviceMetricsOverride");
+    ok("모바일 390px·360px 뷰어·헤더·오버레이·쿠키 배너 레이아웃 이상 없음", issues.length === 0, issues.join(" / "));
+  });
+
   await step("홈 전체 장르 필터 · 단편 속성 · Cmd+K 및 `/` 검색 단축키 · 줄거리 검색 · 방향키 이동 · 배지 통일", async () => {
     await b.goto(`${BASE}/`);
     await b.waitFor("!!document.querySelector('[data-testid=home-tabs]')");

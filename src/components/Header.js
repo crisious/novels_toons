@@ -66,21 +66,21 @@ export default function Header() {
   };
   return (
     <>
-      <header className="sticky top-0 z-40 bg-background px-4 py-6 md:px-8">
-        <div className="mx-auto flex max-w-[1154px] flex-wrap items-center gap-x-10 gap-y-3 md:h-12 md:flex-nowrap">
-          <div className="shrink-0 text-[22px] font-black tracking-[-0.04em]">
+      <header className="sticky top-0 z-40 bg-background px-4 py-3.5 md:px-8 md:py-6">
+        <div className="mx-auto flex max-w-[1154px] flex-wrap items-center gap-x-4 gap-y-2.5 md:h-12 md:flex-nowrap md:gap-x-10 md:gap-y-3">
+          <div className="shrink-0 text-[20px] sm:text-[22px] font-black tracking-[-0.04em]">
             <Link href="/" className="flex items-center gap-1.5">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-foreground text-[13px] font-black text-background">N</span>
               {SITE_NAME}
             </Link>
           </div>
           <nav className="order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto no-scrollbar px-4 md:order-none md:mx-0 md:w-auto md:px-0">
-            <ul className="flex items-center gap-7 whitespace-nowrap md:gap-8">
+            <ul className="flex items-center justify-between gap-3 whitespace-nowrap sm:justify-start sm:gap-6 md:gap-8">
               {NAV.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className={`relative block py-1 text-base font-bold transition-colors ${
+                    className={`relative block py-1 text-sm md:text-base font-bold transition-colors ${
                       isActive(item) ? "text-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-foreground" : "text-foreground/80 hover:text-foreground"
                     }`}
                   >
@@ -90,7 +90,7 @@ export default function Header() {
               ))}
             </ul>
           </nav>
-          <div className="ml-auto flex items-center gap-4">
+          <div className="ml-auto flex items-center gap-1.5 md:gap-4">
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -104,13 +104,23 @@ export default function Header() {
                 <SearchIcon size={16} className="text-foreground" />
               </span>
             </button>
-            <button type="button" onClick={() => setOpen(true)} className="md:hidden" aria-label="검색">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted/70 transition md:hidden"
+              aria-label="검색"
+            >
               <SearchIcon size={22} />
             </button>
             <Link href="/spell/" aria-label="맞춤법 검사기" title="맞춤법 검사기" className="hidden sm:block">
               <PenIcon size={22} />
             </Link>
-            <Link href={user ? "/studio/" : "/login/"} aria-label={user ? "작가 스튜디오" : "로그인"} title={user ? "작가 스튜디오" : "로그인"}>
+            <Link
+              href={user ? "/studio/" : "/login/"}
+              aria-label={user ? "작가 스튜디오" : "로그인"}
+              title={user ? "작가 스튜디오" : "로그인"}
+              className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted/70 transition md:h-auto md:w-auto md:hover:bg-transparent"
+            >
               {user ? (
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-foreground text-xs font-bold text-background">
                   {(user.name || "?").slice(0, 1)}
@@ -119,7 +129,7 @@ export default function Header() {
                 <LockIcon size={22} />
               )}
             </Link>
-            <ThemeToggle className="!p-1" />
+            <ThemeToggle className="md:!p-1" />
           </div>
         </div>
       </header>
