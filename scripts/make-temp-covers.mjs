@@ -112,6 +112,35 @@ const DESIGNS = {
     back: () => `<path d="M0 330 140 190 250 290 400 150 600 320V900H0Z" fill="#76869a"/><path d="M0 400Q170 330 330 375T600 350V900H0Z" fill="#f7f9fb"/><path d="M0 660Q220 590 600 700V900H0Z" fill="#dfe6ed"/>${range(36).map((i) => `<circle cx="${(i * 173) % 600}" cy="${(i * 89) % 340}" r="${2 + (i % 3)}" fill="#fff" opacity=".8"/>`).join("")}`,
     mark: () => `<ellipse cx="300" cy="500" rx="126" ry="46" fill="#cbd5df"/><ellipse cx="300" cy="502" rx="104" ry="35" fill="#11161c"/><path d="M300 486C262 440 338 400 302 350S326 270 300 226" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" opacity=".55"/><path d="M300 486C262 440 338 400 302 350S326 270 300 226" fill="none" stroke="#5d6d7f" stroke-width="7" stroke-linecap="round"/>`,
   },
+  // 동짓날 밤, 뚜껑 열린 수도계량기함 속 손전등 불빛과 붉은 별침, 쇠갈고리
+  "all-is-well": {
+    font: "serif", bg: ["#192436", "#090e18"], ink: "#eef2f6", accent: "#e24a3f",
+    back: () => `${range(34).map((i) => `<circle cx="${(i * 179) % 600}" cy="${(i * 97) % 360}" r="${1.2 + (i % 3) * 0.6}" fill="#cbd5e1" opacity="${0.14 + (i % 4) * 0.06}"/>`).join("")}<path d="M0 590H600V900H0Z" fill="#0c121e" opacity=".7"/><path d="M0 645H600M0 715H600M0 795H600" stroke="#1e293b" stroke-width="2" opacity=".45"/>`,
+    mark: (c) => `<g>
+      <path d="M168 264L194 218H406L432 264Z" fill="#273549" stroke="#5b6f89" stroke-width="6" stroke-linejoin="round"/>
+      <ellipse cx="300" cy="240" rx="18" ry="6" fill="#0d1524" stroke="#5b6f89" stroke-width="3"/>
+      <rect x="150" y="264" width="300" height="270" rx="18" fill="#0b111c" stroke="#475970" stroke-width="11"/>
+      <rect x="166" y="280" width="268" height="238" rx="10" fill="#070b13" stroke="#243245" stroke-width="4"/>
+      <path d="M0 130L425 322L280 518L0 250Z" fill="#f7da88" opacity=".11"/>
+      <circle cx="300" cy="399" r="120" fill="#f7da88" opacity=".15"/>
+      <circle cx="300" cy="399" r="96" fill="#2c3b4f" stroke="#7d90a8" stroke-width="9"/>
+      <circle cx="300" cy="399" r="80" fill="#dce5ee" stroke="#1a2433" stroke-width="5"/>
+      <circle cx="300" cy="399" r="76" fill="#f9e29c" opacity=".34"/>
+      ${range(12).map((i) => `<path d="${ray(300, 399, 63, 72, i * 30)}" stroke="#64748b" stroke-width="${i % 3 === 0 ? 4 : 2.5}" stroke-linecap="round"/>`).join("")}
+      <circle cx="300" cy="399" r="54" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/>
+      <g transform="translate(300 399)">
+        <circle r="32" fill="${c.accent}" opacity=".18"/>
+        <polygon points="0,-32 8,-10 28,-16 14,0 28,16 8,10 0,32 -8,10 -28,16 -14,0 -28,-16 -8,-10" fill="${c.accent}" stroke="#8c1d18" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle r="6" fill="#fff1ed"/>
+      </g>
+      <path d="M242 355A70 70 0 0 1 344 338" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M404 294C410 272 426 260 444 264L492 426M464 434L518 418" stroke="#090e18" stroke-width="18" opacity=".6"/>
+        <path d="M404 294C410 272 426 260 444 264L492 426M464 434L518 418" stroke="#cbd5e1" stroke-width="10"/>
+        <path d="M407 290C412 273 426 263 442 266L490 424" stroke="#f8fafc" stroke-width="3" opacity=".65"/>
+      </g>
+    </g>`,
+  },
 };
 
 const nm = (p) => pathToFileURL(join(ROOT, "node_modules", p)).href;
