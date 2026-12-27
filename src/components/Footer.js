@@ -3,7 +3,7 @@ import FooterAccount from "./FooterAccount";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className="border-t border-border bg-background cookie-banner-safe-bottom">
       <div className="mx-auto max-w-[934px] px-4 pt-8 pb-12 text-xs text-muted-foreground md:px-0">
         <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-2 text-foreground/80">
           <li><Link href="/policy/" className="font-bold text-foreground">이용약관 · 운영 정책</Link></li>
