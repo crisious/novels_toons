@@ -107,7 +107,7 @@ function SmallCard({ novel }) {
         </div>
         <Badges novel={novel} />
       </div>
-      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] break-keep [overflow-wrap:anywhere] lg:text-[12px] lg:leading-[16px]">{novel.title}</p>
+      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] break-keep [overflow-wrap:anywhere] lg:text-[12px] lg:leading-[17px]">{novel.title}</p>
       <p className="mt-0.5 text-xs text-muted-foreground lg:text-[11px]">
         {novel.kind === "웹툰" ? "웹툰" : novel.completed ? "웹소설 · 완결" : "웹소설"}
       </p>
@@ -309,7 +309,7 @@ export default function HomeView() {
       .filter(Boolean)
       .slice(0, 4);
   }, [lastRead, visibleAll]);
-  const recommended = ordered.slice(0, 20);
+  const recommended = ordered.slice(0, 24);
   // 분류별 줄은 추천 작품 줄에 없는 작품이 하나라도 있을 때만 싣는다 (같은 작품이 줄마다 반복되지 않게)
   const inRecommended = new Set(recommended.map((n) => n.id));
   const pick = (f) => {
@@ -408,7 +408,7 @@ export default function HomeView() {
             <Hero items={ordered.slice(0, 4)} />
 
             <SectionHead title="추천 작품" onMore={() => setTab("웹소설")} />
-            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-5 md:gap-x-3 md:gap-y-4 md:overflow-visible md:px-0 lg:grid-cols-10 lg:gap-x-2" data-testid="home-recommended">
+            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-6 md:gap-x-3 md:gap-y-4 md:overflow-visible md:px-0 lg:grid-cols-8 lg:gap-x-2.5 lg:gap-y-5" data-testid="home-recommended">
               {recommended.map((n) => (
                 <li key={n.id} className="shrink-0 snap-start md:shrink">
                   <SmallCard novel={n} />
