@@ -212,7 +212,11 @@ function Hero({ items }) {
               {i + 1} / {items.length}
             </span>
             <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-              <p className="mb-1 text-xs font-bold text-[#ffd200]">{n.kind === "웹툰" ? "웹툰" : "웹소설"} · {n.genres[0] || "추천"}</p>
+              {(() => {
+                const kindLabel = n.kind === "웹툰" ? "웹툰" : "웹소설";
+                const leadGenre = n.genres.find((g) => g !== kindLabel) || n.genres[0] || "추천";
+                return <p className="mb-1 text-xs font-bold text-[#ffd200]">{kindLabel} · {leadGenre}</p>;
+              })()}
               <p className="text-2xl font-black leading-tight break-keep">{n.title}</p>
               <p className="mt-2 line-clamp-2 text-sm text-white/85">{n.synopsis.replace(/\n/g, " ")}</p>
             </div>
