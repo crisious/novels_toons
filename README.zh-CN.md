@@ -122,7 +122,7 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 仅重新�
 - [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/)：分镜 → 出图 → 气泡合成 → 章节文件夹生成工具与三部网漫共 30 话的分镜
 - [`src/lib/spell.js`](src/lib/spell.js)：基于规则的韩语拼写与分词校对引擎
 - [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js)：浏览器 `localStorage` 存储、同意状态管理及官方连载作品目录（[`catalog.json`](src/lib/catalog.json)）
-- [`docs/bibles/`](docs/bibles/)：十部官方连载作品的设定集（人物口吻与称呼、世界观、逐话剧情）
+- [`docs/bibles/`](docs/bibles/)：14 部官方连载作品的设定集（人物口吻与称呼、世界观、逐话剧情）
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/)：内置网页写作室、作品封面与网漫分镜资源
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs)：用于静态托管兼容的 RSC 产物路径扁平化脚本
 
@@ -133,4 +133,4 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 仅重新�
 - 作者账号与连载作品仅保存在**当前浏览器**中。即使在同一浏览器切换多个账号，连载作品、AI 写作设置（含 API 密钥）与 AI 草稿也会按账号严格隔离；迁移设备时请使用包含写作室书库、收藏与阅读记录的 v2 **创建/恢复备份文件**功能。
 - JSON 备份文件也会将 `IndexedDB` 中保存的网漫分镜图以 Base64 数据格式一并备份和恢复。由于上传时会按 720px 宽度缩放并进行 JPEG 压缩以适配浏览器存储，建议另外妥善保留高分辨率原始图稿。
 - AI 写作代理仅在用户主动填写 API 密钥或服务地址并触发执行时，才会将输入的简介与章节上下文直接发送至用户选择的外部 LLM API。
-- 首页展示本站策划的原创官方连载作品（7 部网络小说，共 80 话）。另有 3 部网漫正在准备画稿，暂未公开。阅读量只统计本浏览器中的阅读次数，为 0 时不显示。推荐作品按 `src/lib/catalog.json` 中的顺序排列，并非排名。在工作室设置中关闭 **공식 연재작 함께 표시**（同时显示官方连载作品）后，仅显示自己的作品。
+- 首页展示本站策划的原创官方连载作品（11 部网络小说，共 120 话）。另有 3 部网漫正在准备画稿，暂未公开。阅读量只统计本浏览器中的阅读次数，为 0 时不显示。推荐作品按 `src/lib/catalog.json` 中的顺序排列，并非排名。在工作室设置中关闭 **공식 연재작 함께 표시**（同时显示官方连载作品）后，仅显示自己的作品。

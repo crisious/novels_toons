@@ -82,9 +82,7 @@ for (const item of IMPORTED_NOVELS) {
 }
 
 // 홈 추천 순서 (편집자가 catalog.json에 적은 순서. 순위가 아니며 비공개 작품은 뺀다)
-export const FEATURED_IDS = CATALOG.filter((w) => w.published !== false)
-  .slice(0, 10)
-  .map((w) => w.id);
+export const FEATURED_IDS = CATALOG.filter((w) => w.published !== false).map((w) => w.id);
 
 // ComfyUI로 그린 웹툰 (scripts/gen_webtoon.py 또는 scripts/import-publish-bundle.mjs 가 toons.json 을 갱신한다)
 const CATALOG_BY_ID = new Map(CATALOG.map((w) => [w.id, w]));

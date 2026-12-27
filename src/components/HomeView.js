@@ -403,7 +403,7 @@ export default function HomeView() {
             <Hero items={ordered.slice(0, 4)} />
 
             <SectionHead title="추천 작품" onMore={() => setTab("웹소설")} />
-            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:px-0" data-testid="home-recommended">
+            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:flex-wrap md:gap-y-4 md:overflow-visible md:px-0" data-testid="home-recommended">
               {recommended.map((n) => (
                 <li key={n.id}>
                   <SmallCard novel={n} />
