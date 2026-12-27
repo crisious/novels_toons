@@ -318,7 +318,10 @@ try {
     await b.evaluate("localStorage.removeItem('mn_views'); localStorage.removeItem('mn_last_read')");
     await b.goto(`${BASE}/`);
     await b.waitFor("!!document.querySelector('[data-testid=home-recommended]')");
-    const rankWords = (await b.text()).match(/랭킹|TOP ?10|인기|지금 ?핫|순위|\bUP\b/g) || [];
+    // 작품 제목·줄거리에 나오는 말(이야기 속 '랭킹판' 등)은 사이트의 순위 표시가 아니므로 그 문장만 빼고 본다
+    const flat = (t) => t.replace(/\s+/g, " ").trim();
+    const uiText = SEED_NOVELS.flatMap((n) => [n.synopsis, n.title]).reduce((t, own) => t.replaceAll(flat(own), " "), flat(await b.text()));
+    const rankWords = uiText.match(/랭킹|TOP ?10|인기|지금 ?핫|순위|\bUP\b/g) || [];
     ok("홈에 근거 없는 순위·인기 표시 없음", rankWords.length === 0, rankWords.join(", "));
     const repeats = await b.evaluate(`(() => {
       const seen = {};
