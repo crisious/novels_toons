@@ -2,6 +2,7 @@
 // 소설 임시 표지(글자 없는 상징 그림)를 public/covers/<id>.jpg (600×900)로, 제목을 넣은 링크 미리보기 그림을
 // public/og/<id>.jpg (1200×630)와 public/og/site.jpg로 만든다. 헤드리스 Chrome만 있으면 된다.
 // 사용법: npm run covers:temp [-- --only <id>] [-- --force] [-- --og-only]
+// --only를 쓰면 사이트 공통 그림(site.jpg)은 그대로 둔다.
 // 진짜 표지를 덮어쓰지 않도록 이미 있는 표지는 --force 없이는 건너뛴다. 미리보기 그림은 지금 표지로 늘 다시 만든다.
 // 진짜 표지로 교체할 때: 같은 파일 이름으로 바꾼 뒤 npm run covers:temp -- --og-only
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -80,6 +81,37 @@ const DESIGNS = {
     mark: (c) => `<g transform="translate(-24 -355) scale(1.08)"><path d="M405 545A62 62 0 1 0 440 655 50 50 0 1 1 405 545Z" fill="${c.accent}"/><path d="M185 800 345 560" stroke="${c.ink}" stroke-width="14" stroke-linecap="round"/><path d="M333 578 342 564" stroke="#170a1e" stroke-width="5"/>
       <path d="M338 570C250 510 170 590 235 650S420 700 350 770 200 810 150 760" fill="none" stroke="${c.accent}" stroke-width="8" stroke-linecap="round"/></g>`,
   },
+  // 서리 낀 냉동창고 통로 끝의 빈 칸과 그 앞의 노란 상자
+  "the-keeper": {
+    font: "sans", bg: ["#d3ecf5", "#5f9fbd"], ink: "#0d2c3d", accent: "#ffc928",
+    back: () => `<path d="M0 0 200 250V470L0 900Z" fill="#8fc0d6"/><path d="M600 0 400 250V470L600 900Z" fill="#7fb3cb"/><path d="M200 470H400L600 900H0Z" fill="#eaf7fb"/>
+      <g stroke="#f4fbfe" stroke-width="9">${[0.2, 0.5, 0.8].map((t) => `<path d="M0 ${900 * t} 200 ${250 + 220 * t}M600 ${900 * t} 400 ${250 + 220 * t}"/>`).join("")}${[60, 125, 170].map((x) => `<path d="M${x} ${x * 1.25}V${900 - x * 2.15}M${600 - x} ${x * 1.25}V${900 - x * 2.15}"/>`).join("")}</g>
+      ${range(40).map((i) => `<circle cx="${Math.round(i * 370.8) % 600}" cy="${i * 22 + 10}" r="${2 + (i % 4)}" fill="#fff" opacity="${0.4 + (i % 3) * 0.2}"/>`).join("")}`,
+    mark: (c) => `<rect x="200" y="250" width="200" height="220" fill="${c.ink}"/><rect x="234" y="290" width="132" height="180" fill="none" stroke="#d3ecf5" stroke-width="7" stroke-dasharray="20 14"/>
+      <rect x="222" y="410" width="156" height="136" rx="6" fill="${c.accent}"/><path d="M222 452H378M300 410V452" stroke="#a86f00" stroke-width="9"/>`,
+  },
+  // 비 오는 밤, 살 하나가 휜 초록 우산
+  "the-restorer": {
+    font: "serif", bg: ["#38322c", "#14110f"], ink: "#f6ead6", accent: "#f0a63c",
+    back: (c) => `<circle cx="300" cy="380" r="290" fill="${c.accent}" opacity=".13"/><circle cx="300" cy="380" r="205" fill="${c.accent}" opacity=".16"/><g stroke="#cfd9d6" stroke-width="4" stroke-linecap="round" opacity=".38">${range(46).map((i) => `<path d="M${Math.round(i * 370.8) % 600} ${i * 19 + 5}l-9 40"/>`).join("")}</g>`,
+    mark: (c) => `<path d="M300 385V515q0 34-32 34t-32-30" fill="none" stroke="${c.ink}" stroke-width="13" stroke-linecap="round"/><path d="M300 222V250" stroke="${c.ink}" stroke-width="12" stroke-linecap="round"/>
+      <path d="M100 400C112 300 198 242 300 242S470 292 484 372L516 354 474 424Q440 380 400 400 350 364 300 400 250 364 200 400 150 364 100 400Z" fill="#2f9a62"/>
+      <g fill="none" stroke="#14593a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M300 246Q216 300 200 398M300 246V398M300 246Q386 300 400 398"/></g><path d="M300 246Q440 278 478 372L522 348" fill="none" stroke="${c.accent}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // 동트는 아파트 단지 앞, 옆구리가 찌그러진 양동이
+  "the-second-lion": {
+    font: "sans", bg: ["#3b5570", "#f3a07a"], ink: "#fff6ec", accent: "#ffe08a",
+    back: () => `<g fill="#2b3a50">${[[0, 430, 90], [104, 350, 84], [202, 470, 96], [312, 390, 84], [410, 455, 88], [512, 340, 88]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${900 - y}"/>`).join("")}</g><g fill="#ffe08a">${[[126, 380], [334, 420], [540, 372], [24, 462]].map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="20"/>`).join("")}</g><path d="M0 560H600V900H0Z" fill="#1e2838"/>`,
+    mark: () => `<ellipse cx="300" cy="556" rx="150" ry="18" fill="#0f1622"/><path d="M172 318C172 190 428 190 428 318" fill="none" stroke="#f7fafc" stroke-width="11"/>
+      <path d="M168 320 206 552H394L404 490 362 446 420 396 432 320Z" fill="#c3ced8"/><path d="M404 490 362 446 420 396 398 446Z" fill="#6f7f8f"/><path d="M196 350 226 530" stroke="#f7fafc" stroke-width="13" stroke-linecap="round"/>
+      <ellipse cx="300" cy="320" rx="132" ry="30" fill="#4d5c6c" stroke="#f7fafc" stroke-width="11"/>`,
+  },
+  // 눈밭에 혼자 녹은 검은 동그라미와 가는 김
+  "two-shovels": {
+    font: "serif", bg: ["#8d9bab", "#f4f6f8"], ink: "#1d2733", accent: "#4a5a6c",
+    back: () => `<path d="M0 330 140 190 250 290 400 150 600 320V900H0Z" fill="#76869a"/><path d="M0 400Q170 330 330 375T600 350V900H0Z" fill="#f7f9fb"/><path d="M0 660Q220 590 600 700V900H0Z" fill="#dfe6ed"/>${range(36).map((i) => `<circle cx="${(i * 173) % 600}" cy="${(i * 89) % 340}" r="${2 + (i % 3)}" fill="#fff" opacity=".8"/>`).join("")}`,
+    mark: () => `<ellipse cx="300" cy="500" rx="126" ry="46" fill="#cbd5df"/><ellipse cx="300" cy="502" rx="104" ry="35" fill="#11161c"/><path d="M300 486C262 440 338 400 302 350S326 270 300 226" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" opacity=".55"/><path d="M300 486C262 440 338 400 302 350S326 270 300 226" fill="none" stroke="#5d6d7f" stroke-width="7" stroke-linecap="round"/>`,
+  },
 };
 
 const nm = (p) => pathToFileURL(join(ROOT, "node_modules", p)).href;
@@ -144,7 +176,7 @@ async function main(argv) {
       else console.log(`표지가 없어 건너뜀 public/og/${w.id}.jpg`);
     }
     const ready = published.filter((w) => existsSync(join(OUT, `${w.id}.jpg`)));
-    if (ready.length) await shoot(siteOgHtml(ready), join(OG, "site.jpg"), 1200, 630);
+    if (ready.length && !only) await shoot(siteOgHtml(ready), join(OG, "site.jpg"), 1200, 630);
   } finally {
     await b.close();
     rmSync(dir, { recursive: true, force: true });
