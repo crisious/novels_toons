@@ -122,7 +122,7 @@ The novel covers currently online are temporary symbol covers rendered with head
 - [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): Storyboard → panel art → lettering → episode folder pipeline and storyboards for three webtoons (30 episodes)
 - [`src/lib/spell.js`](src/lib/spell.js): Rule-based Korean spelling and spacing correction engine
 - [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): Browser `localStorage` persistence, consent state helpers, and the official series catalog ([`catalog.json`](src/lib/catalog.json))
-- [`docs/bibles/`](docs/bibles/): Story bibles for the 15 official series (voices, forms of address, world rules, per-episode plots)
+- [`docs/bibles/`](docs/bibles/): Story bibles for the 19 official series (voices, forms of address, world rules, per-episode plots)
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/): Embedded web Writing Room, series covers, and webtoon panel assets
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs): Path-flattening script for static hosting RSC compatibility
 
@@ -133,4 +133,28 @@ The novel covers currently online are temporary symbol covers rendered with head
 - Author accounts and serialized works are stored **only in your current browser**. Works, AI settings (including API keys), and AI drafts are isolated per account even when sharing a browser. Use the v2 **Export / Restore Backup** (which also includes Writing Room drafts/wiki, favorites, and reading history) when moving devices.
 - JSON backup files also back up and restore author-uploaded webtoon panel images from `IndexedDB` as Base64 data URLs. Because panels are resized to 720px width and JPEG-compressed for browser storage, keep your high-resolution original artwork separately.
 - The AI Writing Agent sends entered synopsis and episode context directly to your chosen external LLM API only when you explicitly configure an API key or server URL and run it.
-- The home screen features original official series planned for this site (12 web novels, 130 episodes). Three webtoons are held back until their artwork is ready. View counts only cover reads in this browser and stay hidden at zero. Recommended works follow the order in `src/lib/catalog.json`, not a ranking. You can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.
+- The home screen features original official series planned for this site (16 web novels, 170 episodes). Three webtoons are held back until their artwork is ready. View counts only cover reads in this browser and stay hidden at zero. Recommended works follow the order in `src/lib/catalog.json`, not a ranking. You can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.
+
+<details>
+<summary>Published Official Web Novels (16 series, 170 episodes)</summary>
+
+| Title | Author | Genres | Episodes |
+| --- | --- | --- | --- |
+| The Pieces (조각 모음) | Baek Doyeon | Web Novel · Mystery | 10 ep (Completed) |
+| While It's Warm (식기 전에) | Cha Donggeon | Web Novel | 10 ep (Completed) |
+| All Is Well (별일 없으십니다) | Jo Haewon | Web Novel · Mystery | 10 ep (Completed) |
+| Archive of the Ash Crown (잿빛 왕관의 기록관) | Seo Yunha | Fantasy · Mystery | 12 ep (Ongoing) |
+| Proof of Life (생존 확인) | Yoon Sejin | Mystery · Sci-Fi | 10 ep (Completed) |
+| The Keeper (창고지기) | Moon Haram | Game · Web Novel | 10 ep (Completed) |
+| The Tea House at Mount Zhongnan (종남산 끝자락의 찻집 주인) | Mukhyangjae | Martial Arts · Fantasy | 12 ep (Completed) |
+| The Restorer (복원사) | Ryu Ian | Sci-Fi · Mystery | 10 ep (Completed) |
+| Not Leaving (가지 않는다) | Min Seoha | Game · Fantasy | 10 ep (Completed) |
+| The Discarded Duchess's Ledger (폐기된 공작부인의 회계장부) | Claire Han | Romance Fantasy · Romance | 12 ep (Ongoing) |
+| The Second Lion (두 번째 사자) | Oh Saebyeok | Web Novel · Mystery | 10 ep (Completed) |
+| Seoul Abyss Dispatch Unit 0 (서울 심연구조대 0번 출동반) | Kang Taejun | Urban Fantasy · Game | 12 ep (Ongoing) |
+| Two Shovels (두 삽) | Han Seori | Mystery | 10 ep (Completed) |
+| The Lighthouse Keeper of Lagrange L2 (라그랑주 L2의 등대지기) | Yoon Gwedo | Sci-Fi · Mystery | 12 ep (Completed) |
+| Gyeongseong Steam Locomotive & Secret Dispatch (경성 증기기관차와 비변사 밀서) | Lee Dogyeong | Alternate History · Mystery · Light Novel | 10 ep (Ongoing) |
+| Midnight Velvet Atelier (자정의 벨벳 아틀리에, 19+) | Chaerin | Romance · Short Stories | 10 ep (Completed) |
+
+</details>
