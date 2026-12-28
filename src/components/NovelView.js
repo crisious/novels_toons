@@ -36,7 +36,7 @@ export default function NovelView({ novel }) {
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 to-black/70" />
         <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 py-10 md:flex-row md:items-end md:gap-8 md:px-0">
-          <div className="relative aspect-[2/3] w-44 shrink-0 overflow-hidden rounded-lg shadow-2xl ring-1 ring-white/15 md:w-[200px]">
+          <div className="relative aspect-[2/3] w-44 shrink-0 overflow-hidden rounded-xl shadow-[0_22px_50px_rgba(0,0,0,0.65)] ring-1 ring-white/20 md:w-[208px]">
             <Cover novel={novel} showTitle={false} />
           </div>
           <div className="min-w-0 flex-1 text-center md:text-left">

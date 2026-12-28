@@ -58,33 +58,41 @@ function matches(n, tab) {
   return Boolean(n.genres?.includes(tab));
 }
 
-// 왼쪽 위 작은 표시들 (연재 중·완결·이 브라우저에서 연재한 내 작품·19금)
+// 왼쪽 위 카카오페이지 스타일 미니 뱃지 (연재·완결·MY·19금 — 표지 이미지와 중복되지 않게 UI 오버레이에만 배치)
 function Badges({ novel }) {
   return (
     <>
-      <div className="pointer-events-none absolute left-1 top-1 flex gap-0.5">
+      <div className="pointer-events-none absolute left-1.5 top-1.5 flex items-center gap-1">
         {novel.completed ? (
-          <span className="rounded-full bg-black/80 px-1.5 py-px text-[10px] font-bold leading-[14px] text-[#34d399]">완결</span>
+          <span className="rounded-[5px] bg-black/75 px-1.5 py-[2px] text-[10px] font-extrabold leading-none tracking-[-0.02em] text-white/95 backdrop-blur-sm ring-1 ring-white/15">
+            완결
+          </span>
         ) : (
-          <span className="rounded-full bg-black/80 px-1.5 py-px text-[10px] font-bold leading-[14px] text-[#ffd200]">◷ 연재</span>
+          <span className="rounded-[5px] bg-[#ffd200] px-1.5 py-[2px] text-[10px] font-black leading-none tracking-[-0.02em] text-black shadow-sm">
+            UP
+          </span>
         )}
         {novel.source === "writer" && (
-          <span className="rounded-full bg-[#ff3b30] px-1.5 py-px text-[10px] font-bold leading-[14px] text-white">MY</span>
+          <span className="rounded-[5px] bg-[#ff3b30] px-1.5 py-[2px] text-[10px] font-extrabold leading-none text-white shadow-sm">
+            MY
+          </span>
         )}
       </div>
       {novel.adult && (
-        <span className="pointer-events-none absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-[#ff3b30] text-[9px] font-bold text-white">19</span>
+        <span className="pointer-events-none absolute right-1.5 top-1.5 grid h-[18px] w-[18px] place-items-center rounded-[5px] bg-[#ff3b30] text-[9px] font-black text-white shadow-sm ring-1 ring-black/20">
+          19
+        </span>
       )}
     </>
   );
 }
 
-// 2:3 북커버 표지 카드 + 하단 제목/메타 (장르·탭 목록에서 표지 디자인을 가리지 않고 온전히 보여 준다)
+// 2:3 카카오페이지 스타일 풀블리드 웹소설 표지 카드 + 하단 제목/메타
 export function TallCard({ novel, sub }) {
   const note = sub ?? (novel.views > 0 ? shortViews(novel.views) : novel.author);
   return (
     <Link href={novelHref(novel)} className="group block">
-      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-muted shadow-sm ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-md dark:ring-white/10">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-muted shadow-sm ring-1 ring-black/8 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lg dark:ring-white/12">
         <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.03]">
           <Cover novel={novel} showTitle={false} />
         </div>
@@ -102,13 +110,13 @@ export function TallCard({ novel, sub }) {
 function SmallCard({ novel }) {
   return (
     <Link href={novelHref(novel)} className="group block w-[98px] shrink-0 snap-start md:w-full">
-      <div className="relative h-[147px] overflow-hidden rounded-lg bg-muted shadow-sm ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-md dark:ring-white/10 md:h-auto md:aspect-[2/3]">
+      <div className="relative h-[147px] overflow-hidden rounded-xl bg-muted shadow-sm ring-1 ring-black/8 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md dark:ring-white/12 md:h-auto md:aspect-[2/3]">
         <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.03]">
           <Cover novel={novel} showTitle={false} />
         </div>
         <Badges novel={novel} />
       </div>
-      <p className="mt-2 line-clamp-2 text-[13px] leading-[18px] break-keep [overflow-wrap:anywhere] lg:text-[12px] lg:leading-[17px]">{novel.title}</p>
+      <p className="mt-2 line-clamp-2 text-[13px] font-semibold leading-[18px] break-keep [overflow-wrap:anywhere] group-hover:underline lg:text-[12px] lg:leading-[17px]">{novel.title}</p>
       <p className="mt-0.5 text-xs text-muted-foreground lg:text-[11px]">
         {novel.kind === "웹툰" ? "웹툰" : novel.completed ? "웹소설 · 완결" : "웹소설"}
       </p>
@@ -213,7 +221,7 @@ function Hero({ items }) {
               {i + 1} / {items.length}
             </span>
             <div className="relative z-10 flex flex-1 items-center justify-center pt-1 pb-3">
-              <div className="relative aspect-[2/3] h-full max-h-[244px] overflow-hidden rounded-lg bg-muted shadow-[0_18px_38px_rgba(0,0,0,0.65)] ring-1 ring-white/15 transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]">
+              <div className="relative aspect-[2/3] h-full max-h-[268px] overflow-hidden rounded-xl bg-muted shadow-[0_20px_44px_rgba(0,0,0,0.72)] ring-1 ring-white/20 transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]">
                 <Cover novel={n} showTitle={false} />
               </div>
             </div>
