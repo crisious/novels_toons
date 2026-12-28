@@ -13,6 +13,7 @@ export default function NovelView({ novel }) {
   const [views] = useViews();
   const [lastRead] = useStored(KEYS.lastRead, {});
   const [desc, setDesc] = useState(false);
+  const [rangeStart, setRangeStart] = useState(0); // 0 = 전체, 그 외 = 1, 11, 21...
   const { verified, checked, confirm } = useAdultAccess(Boolean(novel.adult));
 
   if (novel.adult && !checked) return <main className="min-h-screen bg-background" />;
@@ -22,7 +23,16 @@ export default function NovelView({ novel }) {
   const totalViews = (novel.views || 0) + (views[novel.id] || 0);
   const epViews = (ep) => (ep.views || 0) + (views[ep.id] || 0);
   const eps = visibleEpisodes(novel, Date.now());
-  const shownEps = desc ? [...eps].reverse() : eps;
+  const rangeSize = 10;
+  const ranges = [];
+  if (eps.length > 20) {
+    for (let s = 1; s <= eps.length; s += rangeSize) {
+      ranges.push({ start: s, end: Math.min(eps.length, s + rangeSize - 1) });
+    }
+  }
+  const rangedEps =
+    rangeStart > 0 ? eps.filter((e) => e.no >= rangeStart && e.no < rangeStart + rangeSize) : eps;
+  const shownEps = desc ? [...rangedEps].reverse() : rangedEps;
   const last = lastRead[novel.id] && eps.find((e) => e.id === lastRead[novel.id]);
   const first = last || eps[0];
 
@@ -118,6 +128,44 @@ export default function NovelView({ novel }) {
               </Link>
             </div>
           </div>
+          {ranges.length > 0 && (
+            <div
+              className="mb-4 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+              role="tablist"
+              aria-label="회차 구간 선택"
+              data-testid="episode-range-tabs"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rangeStart === 0}
+                onClick={() => setRangeStart(0)}
+                className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors ${
+                  rangeStart === 0
+                    ? "bg-foreground text-background"
+                    : "border border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                }`}
+              >
+                전체 ({eps.length})
+              </button>
+              {ranges.map((r) => (
+                <button
+                  key={r.start}
+                  type="button"
+                  role="tab"
+                  aria-selected={rangeStart === r.start}
+                  onClick={() => setRangeStart(r.start)}
+                  className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-bold transition-colors ${
+                    rangeStart === r.start
+                      ? "bg-foreground text-background"
+                      : "border border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                  }`}
+                >
+                  {r.start}~{r.end}화
+                </button>
+              ))}
+            </div>
+          )}
           {eps.length === 0 ? (
             <p className="py-10 text-center text-muted-foreground">아직 올라온 회차가 없어요.</p>
           ) : (
@@ -126,10 +174,10 @@ export default function NovelView({ novel }) {
                 <li key={ep.id}>
                   <Link
                     href={readHref(novel, ep)}
-                    className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-5 transition-colors hover:border-foreground/30 hover:bg-muted/40"
+                    className="group flex items-center justify-between gap-3 sm:gap-4 rounded-xl border border-border bg-card px-4 py-4 sm:px-5 sm:py-5 transition-colors hover:border-foreground/30 hover:bg-muted/40"
                   >
                     {ep.images?.[0] && (
-                      <div className="relative hidden h-[56px] w-[76px] shrink-0 overflow-hidden rounded sm:block">
+                      <div className="relative h-[52px] w-[68px] shrink-0 overflow-hidden rounded sm:h-[56px] sm:w-[76px]">
                         <ToonImage src={ep.images[0]} alt="" className="h-full object-cover" />
                       </div>
                     )}
@@ -139,12 +187,13 @@ export default function NovelView({ novel }) {
                         {ep.label ? <span className="ml-1.5 font-normal text-muted-foreground">{ep.label}</span> : null}
                         {ep.ai ? <span className="ml-1.5 rounded bg-[#ffd200] px-1 text-[10px] font-bold text-black align-middle">AI</span> : null}
                       </p>
-                      <h3 className="mt-1 text-lg font-bold group-hover:underline break-keep">
+                      <h3 className="mt-1 text-base sm:text-lg font-bold group-hover:underline break-keep">
                         {ep.title}
                       </h3>
                     </div>
                     <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
                       {ep.charCount ? <span className="hidden sm:inline">약 {ep.charCount.toLocaleString("en-US")}자</span> : null}
+                      {ep.images?.length ? <span className="hidden sm:inline">{ep.images.length}컷</span> : null}
                       {epViews(ep) > 0 && (
                         <span className="flex items-center gap-1" data-testid="episode-views">
                           <EyeIcon size={13} />

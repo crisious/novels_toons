@@ -547,7 +547,7 @@ async function main(argv) {
 
   const catalog = JSON.parse(readFileSync(join(ROOT, "src", "lib", "catalog.json"), "utf8"));
   const designs = JSON.parse(readFileSync(join(ROOT, "scripts", "cover-designs.json"), "utf8"));
-  const novels = catalog.filter((w) => w.published !== false && w.kind === "소설");
+  const novels = catalog.filter((w) => w.published !== false && (w.kind === "소설" || designs[w.id]));
   const targets = novels.filter((w) => !onlySet || onlySet.has(w.id));
 
   mkdirSync(OUT_DIR, { recursive: true });

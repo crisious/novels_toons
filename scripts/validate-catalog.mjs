@@ -14,7 +14,7 @@ const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const LIMITS = {
   minSynopsis: 80,
   minEpisodes: 10,
-  maxEpisodes: 20,
+  maxEpisodes: 60,
   minChars: 3500,
   minParagraphs: 25,
   minPanels: 6,

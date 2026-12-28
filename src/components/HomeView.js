@@ -118,7 +118,13 @@ function SmallCard({ novel }) {
       </div>
       <p className="mt-2 line-clamp-2 text-[13px] font-semibold leading-[18px] break-keep [overflow-wrap:anywhere] group-hover:underline lg:text-[12px] lg:leading-[17px]">{novel.title}</p>
       <p className="mt-0.5 text-xs text-muted-foreground lg:text-[11px]">
-        {novel.kind === "웹툰" ? "웹툰" : novel.completed ? "웹소설 · 완결" : "웹소설"}
+        {novel.kind === "웹툰"
+          ? novel.completed
+            ? `웹툰 · ${novel.episodes?.length || 0}화 완결`
+            : "웹툰"
+          : novel.completed
+            ? "웹소설 · 완결"
+            : "웹소설"}
       </p>
     </Link>
   );
@@ -323,7 +329,7 @@ export default function HomeView() {
       .filter(Boolean)
       .slice(0, 4);
   }, [lastRead, visibleAll]);
-  const recommended = ordered.slice(0, 44);
+  const recommended = ordered.slice(0, 48);
   // 분류별 줄은 추천 작품 줄에 없는 작품이 하나라도 있을 때만 싣는다 (같은 작품이 줄마다 반복되지 않게)
   const inRecommended = new Set(recommended.map((n) => n.id));
   const pick = (f) => {
@@ -455,7 +461,16 @@ export default function HomeView() {
               <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-6" data-testid="home-filtered-grid">
                 {filtered.map((n) => (
                   <li key={n.id}>
-                    <TallCard novel={n} sub={tab === "most-read" ? `이 브라우저에서 ${shortViews(myViews[n.id])}회` : undefined} />
+                    <TallCard
+                      novel={n}
+                      sub={
+                        tab === "most-read"
+                          ? `이 브라우저에서 ${shortViews(myViews[n.id])}회`
+                          : tab === "웹툰"
+                            ? `${n.author} · 총 ${n.episodes?.length || 0}화`
+                            : undefined
+                      }
+                    />
                   </li>
                 ))}
               </ul>

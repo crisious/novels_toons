@@ -358,5 +358,16 @@
     "skew": -4,
     "kicker": "SF 재난 미스터리",
     "lines": [{ "text": "정상 범위", "highlight": "정상" }]
+  },
+  "toon-glass-tower-clockmaker": {
+    "style": "fantasy",
+    "font": "notoserif",
+    "palette": "royal-gold",
+    "ornament": "diamond",
+    "kicker": "FANTASY WEBTOON · 50화 완결",
+    "lines": [
+      { "text": "유리탑의", "scale": 0.78 },
+      { "text": "마지막 시계공", "scale": 1.16, "accent": true }
+    ]
   }
 }

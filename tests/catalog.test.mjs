@@ -67,15 +67,28 @@ describe("official catalog", () => {
     }
     assert.ok(FEATURED_IDS.every((id) => seedById(id)));
     // 공개 작품은 모두 추천 순서에 들어가고, 맨 앞에는 19금 작품이 오지 않으며 19금 작품은 맨 끝에 둔다
-    assert.equal(SEED_NOVELS.length, 44);
-    assert.equal(OFFICIAL_WORKS.length, 47);
+    assert.equal(SEED_NOVELS.length, 45);
+    assert.equal(OFFICIAL_WORKS.length, 48);
     assert.equal(
       SEED_NOVELS.reduce((sum, n) => sum + n.episodes.length, 0),
-      450,
+      500,
     );
     assert.deepEqual(new Set(FEATURED_IDS), new Set(catalog.filter((w) => w.published).map((w) => w.id)));
     assert.equal(seedById(FEATURED_IDS[0]).adult, false);
     assert.equal(FEATURED_IDS.at(-1), "midnight-velvet-atelier");
+
+    // 50부작 공개 웹툰 무결성 확인
+    const flagshipToon = seedById("toon-glass-tower-clockmaker");
+    assert.ok(flagshipToon, "공개 50부작 웹툰이 SEED_NOVELS에 존재해야 함");
+    assert.equal(flagshipToon.kind, "웹툰");
+    assert.equal(flagshipToon.completed, true);
+    assert.equal(flagshipToon.episodes.length, 50);
+    assert.equal(new Set(flagshipToon.episodes.map((e) => e.title)).size, 50);
+    flagshipToon.episodes.forEach((ep, i) => {
+      assert.equal(ep.no, i + 1);
+      assert.ok(ep.images.length >= 6, `${ep.no}화 컷 수 부족`);
+      assert.equal(ep.images.length, ep.alt.length);
+    });
   });
 
   it("hides unpublished works everywhere the public list is used, and keeps their data", () => {

@@ -681,6 +681,32 @@ export default function ReadPage() {
                 <XIcon size={18} />
               </button>
             </div>
+            {episodes.length > 20 && (
+              <div className="flex gap-1.5 overflow-x-auto border-b border-border px-4 py-2.5 no-scrollbar" data-testid="toc-range-jump">
+                {Array.from({ length: Math.ceil(episodes.length / 10) }, (_, gi) => {
+                  const startNo = gi * 10 + 1;
+                  const endNo = Math.min(episodes.length, startNo + 9);
+                  const activeGroup = ep.no >= startNo && ep.no <= endNo;
+                  return (
+                    <button
+                      key={startNo}
+                      type="button"
+                      onClick={() => {
+                        const target = document.querySelector(`[data-testid="toc-ep-${startNo}"]`);
+                        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                        activeGroup
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {startNo}~{endNo}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <ul className="flex-1 overflow-y-auto divide-y divide-border">
               {episodes.map((item) => {
                 const isCurrent = item.id === ep.id;
