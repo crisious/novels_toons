@@ -122,7 +122,7 @@ The novel covers currently online are temporary symbol covers rendered with head
 - [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): Storyboard → panel art → lettering → episode folder pipeline and storyboards for three webtoons (30 episodes)
 - [`src/lib/spell.js`](src/lib/spell.js): Rule-based Korean spelling and spacing correction engine
 - [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): Browser `localStorage` persistence, consent state helpers, and the official series catalog ([`catalog.json`](src/lib/catalog.json))
-- [`docs/bibles/`](docs/bibles/): Story bibles for the 27 official series (voices, forms of address, world rules, per-episode plots)
+- [`docs/bibles/`](docs/bibles/): Story bibles for the 31 official series (voices, forms of address, world rules, per-episode plots)
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/): Embedded web Writing Room, series covers, and webtoon panel assets
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs): Path-flattening script for static hosting RSC compatibility
 
@@ -133,23 +133,27 @@ The novel covers currently online are temporary symbol covers rendered with head
 - Author accounts and serialized works are stored **only in your current browser**. Works, AI settings (including API keys), and AI drafts are isolated per account even when sharing a browser. Use the v2 **Export / Restore Backup** (which also includes Writing Room drafts/wiki, favorites, and reading history) when moving devices.
 - JSON backup files also back up and restore author-uploaded webtoon panel images from `IndexedDB` as Base64 data URLs. Because panels are resized to 720px width and JPEG-compressed for browser storage, keep your high-resolution original artwork separately.
 - The AI Writing Agent sends entered synopsis and episode context directly to your chosen external LLM API only when you explicitly configure an API key or server URL and run it.
-- The home screen features original official series planned for this site (24 web novels, 250 episodes). Three webtoons are held back until their artwork is ready. View counts only cover reads in this browser and stay hidden at zero. Recommended works follow the order in `src/lib/catalog.json`, not a ranking. You can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.
+- The home screen features original official series planned for this site (28 web novels, 290 episodes). Three webtoons are held back until their artwork is ready. View counts only cover reads in this browser and stay hidden at zero. Recommended works follow the order in `src/lib/catalog.json`, not a ranking. You can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.
 
 <details>
-<summary>Published Official Web Novels (24 series, 250 episodes)</summary>
+<summary>Published Official Web Novels (28 series, 290 episodes)</summary>
 
 | Title | Author | Genres | Episodes |
 | --- | --- | --- | --- |
-| The Click (딸깍) | Yoon Daon | Web Novel · Mystery | 10 ep (Completed) |
-| By Mouth (입에서 입으로) | Song Yeonwoo | Web Novel | 10 ep (Completed) |
+| Marks (눈금) | Ha Jinwoo | Web Novel | 10 ep (Completed) |
+| A Day Without Guests (손 없는 날) | Goo Taeyoon | Web Novel · Mystery | 10 ep (Completed) |
 | Archive of the Ash Crown (잿빛 왕관의 기록관) | Seo Yunha | Fantasy · Mystery | 12 ep (Ongoing) |
-| Lot Seven (7번) | Jin Taeha | Mystery · Sci-Fi | 10 ep (Completed) |
+| Blue Letters Are Guesses (파란 글자는 추정) | Noh Yujin | Mystery · Sci-Fi | 10 ep (Completed) |
 | Not Leaving (가지 않는다) | Min Seoha | Game · Fantasy | 10 ep (Completed) |
-| No Crocodile (악어 없음) | Jang Bori | Web Novel · Mystery | 10 ep (Completed) |
+| Brine (절임) | Shin Sodam | Web Novel | 10 ep (Completed) |
 | The Tea House at Mount Zhongnan (종남산 끝자락의 찻집 주인) | Mukhyangjae | Martial Arts · Fantasy | 12 ep (Completed) |
+| The Click (딸깍) | Yoon Daon | Web Novel · Mystery | 10 ep (Completed) |
+| The Discarded Duchess's Ledger (폐기된 공작부인의 회계장부) | Claire Han | Romance Fantasy · Romance | 12 ep (Ongoing) |
+| By Mouth (입에서 입으로) | Song Yeonwoo | Web Novel | 10 ep (Completed) |
+| Lot Seven (7번) | Jin Taeha | Mystery · Sci-Fi | 10 ep (Completed) |
+| No Crocodile (악어 없음) | Jang Bori | Web Novel · Mystery | 10 ep (Completed) |
 | Struck Through (지운 줄) | Park Sihyeon | Web Novel | 10 ep (Completed) |
 | One Left (남은 한 번) | Nam Siwoo | Mystery | 10 ep (Completed) |
-| The Discarded Duchess's Ledger (폐기된 공작부인의 회계장부) | Claire Han | Romance Fantasy · Romance | 12 ep (Ongoing) |
 | The Pieces (조각 모음) | Baek Doyeon | Web Novel · Mystery | 10 ep (Completed) |
 | Leftover Bytes (남는 바이트) | Jeong Woojin | Game · Web Novel | 10 ep (Completed) |
 | While It's Warm (식기 전에) | Cha Donggeon | Web Novel | 10 ep (Completed) |
