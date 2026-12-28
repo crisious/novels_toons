@@ -1466,6 +1466,220 @@ const DESIGNS = {
       </g>
     </g>`,
   },
+  // 어두운 밤 극장 객석 배경 위, 좁고 따뜻한 영사기 빛줄기 아래 놓인 붉은 벨벳 빈 좌석 실루엣, 누런 우동 국물 원형 얼룩이 번진 접힌 흰 종이 냅킨과 얇은 검은 볼펜(무문자)
+  background: {
+    font: "serif", bg: ["#16111a", "#060409"], ink: "#f7efe6", accent: "#e09a43",
+    back: () => `<defs>
+        <linearGradient id="bgBeam" x1="0.12" y1="0" x2="0.62" y2="1">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity=".28"/>
+          <stop offset="46%" stop-color="#f59e0b" stop-opacity=".14"/>
+          <stop offset="100%" stop-color="#060409" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="bgGlow" cx="46%" cy="38%" r="46%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity=".22"/>
+          <stop offset="60%" stop-color="#7f1d1d" stop-opacity=".1"/>
+          <stop offset="100%" stop-color="#060409" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#bgGlow)"/>
+      <g fill="#120b14" opacity=".86">
+        ${[16, 134, 252, 370, 488].map((x) => `<rect x="${x}" y="276" width="96" height="128" rx="18"/>`).join("")}
+        ${[-28, 92, 212, 332, 452, 572].map((x) => `<rect x="${x}" y="350" width="102" height="148" rx="20"/>`).join("")}
+      </g>
+      <polygon points="74,0 164,0 478,610 184,610" fill="url(#bgBeam)"/>
+      <g fill="#fef3c7">
+        ${range(28).map((i) => `<circle cx="${130 + ((i * 83) % 280)}" cy="${60 + ((i * 57) % 420)}" r="${1 + (i % 3) * 0.6}" opacity="${0.14 + (i % 4) * 0.08}"/>`).join("")}
+      </g>
+      <path d="M0 538H600V900H0Z" fill="#07050a" opacity=".92"/>
+      <path d="M0 538H600" stroke="#241825" stroke-width="2.5" opacity=".7"/>`,
+    mark: () => `<g>
+      <ellipse cx="272" cy="536" rx="164" ry="18" fill="#030205" opacity=".86"/>
+      <g>
+        <rect x="174" y="458" width="18" height="72" rx="5" fill="#18121c" stroke="#3c2a3a" stroke-width="2"/>
+        <rect x="348" y="458" width="18" height="72" rx="5" fill="#18121c" stroke="#3c2a3a" stroke-width="2"/>
+        <rect x="164" y="232" width="212" height="222" rx="34" fill="#6b1420" stroke="#a62839" stroke-width="3.5"/>
+        <rect x="180" y="246" width="180" height="194" rx="24" fill="#881928"/>
+        <path d="M188 260C226 242 314 242 352 260" fill="none" stroke="#f5b87a" stroke-width="4" stroke-linecap="round" opacity=".42"/>
+        <path d="M226 254V430M314 254V430" stroke="#530e18" stroke-width="3.5" opacity=".55"/>
+        <rect x="168" y="408" width="204" height="58" rx="18" fill="#520f19" stroke="#992334" stroke-width="3"/>
+        <path d="M188 422H352" stroke="#d96b6b" stroke-width="3" stroke-linecap="round" opacity=".36"/>
+        <rect x="136" y="348" width="38" height="122" rx="14" fill="#3a0d16" stroke="#7c1d2b" stroke-width="3"/>
+        <rect x="366" y="348" width="38" height="122" rx="14" fill="#3a0d16" stroke="#7c1d2b" stroke-width="3"/>
+        <path d="M144 358H166M374 358H396" stroke="#eab377" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>
+      </g>
+      <g transform="translate(310 412) rotate(-9)">
+        <ellipse cx="86" cy="116" rx="94" ry="14" fill="#030205" opacity=".82"/>
+        <path d="M12 24L154 14L170 104L24 114Z" fill="#ebe3d5" stroke="#a89f91" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M18 68L162 58" stroke="#cfc4b2" stroke-width="2.2" opacity=".85"/>
+        <path d="M88 18L98 109" stroke="#d8cebe" stroke-width="1.8" opacity=".65"/>
+        <circle cx="96" cy="64" r="34" fill="#c98a2b" opacity=".24"/>
+        <circle cx="96" cy="64" r="27" fill="none" stroke="#b9771c" stroke-width="5.5" opacity=".52"/>
+        <ellipse cx="99" cy="66" rx="22" ry="19" fill="#d99a32" opacity=".28"/>
+        <circle cx="116" cy="50" r="8" fill="#c48120" opacity=".26"/>
+        <circle cx="72" cy="76" r="5" fill="#b46f16" opacity=".24"/>
+        <g transform="translate(86 82) rotate(24)">
+          <rect x="-82" y="-5" width="150" height="10" rx="5" fill="#171921" stroke="#475569" stroke-width="1.6"/>
+          <path d="M-66 -2H48" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+          <polygon points="68,-4.5 84,0 68,4.5" fill="#cbd5e1"/>
+          <polygon points="80,-1.2 86,0 80,1.2" fill="#0f172a"/>
+          <rect x="-66" y="-8.5" width="44" height="3.5" rx="1.5" fill="#64748b"/>
+        </g>
+      </g>
+    </g>`,
+  },
+  // 어두운 푸른빛 포렌식 밤 배경 위, 사방으로 미세하게 갈라진 반투명 유리 격자 조각들 사이로 비치는 비 젖은 아스팔트와 외로운 호박색 오토바이 전조등 점, 아래 놓인 무표시 크라프트 서류 봉투(무문자)
+  "no-master": {
+    font: "sans", bg: ["#0d192b", "#04070e"], ink: "#eef4fb", accent: "#f59e0b",
+    back: () => `<defs>
+        <radialGradient id="nmHeadlight" cx="50%" cy="38%" r="42%">
+          <stop offset="0%" stop-color="#fbbf24" stop-opacity=".42"/>
+          <stop offset="35%" stop-color="#d97706" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#04070e" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="nmBlueWash" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity=".16"/>
+          <stop offset="55%" stop-color="#1d4ed8" stop-opacity=".08"/>
+          <stop offset="100%" stop-color="#04070e" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#nmBlueWash)"/>
+      <rect width="600" height="900" fill="url(#nmHeadlight)"/>
+      <path d="M0 442H600V900H0Z" fill="#070d17" opacity=".92"/>
+      <path d="M0 442H600" stroke="#1e3550" stroke-width="2.5" opacity=".7"/>
+      <g stroke="#fbbf24" stroke-linecap="round" opacity=".28">
+        <path d="M294 452H306M286 468H314M276 486H324M290 506H310M282 526H318" stroke-width="3.5"/>
+      </g>
+      <g stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round" opacity=".22">
+        ${range(44).map((i) => `<path d="M${(i * 169 + 17) % 620} ${(i * 89 + 13) % 440}l-12 36"/>`).join("")}
+      </g>`,
+    mark: () => `<g>
+      <g>
+        <rect x="116" y="222" width="368" height="224" rx="10" fill="#0b1728" fill-opacity=".55" stroke="#60a5fa" stroke-width="2.4" stroke-opacity=".48"/>
+        <g stroke="#60a5fa" stroke-width="1.2" opacity=".22">
+          ${[176, 238, 300, 362, 424].map((x) => `<path d="M${x} 222V446"/>`).join("")}
+          ${[266, 312, 358, 404].map((y) => `<path d="M116 ${y}H484"/>`).join("")}
+        </g>
+        <g fill="#93c5fd" opacity=".09">
+          <polygon points="300,342 154,222 262,222"/>
+          <polygon points="300,342 388,222 484,264"/>
+          <polygon points="300,342 484,370 402,446"/>
+          <polygon points="300,342 116,386 218,446"/>
+        </g>
+        <g fill="none" stroke="#bae6fd" stroke-linecap="round" stroke-linejoin="round" opacity=".72">
+          <path d="M300 342L242 274L154 222" stroke-width="2.2"/>
+          <path d="M300 342L318 268L262 222" stroke-width="1.8"/>
+          <path d="M300 342L364 282L456 222" stroke-width="2.3"/>
+          <path d="M300 342L404 328L484 294" stroke-width="1.9"/>
+          <path d="M300 342L394 378L484 424" stroke-width="2.1"/>
+          <path d="M300 342L334 402L362 446" stroke-width="1.7"/>
+          <path d="M300 342L240 398L178 446" stroke-width="2"/>
+          <path d="M300 342L196 346L116 322" stroke-width="1.9"/>
+          <path d="M242 274L318 268L364 282L404 328L394 378L334 402L240 398L196 346Z" stroke-width="1.3" opacity=".52"/>
+          <path d="M196 346L146 392M364 282L418 262M240 398L278 432" stroke-width="1.2" opacity=".48"/>
+        </g>
+        <circle cx="300" cy="342" r="46" fill="#f59e0b" opacity=".22"/>
+        <circle cx="300" cy="342" r="24" fill="#fbbf24" opacity=".45"/>
+        <circle cx="300" cy="342" r="10.5" fill="#fef3c7"/>
+        <circle cx="300" cy="342" r="5" fill="#ffffff"/>
+      </g>
+      <g transform="translate(174 424) rotate(-3)">
+        <ellipse cx="128" cy="112" rx="136" ry="15" fill="#02050a" opacity=".86"/>
+        <rect x="6" y="10" width="244" height="102" rx="5" fill="#b48a5a" stroke="#785630" stroke-width="3"/>
+        <rect x="10" y="14" width="236" height="94" rx="3" fill="#c09665" opacity=".7"/>
+        <path d="M6 14L128 66L250 14" fill="#a67c4c" stroke="#6f4e2a" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M6 108L98 56M250 108L158 56" stroke="#8b663c" stroke-width="2" opacity=".55"/>
+        <circle cx="128" cy="66" r="7.5" fill="#8b5e34" stroke="#5c3b1e" stroke-width="2"/>
+        <path d="M12 16H244" stroke="#e3c59d" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+      </g>
+    </g>`,
+  },
+  // 어두운 숯빛 녹음실 밤 배경 위, 은은한 텅스텐 조명 아래 통기타 울림구멍과 여섯 줄 실루엣, 그 위로 매끄럽게 이어지다가 한 곳에서만 부드럽게 솟아오르는 0.4초 들숨 파형 한 줄기(무문자)
+  breath: {
+    font: "serif", bg: ["#161418", "#070608"], ink: "#f6efe5", accent: "#e8a85c",
+    back: () => `<defs>
+        <radialGradient id="brLamp" cx="50%" cy="38%" r="50%">
+          <stop offset="0%" stop-color="#f5b96b" stop-opacity=".28"/>
+          <stop offset="52%" stop-color="#9a5b25" stop-opacity=".11"/>
+          <stop offset="100%" stop-color="#070608" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="brBody" cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#3c2618"/>
+          <stop offset="72%" stop-color="#1c120d"/>
+          <stop offset="100%" stop-color="#0e0907"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#brLamp)"/>
+      <g stroke="#242029" stroke-width="2" opacity=".45">
+        ${range(10).map((r) => `<path d="M0 ${80 + r * 54}H600"/>`).join("")}
+        ${range(7).map((c) => `<path d="M${48 + c * 84} 0V560"/>`).join("")}
+      </g>
+      <path d="M0 554H600V900H0Z" fill="#09080a" opacity=".9"/>`,
+    mark: () => `<g>
+      <path d="M98 334C102 272 154 236 226 236H374C446 236 498 272 502 334C506 378 486 414 478 446C494 486 496 522 486 550H114C104 522 106 486 122 446C114 414 94 378 98 334Z" fill="url(#brBody)" stroke="#5b3d28" stroke-width="3" opacity=".94"/>
+      <rect x="242" y="216" width="116" height="72" rx="4" fill="#18110c" stroke="#4a3120" stroke-width="2.5"/>
+      <path d="M242 246H358M242 272H358" stroke="#6f4e37" stroke-width="2" opacity=".7"/>
+      <circle cx="300" cy="382" r="106" fill="none" stroke="#8a5a32" stroke-width="5" opacity=".7"/>
+      <circle cx="300" cy="382" r="97" fill="none" stroke="#d9a45b" stroke-width="2.4" opacity=".72"/>
+      <circle cx="300" cy="382" r="90" fill="none" stroke="#6f4727" stroke-width="3.5" opacity=".68"/>
+      <circle cx="300" cy="382" r="84" fill="#070506" stroke="#2d1d14" stroke-width="3"/>
+      <rect x="218" y="496" width="164" height="32" rx="7" fill="#17100c" stroke="#533724" stroke-width="2.5"/>
+      <rect x="242" y="504" width="116" height="5" rx="2.5" fill="#d6c5ae" opacity=".75"/>
+      <g>
+        ${[
+          { x: 255, w: 3.4, c: "#c9965b" },
+          { x: 273, w: 3, c: "#d4a46a" },
+          { x: 291, w: 2.6, c: "#dfb37b" },
+          { x: 309, w: 2.2, c: "#e8c493" },
+          { x: 327, w: 1.8, c: "#efe0c8" },
+          { x: 345, w: 1.5, c: "#f7efe4" },
+        ].map(({ x, w, c }) => `<path d="M${x} 222V514" stroke="${c}" stroke-width="${w}" opacity=".76"/>`).join("")}
+      </g>
+      <g>
+        <path d="M96 384H284C302 384 312 382 322 366C330 352 336 318 346 318C356 318 362 368 370 398C376 416 382 406 390 390C398 378 408 384 422 384H504" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".18"/>
+        <path d="M96 384H284C302 384 312 382 322 366C330 352 336 318 346 318C356 318 362 368 370 398C376 416 382 406 390 390C398 378 408 384 422 384H504" fill="none" stroke="#fbbf24" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity=".52"/>
+        <path d="M96 384H284C302 384 312 382 322 366C330 352 336 318 346 318C356 318 362 368 370 398C376 416 382 406 390 390C398 378 408 384 422 384H504" fill="none" stroke="#fef3c7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>`,
+  },
+  // 비 내리는 어두운 밤 편집국 책상 배경 위, 낮은 스탠드 빛이 닿는 연한 종이 한 장 한가운데를 가로지른 굵은 검은 먹색 가림 막대 하나와 대각선으로 놓인 뚜껑 닫힌 검은 유성 마커(무문자)
+  "sentence-outside": {
+    font: "serif", bg: ["#101622", "#06080f"], ink: "#f1f5f9", accent: "#94a3b8",
+    back: () => `<defs>
+        <radialGradient id="soLamp" cx="38%" cy="28%" r="54%">
+          <stop offset="0%" stop-color="#f3e2be" stop-opacity=".26"/>
+          <stop offset="50%" stop-color="#94a3b8" stop-opacity=".09"/>
+          <stop offset="100%" stop-color="#06080f" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#soLamp)"/>
+      <g stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" opacity=".24">
+        ${range(46).map((i) => `<path d="M${(i * 179 + 21) % 620} ${(i * 83 + 9) % 440}l-14 42"/>`).join("")}
+      </g>
+      <path d="M0 448H600V900H0Z" fill="#0d1119" opacity=".92"/>
+      <path d="M0 448H600" stroke="#242e40" stroke-width="3" opacity=".75"/>`,
+    mark: () => `<g>
+      <ellipse cx="292" cy="526" rx="184" ry="18" fill="#03050a" opacity=".84"/>
+      <g transform="rotate(-4 282 372)">
+        <rect x="136" y="232" width="286" height="278" rx="4" fill="#d9d3c7" stroke="#858c99" stroke-width="2.5"/>
+        <rect x="142" y="226" width="286" height="278" rx="4" fill="#eee8dc" stroke="#a6adba" stroke-width="2.5"/>
+        <path d="M142 226H428V312L142 374Z" fill="#ffffff" opacity=".32"/>
+        <path d="M174 282H388M174 304H364M174 326H396" stroke="#c8c1b4" stroke-width="5.5" stroke-linecap="round" opacity=".68"/>
+        <path d="M174 416H376M174 438H394M174 460H326" stroke="#c8c1b4" stroke-width="5.5" stroke-linecap="round" opacity=".68"/>
+        <path d="M164 358L406 354L408 386L162 390Z" fill="#0b0d12"/>
+        <path d="M168 362L402 359" stroke="#2a3140" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+      </g>
+      <g transform="translate(384 448) rotate(-38)">
+        <ellipse cx="6" cy="20" rx="126" ry="14" fill="#03050a" opacity=".72"/>
+        <rect x="-116" y="-13" width="166" height="26" rx="6" fill="#171b24" stroke="#475569" stroke-width="2.2"/>
+        <rect x="-106" y="-9" width="146" height="6" rx="3" fill="#475569" opacity=".48"/>
+        <rect x="-126" y="-10" width="14" height="20" rx="4" fill="#0f1218" stroke="#334155" stroke-width="2"/>
+        <rect x="50" y="-14" width="70" height="28" rx="6" fill="#0e1118" stroke="#64748b" stroke-width="2.4"/>
+        <path d="M50 -14V14" stroke="#94a3b8" stroke-width="2.4" opacity=".82"/>
+        <rect x="58" y="-10" width="52" height="5.5" rx="2.5" fill="#64748b" opacity=".45"/>
+        <path d="M56 -14H106Q114 -14 114 -20H72" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>`,
+  },
 };
 
 const nm = (p) => pathToFileURL(join(ROOT, "node_modules", p)).href;
