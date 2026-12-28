@@ -889,6 +889,155 @@ const DESIGNS = {
       </g>
     </g>`,
   },
+  // 어두운 새벽 짙은 차콜·남색 배경 위, 상단을 어두운 쇠집게로 집은 구겨진 흰 송장 종이 뭉치와 굵은 무광 검은 마커 줄, 단 한 줄의 따뜻한 노란 형광펜 띠(무문자)
+  "the-other-24": {
+    font: "sans", bg: ["#151b26", "#07090f"], ink: "#f3f6fa", accent: "#facc15",
+    back: () => `<defs>
+        <radialGradient id="o24Glow" cx="50%" cy="40%" r="48%"><stop offset="0%" stop-color="#3b4d6b" stop-opacity=".28"/><stop offset="55%" stop-color="#1e293b" stop-opacity=".1"/><stop offset="100%" stop-color="#07090f" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#o24Glow)"/>
+      ${range(30).map((i) => `<circle cx="${(i * 183 + 29) % 600}" cy="${(i * 97 + 17) % 520}" r="${1 + (i % 3) * 0.5}" fill="#cbd5e1" opacity="${0.1 + (i % 4) * 0.05}"/>`).join("")}
+      <path d="M0 574H600V900H0Z" fill="#090c13" opacity=".9"/>
+      <path d="M0 574H600M0 644H600" stroke="#1f293a" stroke-width="2.5" opacity=".55"/>`,
+    mark: () => `<g>
+      <ellipse cx="302" cy="534" rx="164" ry="18" fill="#03050a" opacity=".84"/>
+      <g transform="rotate(-4 300 392)">
+        <path d="M168 272L444 264L454 516L176 524Z" fill="#94a3b8" opacity=".42"/>
+        <path d="M158 278L434 270L442 522L164 528Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M172 266Q240 272 304 266T428 270L434 388Q426 446 436 516Q368 510 302 520T166 514Q174 446 164 382Z" fill="#edf1f5" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M172 266Q240 272 304 266T428 270L432 346Q360 338 296 350T168 340Z" fill="#f8fafc" opacity=".62"/>
+        <path d="M168 416Q244 432 316 414T434 426L436 516Q368 510 302 520T166 514Z" fill="#d5dce5" opacity=".46"/>
+        <path d="M196 322L242 356L218 412M392 314L358 362L404 424" fill="none" stroke="#b8c3d0" stroke-width="2" opacity=".55"/>
+        <path d="M190 308H410M190 388H410M190 462H410" stroke="#9aa7b8" stroke-width="1.6" opacity=".5"/>
+        <g fill="none" stroke="#0d1017" stroke-linecap="round">
+          <path d="M196 328Q254 323 314 330T398 326" stroke-width="16" opacity=".95"/>
+          <path d="M198 356Q268 352 332 358T406 354" stroke-width="14" opacity=".94"/>
+          <path d="M196 408Q260 404 328 410T384 406" stroke-width="15" opacity=".95"/>
+          <path d="M198 482Q252 478 312 484T392 480" stroke-width="14" opacity=".93"/>
+        </g>
+        <g>
+          <path d="M192 438Q264 433 334 440T408 436" fill="none" stroke="#fde047" stroke-width="22" stroke-linecap="round" opacity=".32"/>
+          <path d="M196 438Q264 434 334 440T404 436" fill="none" stroke="#facc15" stroke-width="14" stroke-linecap="round" opacity=".94"/>
+          <path d="M204 436Q266 433 332 438T396 435" fill="none" stroke="#fef9c3" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+        </g>
+        <g>
+          <path d="M266 254C266 218 286 212 300 212C314 212 334 218 334 254" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M276 254C276 226 290 222 300 222C310 222 324 226 324 254" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+          <path d="M250 250H350L342 292H258Z" fill="#1e2430" stroke="#475569" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M258 292H342" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+          <path d="M256 260H344" stroke="#94a3b8" stroke-width="2" opacity=".45"/>
+        </g>
+      </g>
+    </g>`,
+  },
+  // 짙은 한밤 남색 배경 위, 반투명 지퍼 비닐봉투 안에 밀봉된 꺼진 무광 검은 휴대폰과 비스듬히 스치는 차가운 가로등 반사광(무문자)
+  "to-no-one": {
+    font: "serif", bg: ["#10192b", "#050811"], ink: "#eef3fa", accent: "#93c5fd",
+    back: () => `<defs>
+        <linearGradient id="tnoBeam" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bfdbfe" stop-opacity=".18"/><stop offset="48%" stop-color="#60a5fa" stop-opacity=".06"/><stop offset="100%" stop-color="#050811" stop-opacity="0"/></linearGradient>
+      </defs>
+      <polygon points="0,0 320,0 560,640 120,640" fill="url(#tnoBeam)"/>
+      <path d="M0 572H600V900H0Z" fill="#070b14" opacity=".9"/>
+      <path d="M0 572H600" stroke="#1b2942" stroke-width="2.5" opacity=".6"/>`,
+    mark: () => `<g>
+      <defs>
+        <linearGradient id="tnoGlint" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0"/><stop offset="42%" stop-color="#e0f2fe" stop-opacity=".34"/><stop offset="50%" stop-color="#ffffff" stop-opacity=".55"/><stop offset="58%" stop-color="#93c5fd" stop-opacity=".22"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/></linearGradient>
+        <linearGradient id="tnoBag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1" stop-opacity=".16"/><stop offset="50%" stop-color="#94a3b8" stop-opacity=".07"/><stop offset="100%" stop-color="#e2e8f0" stop-opacity=".14"/></linearGradient>
+      </defs>
+      <ellipse cx="302" cy="542" rx="146" ry="15" fill="#02040a" opacity=".86"/>
+      <g transform="rotate(4 300 384)">
+        <rect x="172" y="218" width="256" height="324" rx="12" fill="url(#tnoBag)" stroke="#64748b" stroke-width="3" stroke-opacity=".68"/>
+        <path d="M180 218V542M420 218V542" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5" opacity=".32"/>
+        <rect x="174" y="246" width="252" height="14" fill="#94a3b8" fill-opacity=".2"/>
+        <path d="M174 249H426" stroke="#e2e8f0" stroke-width="3" opacity=".68"/>
+        <path d="M174 256H426" stroke="#60a5fa" stroke-width="2.5" opacity=".72"/>
+        <path d="M174 261H426" stroke="#cbd5e1" stroke-width="1.5" opacity=".45"/>
+        <g>
+          <rect x="218" y="278" width="164" height="238" rx="22" fill="#171e2a" stroke="#39465c" stroke-width="4"/>
+          <rect x="226" y="286" width="148" height="222" rx="15" fill="#070a10" stroke="#1e2736" stroke-width="2"/>
+          <rect x="278" y="294" width="44" height="5" rx="2.5" fill="#1b2330"/>
+          <polygon points="226,356 374,286 374,334 226,406" fill="url(#tnoGlint)"/>
+          <polygon points="226,418 374,348 374,366 226,436" fill="#bfdbfe" opacity=".1"/>
+        </g>
+        <path d="M182 288L220 326M418 312L376 352M186 484L234 452M414 472L366 438" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" opacity=".24"/>
+        <polygon points="172,334 428,232 428,278 172,382" fill="url(#tnoGlint)" opacity=".75"/>
+        <path d="M176 534H424" stroke="#cbd5e1" stroke-width="2.5" opacity=".38"/>
+      </g>
+    </g>`,
+  },
+  // 어두운 따뜻한 남색 밤 거실 바닥 위, 부드러운 테두리 조명을 받아 반듯하게 세 겹으로 접혀 쌓인 흰 수건 더미와 접힌 쪽 모서리를 누르는 손 실루엣(왼손 엄지 아래 작은 초승달 흔적, 무문자)
+  "the-fold": {
+    font: "serif", bg: ["#181f30", "#080b14"], ink: "#f6f2eb", accent: "#98d4a2",
+    back: () => `<defs>
+        <radialGradient id="tfHalo" cx="50%" cy="44%" r="48%"><stop offset="0%" stop-color="#f3e5c8" stop-opacity=".22"/><stop offset="52%" stop-color="#94a8c9" stop-opacity=".08"/><stop offset="100%" stop-color="#080b14" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#tfHalo)"/>
+      <path d="M0 518H600V900H0Z" fill="#0c111d"/>
+      <g stroke="#1e273b" stroke-width="2.5" opacity=".65">
+        <path d="M0 518H600M0 572H600M0 638H600M0 718H600"/>
+        <path d="M140 518L40 900M300 518V900M460 518L560 900"/>
+      </g>`,
+    mark: () => `<g>
+      <ellipse cx="308" cy="528" rx="188" ry="22" fill="#04060c" opacity=".86"/>
+      <g>
+        <rect x="156" y="458" width="304" height="60" rx="22" fill="#bfc5ce" stroke="#7d8799" stroke-width="3"/>
+        <path d="M168 488H448" stroke="#9aa3b2" stroke-width="3" opacity=".7"/>
+        <path d="M174 472H442" stroke="#e2e6ec" stroke-width="2.5" opacity=".6"/>
+        <rect x="152" y="400" width="308" height="62" rx="22" fill="#d4d8df" stroke="#8f98a8" stroke-width="3"/>
+        <path d="M164 431H448" stroke="#aeb6c4" stroke-width="3" opacity=".7"/>
+        <path d="M172 414H442" stroke="#f1f3f7" stroke-width="3" opacity=".72"/>
+        <path d="M158 344Q304 334 452 344Q466 346 466 368Q466 404 446 406H168Q146 404 146 372Q146 346 158 344Z" fill="#eeeae2" stroke="#fff9ee" stroke-width="3.5"/>
+        <path d="M162 375H450" stroke="#c7c3ba" stroke-width="3" opacity=".72"/>
+        <path d="M168 356Q304 348 442 356" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".88"/>
+        <path d="M148 358C144 378 148 394 164 402M152 414C148 434 152 450 168 458M156 472C152 492 156 508 172 516" fill="none" stroke="#f8f4ea" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      </g>
+      <g>
+        <path d="M196 348Q254 358 312 348Q292 368 232 368Q198 368 196 348Z" fill="#64748b" opacity=".28"/>
+        <path d="M-12 246L176 286C206 292 238 294 268 308C294 320 318 332 332 346C338 352 332 360 320 360C302 360 282 350 264 346C276 356 288 364 282 372C274 380 252 370 232 362C212 354 190 356 164 346L-12 310Z" fill="#171f2e" stroke="#f3e5c8" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M-12 246L174 286C204 292 238 294 268 308C294 320 318 332 330 345" fill="none" stroke="#fef3c7" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>
+        <path d="M214 336C222 329 235 329 243 336C235 334 224 334 214 336Z" fill="#e6d0b3" opacity=".82"/>
+      </g>
+    </g>`,
+  },
+  // 어두운 밤 병실 배경 위, 천장의 무광 흰 원형 센서 원반 중앙에 켜진 작은 초록 LED 점 하나와 흔들림 없이 멈춰 선 투명 수액 점적통·수액 줄(무문자·무눈금)
+  off: {
+    font: "sans", bg: ["#101824", "#050911"], ink: "#edf5f2", accent: "#34d399",
+    back: () => `<defs>
+        <radialGradient id="offLed" cx="50%" cy="28%" r="42%"><stop offset="0%" stop-color="#34d399" stop-opacity=".28"/><stop offset="48%" stop-color="#059669" stop-opacity=".1"/><stop offset="100%" stop-color="#050911" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#offLed)"/>
+      <g fill="#0c131f" stroke="#182436" stroke-width="2" opacity=".72">
+        <path d="M0 160Q26 380 12 620T28 900H0Z"/>
+        <path d="M600 160Q574 380 588 620T572 900H600Z"/>
+      </g>
+      <path d="M0 248H600" stroke="#1a2638" stroke-width="2" opacity=".55"/>`,
+    mark: () => `<g>
+      <g>
+        <ellipse cx="300" cy="252" rx="116" ry="30" fill="#050911" opacity=".68"/>
+        <ellipse cx="300" cy="248" rx="108" ry="26" fill="#cbd5e1" stroke="#64748b" stroke-width="3.5"/>
+        <ellipse cx="300" cy="245" rx="94" ry="20" fill="#e8eef4" stroke="#94a3b8" stroke-width="2"/>
+        <ellipse cx="300" cy="245" rx="54" ry="11" fill="none" stroke="#94a3b8" stroke-width="1.8" opacity=".6"/>
+        <circle cx="300" cy="245" r="26" fill="#34d399" opacity=".24"/>
+        <circle cx="300" cy="245" r="12" fill="#34d399" opacity=".52"/>
+        <circle cx="300" cy="245" r="5.5" fill="#34d399"/>
+        <circle cx="299" cy="244" r="2.2" fill="#ecfdf5"/>
+      </g>
+      <g>
+        <path d="M300 286V328" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+        <rect x="284" y="324" width="32" height="16" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+        <path d="M270 340H330V458C330 472 318 480 310 484H290C282 480 270 472 270 458Z" fill="#94a3b8" fill-opacity=".12" stroke="#cbd5e1" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M272 414Q300 420 328 414V458C328 470 318 478 310 482H290C282 478 272 470 272 458Z" fill="#a7f3d0" fill-opacity=".16"/>
+        <path d="M274 414Q300 420 326 414" fill="none" stroke="#d1fae5" stroke-width="2.5" opacity=".78"/>
+        <path d="M294 340V364L300 370L306 364V340Z" fill="#cbd5e1" fill-opacity=".45"/>
+        <path d="M300 374C295 384 294 390 300 394C306 390 305 384 300 374Z" fill="#e2f8f0" stroke="#6ee7b7" stroke-width="1.5" opacity=".92"/>
+        <path d="M280 352V454" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round" opacity=".52"/>
+        <path d="M320 356V444" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity=".32"/>
+        <rect x="288" y="484" width="24" height="14" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+        <path d="M300 498V552" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" opacity=".78"/>
+        <path d="M298.5 498V552" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round" opacity=".82"/>
+      </g>
+    </g>`,
+  },
 };
 
 const nm = (p) => pathToFileURL(join(ROOT, "node_modules", p)).href;
