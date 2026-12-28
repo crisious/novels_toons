@@ -79,30 +79,31 @@ function Badges({ novel }) {
   );
 }
 
-// 그림 위에 제목을 얹은 세로 카드 (152×274 비율)
+// 2:3 북커버 표지 카드 + 하단 제목/메타 (장르·탭 목록에서 표지 디자인을 가리지 않고 온전히 보여 준다)
 export function TallCard({ novel, sub }) {
-  const note = sub ?? (novel.views > 0 ? shortViews(novel.views) : null);
+  const note = sub ?? (novel.views > 0 ? shortViews(novel.views) : novel.author);
   return (
-    <Link href={novelHref(novel)} className="group relative block aspect-[152/274] overflow-hidden rounded-lg bg-muted">
-      <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
-        <Cover novel={novel} showTitle={false} />
+    <Link href={novelHref(novel)} className="group block">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-muted shadow-sm ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-md dark:ring-white/10">
+        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.03]">
+          <Cover novel={novel} showTitle={false} />
+        </div>
+        <Badges novel={novel} />
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-      <Badges novel={novel} />
-      <div className="absolute inset-x-0 bottom-0 px-2 pb-2.5 text-center text-white">
-        <p className="line-clamp-2 text-[15px] font-bold leading-5 break-keep [overflow-wrap:anywhere] md:text-base">{novel.title}</p>
-        {note && <p className="mt-1 text-[10px] text-white/80">{note}</p>}
-      </div>
+      <p className="mt-2 line-clamp-2 text-[13px] font-bold leading-[18px] break-keep [overflow-wrap:anywhere] group-hover:underline md:text-sm">
+        {novel.title}
+      </p>
+      {note && <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{note}</p>}
     </Link>
   );
 }
 
-// 작은 표지 + 아래 제목 (98×140, 데스크톱 그리드에서는 칸 너비에 맞춤)
+// 작은 표지 + 아래 제목 (98×147, 2:3 북커버 비율 유지)
 function SmallCard({ novel }) {
   return (
     <Link href={novelHref(novel)} className="group block w-[98px] shrink-0 snap-start md:w-full">
-      <div className="relative h-[140px] overflow-hidden rounded-lg bg-muted md:h-auto md:aspect-[7/10]">
-        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
+      <div className="relative h-[147px] overflow-hidden rounded-lg bg-muted shadow-sm ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-md dark:ring-white/10 md:h-auto md:aspect-[2/3]">
+        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.03]">
           <Cover novel={novel} showTitle={false} />
         </div>
         <Badges novel={novel} />
@@ -131,7 +132,7 @@ function SectionHead({ title, onMore }) {
 // 6열 줄 (휴대폰에서는 옆으로 넘기기)
 function CardRow({ items }) {
   return (
-    <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-6 md:overflow-visible md:px-0">
+    <ul className="-mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-6 md:gap-3 md:overflow-visible md:px-0">
       {items.map((n) => (
         <li key={n.id} className="w-[38%] shrink-0 snap-start sm:w-[24%] md:w-auto">
           <TallCard novel={n} />
@@ -202,24 +203,29 @@ function Hero({ items }) {
           <Link
             key={n.id}
             href={novelHref(n)}
-            className="group relative aspect-square w-full shrink-0 snap-start overflow-hidden rounded-2xl bg-muted md:aspect-[464/460] md:w-[calc(50%-3px)]"
+            className="group relative flex aspect-square w-full shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl bg-[#11131a] p-5 text-white md:aspect-[464/460] md:w-[calc(50%-3px)] md:p-6"
           >
-            <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
+            <div className="pointer-events-none absolute inset-0 scale-110 opacity-45 blur-2xl">
               <Cover novel={n} showTitle={false} />
             </div>
-            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
-            <span className="absolute right-4 top-4 rounded-full bg-black/40 px-2 py-0.5 text-[11px] text-white">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/85" />
+            <span className="absolute right-4 top-4 z-10 rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur-sm">
               {i + 1} / {items.length}
             </span>
-            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+            <div className="relative z-10 flex flex-1 items-center justify-center pt-1 pb-3">
+              <div className="relative aspect-[2/3] h-full max-h-[244px] overflow-hidden rounded-lg bg-muted shadow-[0_18px_38px_rgba(0,0,0,0.65)] ring-1 ring-white/15 transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]">
+                <Cover novel={n} showTitle={false} />
+              </div>
+            </div>
+            <div className="relative z-10">
               {(() => {
                 const kindLabel = n.kind === "웹툰" ? "웹툰" : "웹소설";
                 const leadGenre = n.genres.find((g) => g && g !== kindLabel);
                 const label = leadGenre ? `${kindLabel} · ${leadGenre}` : n.completed ? `${kindLabel} · 완결` : kindLabel;
                 return <p className="mb-1 text-xs font-bold text-[#ffd200]">{label}</p>;
               })()}
-              <p className="text-2xl font-black leading-tight break-keep">{n.title}</p>
-              <p className="mt-2 line-clamp-2 text-sm text-white/85">{n.synopsis.replace(/\n/g, " ")}</p>
+              <p className="text-xl font-black leading-tight break-keep md:text-2xl">{n.title}</p>
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/80 md:text-sm">{n.synopsis.replace(/\n/g, " ")}</p>
             </div>
           </Link>
         ))}
@@ -438,7 +444,7 @@ export default function HomeView() {
             {filtered.length === 0 ? (
               <EmptyTab tab={tab} onBrowse={() => setTab("웹소설")} />
             ) : (
-              <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 md:grid-cols-6" data-testid="home-filtered-grid">
+              <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-6" data-testid="home-filtered-grid">
                 {filtered.map((n) => (
                   <li key={n.id}>
                     <TallCard novel={n} sub={tab === "most-read" ? `이 브라우저에서 ${shortViews(myViews[n.id])}회` : undefined} />

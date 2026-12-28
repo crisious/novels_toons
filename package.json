@@ -11,7 +11,8 @@
     "publish:import": "node scripts/import-publish-bundle.mjs",
     "validate:catalog": "node scripts/validate-catalog.mjs",
     "sync:novels": "node scripts/sync-novel-episodes.mjs",
-    "covers:temp": "node scripts/make-temp-covers.mjs"
+    "covers:temp": "node scripts/make-temp-covers.mjs",
+    "covers:design": "node scripts/design-covers.mjs"
   },
   "dependencies": {
     "@fontsource/nanum-myeongjo": "^5.3.1",
