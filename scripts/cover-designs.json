@@ -1,0 +1,293 @@
+{
+  "before-installation": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "설치 전",
+    "kicker": "장편소설",
+    "accent": "#f59e0b",
+    "font": "serif"
+  },
+  "gamjajeok": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "감자적",
+    "kicker": "미스터리 장편소설",
+    "accent": "#f59e0b",
+    "font": "serif"
+  },
+  "archive-of-ash-crown": {
+    "style": "fantasy",
+    "titlePos": "bottom",
+    "hideTopMark": true,
+    "displayTitle": "잿빛 왕관의\n기록관",
+    "kicker": "FANTASY · MYSTERY",
+    "accent": "#d8be89",
+    "font": "serif"
+  },
+  "permit-on-the-arm": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "멈춘 팔의\n허가증",
+    "kicker": "SF · MYSTERY",
+    "accent": "#ef4444",
+    "font": "sans"
+  },
+  "the-other-24": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "나머지 24",
+    "kicker": "MYSTERY DRAMA",
+    "accent": "#facc15",
+    "font": "sans"
+  },
+  "retouch": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "수정",
+    "kicker": "장편소설",
+    "accent": "#f87171",
+    "font": "serif"
+  },
+  "the-fold": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "개키는 손",
+    "kicker": "SF · 휴먼 드라마",
+    "accent": "#e2cfa8",
+    "font": "serif"
+  },
+  "off": {
+    "style": "mystery",
+    "titlePos": "bottom",
+    "hideTopMark": true,
+    "displayTitle": "오프",
+    "kicker": "메디컬 드라마",
+    "accent": "#34d399",
+    "font": "sans"
+  },
+  "marks": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "눈금",
+    "kicker": "장편소설",
+    "accent": "#fbbf24",
+    "font": "serif"
+  },
+  "to-no-one": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "혼잣말",
+    "kicker": "법정 미스터리",
+    "accent": "#60a5fa",
+    "font": "serif"
+  },
+  "not-leaving": {
+    "style": "fantasy",
+    "titlePos": "top",
+    "displayTitle": "가지 않는다",
+    "kicker": "GAME · FANTASY",
+    "accent": "#fde68a",
+    "font": "serif"
+  },
+  "a-day-without-guests": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "손 없는 날",
+    "kicker": "미스터리 장편소설",
+    "accent": "#fbbf24",
+    "font": "serif"
+  },
+  "cheonma-tea-house": {
+    "style": "wuxia",
+    "titlePos": "bottom",
+    "displayTitle": "종남산 끝자락의\n찻집 주인",
+    "kicker": "정통 무협 · 판타지",
+    "seal": "武俠",
+    "accent": "#d9b77c",
+    "font": "serif"
+  },
+  "blue-letters-are-guesses": {
+    "style": "sf",
+    "titlePos": "top",
+    "displayTitle": "파란 글자는\n추정",
+    "kicker": "SF · MYSTERY",
+    "accent": "#38bdf8",
+    "font": "sans"
+  },
+  "divorce-ledger-duchess": {
+    "style": "rofan",
+    "titlePos": "bottom",
+    "displayTitle": "폐기된 공작부인의\n회계장부",
+    "kicker": "ROMANCE FANTASY",
+    "accent": "#e4c280",
+    "font": "serif"
+  },
+  "brine": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "절임",
+    "kicker": "장편소설",
+    "accent": "#fb923c",
+    "font": "serif"
+  },
+  "the-click": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "딸깍",
+    "kicker": "미스터리 드라마",
+    "accent": "#f87171",
+    "font": "sans"
+  },
+  "lot-seven": {
+    "style": "sf",
+    "titlePos": "top",
+    "displayTitle": "7번",
+    "kicker": "SF · MYSTERY",
+    "accent": "#7dd3fc",
+    "font": "sans"
+  },
+  "by-mouth": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "입에서 입으로",
+    "kicker": "장편소설",
+    "accent": "#e5b869",
+    "font": "serif"
+  },
+  "no-crocodile": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "악어 없음",
+    "kicker": "미스터리 장편소설",
+    "accent": "#34d399",
+    "font": "sans"
+  },
+  "struck-through": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "지운 줄",
+    "kicker": "장편소설",
+    "accent": "#a7d7b8",
+    "font": "serif"
+  },
+  "one-left": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "남은 한 번",
+    "kicker": "미스터리 장편소설",
+    "accent": "#34d399",
+    "font": "serif"
+  },
+  "the-pieces": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "조각 모음",
+    "kicker": "미스터리 장편소설",
+    "accent": "#93c5fd",
+    "font": "serif"
+  },
+  "leftover-bytes": {
+    "style": "action",
+    "titlePos": "top",
+    "displayTitle": "남는 바이트",
+    "kicker": "RETRO GAME DRAMA",
+    "accent": "#c084fc",
+    "font": "sans"
+  },
+  "while-its-warm": {
+    "style": "literary",
+    "titlePos": "top",
+    "displayTitle": "식기 전에",
+    "kicker": "장편소설",
+    "accent": "#fb923c",
+    "font": "serif"
+  },
+  "proof-of-life": {
+    "style": "sf",
+    "titlePos": "top",
+    "displayTitle": "생존 확인",
+    "kicker": "SF · MYSTERY",
+    "accent": "#34d399",
+    "font": "sans"
+  },
+  "all-is-well": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "별일\n없으십니다",
+    "kicker": "미스터리 장편소설",
+    "accent": "#f87171",
+    "font": "serif"
+  },
+  "wind-arrived-first": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "바람이 먼저\n도착한 항구",
+    "kicker": "SF · MARITIME MYSTERY",
+    "accent": "#f87171",
+    "font": "sans"
+  },
+  "the-keeper": {
+    "style": "action",
+    "titlePos": "top",
+    "displayTitle": "창고지기",
+    "kicker": "GAME · SUSPENSE",
+    "accent": "#facc15",
+    "font": "sans"
+  },
+  "the-restorer": {
+    "style": "sf",
+    "titlePos": "top",
+    "displayTitle": "복원사",
+    "kicker": "SF · MYSTERY",
+    "accent": "#fbbf24",
+    "font": "serif"
+  },
+  "seoul-abyss-dispatch": {
+    "style": "action",
+    "titlePos": "bottom",
+    "displayTitle": "서울 심연구조대\n0번 출동반",
+    "kicker": "MODERN FANTASY · ACTION",
+    "accent": "#ff7a2f",
+    "font": "sans"
+  },
+  "the-second-lion": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "두 번째 사자",
+    "kicker": "미스터리 장편소설",
+    "accent": "#fbbf24",
+    "font": "sans"
+  },
+  "two-shovels": {
+    "style": "mystery",
+    "titlePos": "top",
+    "displayTitle": "두 삽",
+    "kicker": "겨울 미스터리",
+    "accent": "#93c5fd",
+    "font": "serif"
+  },
+  "lagrange-lighthouse": {
+    "style": "sf",
+    "titlePos": "bottom",
+    "displayTitle": "라그랑주 L2의\n등대지기",
+    "kicker": "SF · SPACE MYSTERY",
+    "accent": "#fbbf24",
+    "font": "serif"
+  },
+  "joseon-steam-bureau": {
+    "style": "action",
+    "titlePos": "bottom",
+    "displayTitle": "경성 증기기관차와\n비변사 밀서",
+    "kicker": "STEAMPUNK · ALTERNATE HISTORY",
+    "accent": "#f59e0b",
+    "font": "sans"
+  },
+  "midnight-velvet-atelier": {
+    "style": "rofan",
+    "titlePos": "top",
+    "displayTitle": "자정의 벨벳\n아틀리에",
+    "kicker": "ROMANCE · SHORT SERIES",
+    "accent": "#e5be7e",
+    "font": "serif"
+  }
+}
