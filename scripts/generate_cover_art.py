@@ -295,6 +295,28 @@ ZIMAGE_PROMPTS: dict[str, str] = {
         "wearing a sleek off-shoulder midnight-black velvet dress with a gleaming gold measuring tape draped gracefully around her neck and holding a luminous golden sewing needle, "
         "framed inside a luxurious candlelit midnight tailoring atelier draped in deep crimson velvet curtains, glowing amber perfume bottles, and soft rain-streaked French window bokeh behind her"
     ),
+    "the-collar": (
+        "pure textless digital character illustration without any words anywhere, "
+        "dramatic upper-body portrait of a sharp, stylish young Korean female short-drama producer in her early thirties with sleek dark hair and conflicted intense eyes wearing a structured burgundy blazer, "
+        "standing in a moody neon-lit Seoul media studio beside a warm glowing smartphone screen while the poised silhouette of a dignified silver-haired Korean actress holding a delicate child crayon drawing appears softly in golden backlight behind her, "
+        "crimson studio rim light contrasting deep twilight indigo office glass"
+    ),
+    "one-line": (
+        "pure textless digital character illustration without any words anywhere, "
+        "evocative upper-body portrait of an earnest, passionate young Korean indie game developer in his late twenties with tousled dark hair and glowing reflective eyes wearing a dark navy jacket with studio headphones around his neck, "
+        "standing inside a moody retro Euljiro loft studio bathed in vivid magenta-cyan flickering neon tube light and warm amber desk glow, "
+        "delicate luminous soundwave sparks rising from a single glowing neon filament tube in the atmospheric midnight room behind him"
+    ),
+    "handmark": (
+        "pure textless digital character illustration without any words anywhere, "
+        "intense noir-mystery upper-body portrait of a poised, sharp-eyed Korean female literary authenticity examiner in her mid-thirties with neat dark hair and focused gaze wearing a dark wool coat over a turtleneck, "
+        "holding a glowing manuscript page up toward warm amber inspection light to examine subtle indented fountain-pen pressure marks while shelves of vintage cassette tapes glow softly in deep midnight-blue basement shadows behind her"
+    ),
+    "normal-range": (
+        "pure textless digital character illustration without any words anywhere, "
+        "cinematic disaster-mystery upper-body portrait of a resolute, commanding Korean female dam operations chief in her fifties with rain-dampened short dark hair and steely calm eyes wearing a dark navy waterproof work parka, "
+        "standing inside a dramatic storm-lit concrete hydroelectric dam control gallery overlooking torrential rain-lashed dark floodwaters and glowing emerald control-room monitors reflecting green-cyan light across her determined face"
+    ),
 }
 
 

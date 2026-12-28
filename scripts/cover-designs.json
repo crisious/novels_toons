@@ -325,5 +325,38 @@
       { "text": "자정의 벨벳", "scale": 0.78 },
       { "text": "아틀리에", "scale": 1.18, "accent": true }
     ]
+  },
+  "the-collar": {
+    "style": "drama",
+    "font": "hahmlet",
+    "palette": "crimson-gold",
+    "ornament": "clean",
+    "kicker": "미디어 드라마",
+    "lines": [{ "text": "옷 깃", "accent": true }]
+  },
+  "one-line": {
+    "style": "game",
+    "font": "blackhan",
+    "palette": "neon-violet",
+    "ornament": "cyber",
+    "kicker": "인디게임 드라마",
+    "lines": [{ "text": "한 줄", "accent": true }]
+  },
+  "handmark": {
+    "style": "mystery",
+    "font": "notoserif",
+    "palette": "champagne-gold",
+    "ornament": "diamond",
+    "kicker": "문학 미스터리",
+    "lines": [{ "text": "손자국", "accent": true }]
+  },
+  "normal-range": {
+    "style": "sf",
+    "font": "blackhan",
+    "palette": "emerald-mint",
+    "ornament": "cyber",
+    "skew": -4,
+    "kicker": "SF 재난 미스터리",
+    "lines": [{ "text": "정상 범위", "highlight": "정상" }]
   }
 }
