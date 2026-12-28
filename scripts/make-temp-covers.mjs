@@ -674,6 +674,221 @@ const DESIGNS = {
       </g>
     </g>`,
   },
+  // 어두운 밤 촬영장 배경 위, 한 줄기 비스듬한 따뜻한 금빛 서향 빛이 스치는 손때로 닳은 흰 원형 포커스 마킹 링과 회색 금속 줄자(눈금 선만 표현, 무문자·무숫자)
+  marks: {
+    font: "serif", bg: ["#161820", "#07080d"], ink: "#f6f2e8", accent: "#eab354",
+    back: () => `<defs>
+        <linearGradient id="mkBeam" x1="0" y1="0" x2=".9" y2="1"><stop offset="0%" stop-color="#f5c96b" stop-opacity=".34"/><stop offset="55%" stop-color="#e8a848" stop-opacity=".13"/><stop offset="100%" stop-color="#07080d" stop-opacity="0"/></linearGradient>
+        <radialGradient id="mkGlow" cx="44%" cy="42%" r="44%"><stop offset="0%" stop-color="#f6c768" stop-opacity=".22"/><stop offset="100%" stop-color="#07080d" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#mkGlow)"/>
+      <polygon points="0,78 232,0 524,548 164,618" fill="url(#mkBeam)"/>
+      <polygon points="0,152 138,0 398,554 96,590" fill="#fde68a" opacity=".06"/>
+      ${range(22).map((i) => `<circle cx="${90 + (i * 157) % 340}" cy="${120 + (i * 89) % 410}" r="${1 + (i % 3) * 0.55}" fill="#fef3c7" opacity="${0.16 + (i % 4) * 0.08}"/>`).join("")}
+      <path d="M0 544H600V900H0Z" fill="#0b0c12"/>
+      <g stroke="#1c1f29" stroke-width="2.5" opacity=".7">
+        <path d="M0 544H600M0 604H600M0 678H600M0 768H600"/>
+        <path d="M150 544L60 900M300 544V900M450 544L540 900"/>
+      </g>`,
+    mark: () => `<g>
+      <ellipse cx="268" cy="524" rx="166" ry="22" fill="#040508" opacity=".84"/>
+      <ellipse cx="430" cy="528" rx="74" ry="14" fill="#040508" opacity=".8"/>
+      <g>
+        <circle cx="264" cy="364" r="126" fill="#181b24" stroke="#394052" stroke-width="6"/>
+        <circle cx="264" cy="364" r="118" fill="none" stroke="#f0ebe0" stroke-width="32"/>
+        <path d="M174 282A122 122 0 0 1 344 274" fill="none" stroke="#fff8e6" stroke-width="10" stroke-linecap="round" opacity=".62"/>
+        <path d="M358 314A118 118 0 0 1 352 426" fill="none" stroke="#d4c7ad" stroke-width="24" stroke-linecap="round" opacity=".55"/>
+        <path d="M366 342C374 358 374 384 364 402" fill="none" stroke="#b9a98e" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+        <circle cx="264" cy="364" r="102" fill="#11141c" stroke="#2c3342" stroke-width="5"/>
+        <circle cx="264" cy="364" r="88" fill="none" stroke="#242a38" stroke-width="10" stroke-dasharray="6 6"/>
+        <circle cx="264" cy="364" r="70" fill="#0b0d14" stroke="#343c4d" stroke-width="3"/>
+        <circle cx="264" cy="364" r="46" fill="#131824" stroke="#262e3e" stroke-width="2.5"/>
+        <path d="M236 336A42 42 0 0 1 286 326" fill="none" stroke="#f6c768" stroke-width="4" stroke-linecap="round" opacity=".42"/>
+        <g stroke="#2a2d36" stroke-linecap="round">
+          ${[-135, -72, -16, 32, 86].map((deg, idx) => `<path d="${ray(264, 364, 105, idx === 2 ? 129 : 124, deg)}" stroke-width="${idx === 2 ? 5.5 : 4}"/>`).join("")}
+          ${[-112, -94, -46, 8, 58].map((deg) => `<path d="${ray(264, 364, 106, 117, deg)}" stroke-width="2.2" opacity=".55"/>`).join("")}
+        </g>
+        <path d="${ray(264, 364, 104, 132, -16)}" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+      </g>
+      <g>
+        <path d="M388 476C328 510 226 520 120 486L130 456C228 486 322 478 378 448Z" fill="#9ca3af" stroke="#4b5563" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M384 466C326 498 226 508 124 476" fill="none" stroke="#e5e7eb" stroke-width="3.5" opacity=".55"/>
+        <path d="M126 455L114 487L102 483L110 457Z" fill="#cbd5e1" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+        <g stroke="#1f2937" stroke-linecap="round">
+          ${range(19).map((i) => {
+            const t = i / 18;
+            const x = 136 + t * 234;
+            const yTop = 458 + Math.sin(t * Math.PI) * 26 - t * 6;
+            const len = i % 5 === 0 ? 15 : i % 2 === 0 ? 10 : 6.5;
+            return `<path d="M${x.toFixed(1)} ${yTop.toFixed(1)}L${(x - 2.5).toFixed(1)} ${(yTop + len).toFixed(1)}" stroke-width="${i % 5 === 0 ? 2.6 : 1.6}"/>`;
+          }).join("")}
+        </g>
+        <g transform="translate(376 410) rotate(-8)">
+          <rect x="0" y="0" width="112" height="104" rx="22" fill="#4b5563" stroke="#9ca3af" stroke-width="4.5"/>
+          <rect x="10" y="10" width="92" height="84" rx="15" fill="#374151" stroke="#6b7280" stroke-width="2.5"/>
+          <path d="M14 22A16 16 0 0 1 30 10H88" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+          <circle cx="56" cy="52" r="22" fill="#252b36" stroke="#9ca3af" stroke-width="3.5"/>
+          <circle cx="56" cy="52" r="8" fill="#6b7280"/>
+          <rect x="8" y="64" width="14" height="24" rx="4" fill="#1f2937"/>
+        </g>
+      </g>
+    </g>`,
+  },
+  // 어두운 겨울밤 아스팔트 주차장 한가운데 양쪽 날개를 활짝 들어 올린 5톤 윙바디 트럭 한 대(트럭 천장 전등만 환하게 켜져 내부 이사 담요와 상자 제단 실루엣이 비침, 번호판·문자 금지)
+  "a-day-without-guests": {
+    font: "serif", bg: ["#101622", "#06090f"], ink: "#f5f1e8", accent: "#f7c966",
+    back: () => `<defs>
+        <radialGradient id="dgLamp" cx="50%" cy="43%" r="44%"><stop offset="0%" stop-color="#fde08d" stop-opacity=".32"/><stop offset="48%" stop-color="#d98a2b" stop-opacity=".12"/><stop offset="100%" stop-color="#06090f" stop-opacity="0"/></radialGradient>
+        <linearGradient id="dgSpill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fcd36b" stop-opacity=".34"/><stop offset="100%" stop-color="#06090f" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#dgLamp)"/>
+      ${range(30).map((i) => `<circle cx="${(i * 193 + 23) % 600}" cy="${(i * 67 + 14) % 240}" r="${1 + (i % 3) * 0.45}" fill="#dbeafe" opacity="${0.14 + (i % 4) * 0.06}"/>`).join("")}
+      <path d="M0 392H600V900H0Z" fill="#090d14"/>
+      <path d="M0 392H600" stroke="#182233" stroke-width="2.5"/>
+      <g stroke="#1b2638" stroke-width="3" opacity=".55">
+        <path d="M136 474L16 640M464 474L584 640M0 538H600"/>
+      </g>
+      <polygon points="190,456 410,456 508,588 92,588" fill="url(#dgSpill)"/>`,
+    mark: () => `<g>
+      <ellipse cx="300" cy="518" rx="164" ry="18" fill="#03050a" opacity=".88"/>
+      <g>
+        <path d="M188 292L88 232L96 254L188 310Z" fill="#2c374a" stroke="#64748b" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M188 302L94 244" stroke="#94a3b8" stroke-width="2" opacity=".45"/>
+        <path d="M186 352L130 272" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M412 292L512 232L504 254L412 310Z" fill="#2c374a" stroke="#64748b" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M412 302L506 244" stroke="#94a3b8" stroke-width="2" opacity=".45"/>
+        <path d="M414 352L470 272" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <g>
+        <rect x="184" y="286" width="232" height="174" rx="6" fill="#1e2736" stroke="#52627a" stroke-width="4.5"/>
+        <rect x="196" y="298" width="208" height="150" rx="3" fill="#2d2012"/>
+        <polygon points="196,298 404,298 404,448 196,448" fill="#f7c863" opacity=".32"/>
+        <polygon points="222,298 378,298 404,448 196,448" fill="#fde68a" opacity=".28"/>
+        <rect x="256" y="302" width="88" height="10" rx="5" fill="#fffbeb"/>
+        <ellipse cx="300" cy="312" rx="62" ry="14" fill="#fef08a" opacity=".45"/>
+        <path d="M196 426L218 406H382L404 426V448H196Z" fill="#2c3b52" stroke="#475c78" stroke-width="2"/>
+        <g stroke="#3d506d" stroke-width="1.8" opacity=".65">
+          <path d="M222 414H378M212 424H388M204 434H396M258 408L244 446M300 408V446M342 408L356 446"/>
+        </g>
+        <rect x="262" y="376" width="76" height="44" rx="2" fill="#8b6640" stroke="#5c4023" stroke-width="2.5"/>
+        <path d="M262 396H338" stroke="#6d4e2d" stroke-width="2"/>
+        <rect x="278" y="336" width="44" height="40" rx="2" fill="#1b1f27" stroke="#e2d9c8" stroke-width="3"/>
+        <rect x="284" y="342" width="32" height="28" fill="#3a332a"/>
+        <path d="M286 364Q295 352 300 356Q305 352 314 364" fill="none" stroke="#d4c4a8" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="218" y="392" width="34" height="30" rx="2" fill="#735334" stroke="#4c351e" stroke-width="2"/>
+        <rect x="348" y="394" width="34" height="28" rx="2" fill="#6b4d30" stroke="#4c351e" stroke-width="2"/>
+        <path d="M196 312V448M404 312V448" stroke="#64748b" stroke-width="3"/>
+      </g>
+      <g>
+        <rect x="176" y="458" width="248" height="24" rx="4" fill="#1b2330" stroke="#475569" stroke-width="3"/>
+        <rect x="190" y="464" width="26" height="10" rx="3" fill="#991b1b"/>
+        <rect x="384" y="464" width="26" height="10" rx="3" fill="#991b1b"/>
+        <rect x="196" y="480" width="22" height="36" rx="5" fill="#0d1118" stroke="#334155" stroke-width="2.5"/>
+        <rect x="220" y="480" width="22" height="36" rx="5" fill="#0d1118" stroke="#334155" stroke-width="2.5"/>
+        <rect x="358" y="480" width="22" height="36" rx="5" fill="#0d1118" stroke="#334155" stroke-width="2.5"/>
+        <rect x="382" y="480" width="22" height="36" rx="5" fill="#0d1118" stroke="#334155" stroke-width="2.5"/>
+        <polygon points="184,516 196,506 196,516" fill="#d97706" opacity=".85"/>
+        <polygon points="416,516 404,506 404,516" fill="#d97706" opacity=".85"/>
+      </g>
+    </g>`,
+  },
+  // 어두운 밤 비 젖은 지하차도 콘크리트 벽면과 얕은 검은 수면 반사 위, 벽면에 나란히 그어진 두 수위선(아래쪽 매트한 검은 측정선과 그보다 높게 빛나는 파란 추정선, 무문자·무숫자·무기호)
+  "blue-letters-are-guesses": {
+    font: "sans", bg: ["#0f1826", "#050911"], ink: "#eaf2fa", accent: "#38bdf8",
+    back: () => `<defs>
+        <radialGradient id="blGlow" cx="50%" cy="38%" r="46%"><stop offset="0%" stop-color="#38bdf8" stop-opacity=".24"/><stop offset="55%" stop-color="#0369a1" stop-opacity=".09"/><stop offset="100%" stop-color="#050911" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#blGlow)"/>
+      <path d="M0 198L94 236H506L600 198V0H0Z" fill="#080d16"/>
+      <rect x="0" y="478" width="600" height="422" fill="#050910"/>
+      <g stroke="#7ea2c4" stroke-width="1.8" stroke-linecap="round" opacity=".24">
+        ${range(48).map((i) => `<path d="M${(i * 167 + 19) % 620} ${(i * 83 + 11) % 520}l-12 36"/>`).join("")}
+      </g>`,
+    mark: () => `<g>
+      <rect x="86" y="232" width="428" height="246" rx="4" fill="#2c3849" stroke="#475870" stroke-width="4"/>
+      <rect x="90" y="236" width="420" height="238" fill="#273344"/>
+      <g stroke="#1b2533" stroke-width="3" opacity=".75">
+        <path d="M196 236V474M300 236V474M404 236V474"/>
+      </g>
+      <g stroke="#3c4c63" stroke-width="2" opacity=".4">
+        <path d="M90 296H510M90 356H510M90 416H510"/>
+      </g>
+      <rect x="90" y="344" width="420" height="130" fill="#17202e" opacity=".46"/>
+      <rect x="90" y="414" width="420" height="60" fill="#0f1621" opacity=".52"/>
+      <g stroke="#647c99" stroke-width="2" stroke-linecap="round" opacity=".22">
+        ${[124, 158, 228, 266, 336, 378, 444, 476].map((x, i) => `<path d="M${x} ${246 + (i % 3) * 18}V${420 + (i % 2) * 38}"/>`).join("")}
+      </g>
+      <g>
+        <rect x="90" y="330" width="420" height="26" fill="#38bdf8" opacity=".16"/>
+        <path d="M90 343H510" stroke="#0ea5e9" stroke-width="14" opacity=".32"/>
+        <path d="M90 343H510" stroke="#38bdf8" stroke-width="6.5"/>
+        <path d="M90 343H510" stroke="#e0f2fe" stroke-width="2.2" opacity=".9"/>
+        <g stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" opacity=".75">
+          <path d="M126 334V352M154 338V348M182 338V348"/>
+        </g>
+      </g>
+      <g>
+        <rect x="90" y="406" width="420" height="17" fill="#526278" opacity=".45"/>
+        <path d="M90 414.5H510" stroke="#090d14" stroke-width="8"/>
+        <g stroke="#090d14" stroke-width="2.5" stroke-linecap="round">
+          <path d="M126 406V423M154 410V419M182 410V419"/>
+        </g>
+      </g>
+      <path d="M86 478H514" stroke="#64748b" stroke-width="3" opacity=".7"/>
+      <g>
+        <rect x="90" y="480" width="420" height="72" fill="#070c14"/>
+        <ellipse cx="300" cy="512" rx="188" ry="22" fill="#0ea5e9" opacity=".18"/>
+        ${range(6).map((i) => `<rect x="${108 + (i % 2) * 18}" y="${488 + i * 10}" width="${384 - (i % 2) * 36}" height="${4 - i * 0.35}" rx="2" fill="#38bdf8" opacity="${0.52 - i * 0.07}"/>`).join("")}
+        ${range(4).map((i) => `<rect x="${148 + i * 24}" y="${492 + i * 12}" width="${240 - i * 32}" height="2" rx="1" fill="#bae6fd" opacity="${0.42 - i * 0.08}"/>`).join("")}
+      </g>
+    </g>`,
+  },
+  // 서리 내린 어두운 겨울밤 마당 배경 위, 테두리 한쪽이 살짝 찌그러진 넓은 은회색 알루미늄 다라이와 그 안에 담긴 따뜻하게 빛나는 붉은 홍시 한 알(무문자)
+  brine: {
+    font: "serif", bg: ["#151924", "#07090f"], ink: "#f7efe6", accent: "#f97316",
+    back: () => `<defs>
+        <radialGradient id="brPers" cx="48%" cy="42%" r="40%"><stop offset="0%" stop-color="#f97316" stop-opacity=".3"/><stop offset="52%" stop-color="#c2410c" stop-opacity=".1"/><stop offset="100%" stop-color="#07090f" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="600" height="900" fill="url(#brPers)"/>
+      ${range(38).map((i) => `<circle cx="${(i * 187 + 31) % 600}" cy="${(i * 91 + 19) % 440}" r="${1 + (i % 3) * 0.55}" fill="#e0f2fe" opacity="${0.14 + (i % 4) * 0.06}"/>`).join("")}
+      <path d="M0 484H600V900H0Z" fill="#0b1019"/>
+      <path d="M0 484H600" stroke="#253347" stroke-width="2.5" opacity=".7"/>
+      <g fill="#cbd5e1" opacity=".12">
+        <ellipse cx="148" cy="542" rx="112" ry="18"/>
+        <ellipse cx="456" cy="554" rx="126" ry="20"/>
+        <ellipse cx="300" cy="616" rx="220" ry="24"/>
+      </g>
+      ${range(28).map((i) => `<circle cx="${(i * 211 + 43) % 600}" cy="${496 + (i * 47) % 180}" r="${1.2 + (i % 3) * 0.5}" fill="#f0f9ff" opacity="${0.22 + (i % 3) * 0.12}"/>`).join("")}`,
+    mark: () => `<g>
+      <defs>
+        <radialGradient id="brFruit" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#fdba74"/><stop offset="35%" stop-color="#ea580c"/><stop offset="78%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#7c1d12"/></radialGradient>
+        <radialGradient id="brFruitGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".42"/><stop offset="55%" stop-color="#ea580c" stop-opacity=".14"/><stop offset="100%" stop-color="#ea580c" stop-opacity="0"/></radialGradient>
+        <radialGradient id="brInnerGlow" cx="48%" cy="54%" r="52%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".42"/><stop offset="65%" stop-color="#9a3412" stop-opacity=".12"/><stop offset="100%" stop-color="#1e293b" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="300" cy="516" rx="176" ry="24" fill="#03050a" opacity=".88"/>
+      <g>
+        <path d="M114 374L154 484C166 510 226 526 300 526C374 526 434 510 446 484L478 378C466 368 456 360 456 348Z" fill="#64748b" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M126 406C166 434 426 434 468 408L456 444C420 470 178 470 140 444Z" fill="#475569" opacity=".68"/>
+        <path d="M144 456C180 482 420 482 456 456L446 484C434 510 374 526 300 526C226 526 166 510 154 484Z" fill="#334155" opacity=".78"/>
+        <path d="M168 394L194 498" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" opacity=".28"/>
+        <path d="M438 386C432 406 426 426 424 446" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round" opacity=".48"/>
+        <path d="M446 390C440 408 434 426 432 444" fill="none" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>
+        <path d="M114 374C114 334 198 308 300 308C366 308 424 320 458 340C454 354 464 366 478 378C466 412 388 438 300 438C198 438 114 410 114 374Z" fill="#8b99ab" stroke="#cbd5e1" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M128 374C128 342 204 320 300 320C360 320 412 330 444 347C440 360 448 370 462 380C450 404 382 426 300 426C204 426 128 402 128 374Z" fill="#3b4759" stroke="#64748b" stroke-width="2.5"/>
+        <ellipse cx="294" cy="378" rx="142" ry="44" fill="url(#brInnerGlow)"/>
+        <path d="M148 344C192 322 256 314 324 316" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity=".62"/>
+      </g>
+      <g>
+        <ellipse cx="294" cy="404" rx="64" ry="16" fill="#1b100b" opacity=".68"/>
+        <circle cx="294" cy="360" r="108" fill="url(#brFruitGlow)"/>
+        <path d="M238 362C238 326 262 308 294 308C326 308 350 326 350 362C350 392 326 408 294 408C262 408 238 392 238 362Z" fill="url(#brFruit)" stroke="#9a3412" stroke-width="2.5"/>
+        <ellipse cx="272" cy="342" rx="18" ry="11" transform="rotate(-24 272 342)" fill="#ffedd5" opacity=".46"/>
+        <path d="M294 318C278 308 262 310 256 320C270 322 282 324 294 322C306 324 318 322 332 320C326 310 310 308 294 318Z" fill="#3f2718" stroke="#24150c" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M294 318C284 324 278 332 280 338C288 332 292 326 294 322C296 326 300 332 308 338C310 332 304 324 294 318Z" fill="#523320" stroke="#24150c" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M294 318V304" stroke="#452817" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </g>`,
+  },
 };
 
 const nm = (p) => pathToFileURL(join(ROOT, "node_modules", p)).href;
