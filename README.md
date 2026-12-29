@@ -119,10 +119,10 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 특정 작�
 - [`src/lib/agent.js`](src/lib/agent.js): 기획→집필→퇴고→맞춤법→요약 AI 집필 에이전트와 웹툰 콘티 작성
 - [`src/lib/imagestore.js`](src/lib/imagestore.js): 작가가 올린 웹툰 컷의 IndexedDB 저장소
 - [`src/lib/account.js`](src/lib/account.js): 소금값(salt) 기반 PBKDF2 로컬 계정 인증·관리
-- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): 콘티 → 컷 그림 → 말풍선 → 회차 폴더 제작 도구와 웹툰 3편 30화 콘티
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): 콘티 → 컷 그림 → 말풍선 → 회차 폴더 제작 도구와 웹툰 4편 콘티·명세(공개 1편 50화 + 준비 중 3편 30화)
 - [`src/lib/spell.js`](src/lib/spell.js): 한국어 표기·띄어쓰기 규칙 교정 엔진
 - [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): 브라우저 `localStorage` 저장소·동의 상태 관리 및 공식 연재작 카탈로그([`catalog.json`](src/lib/catalog.json))
-- [`docs/bibles/`](docs/bibles/): 공식 연재작 47편의 설정집(인물 말투·호칭, 세계관, 회차별 플롯)
+- [`docs/bibles/`](docs/bibles/): 공식 웹소설 48편의 설정집(인물 말투·호칭, 세계관, 회차별 플롯) — 웹툰 콘티·명세 4편과 함께 전체 52편 구성
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/): 내장 웹 집필실, 작품 표지, 웹툰 컷 에셋
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs): 정적 호스팅 호환용 RSC 산출물 경로 보정 스크립트
 
@@ -133,16 +133,21 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 특정 작�
 - 작가 계정과 연재 작품은 **현재 브라우저에만** 저장됩니다. 동일 브라우저에서 여러 계정을 사용하더라도 연재 작품·AI 집필 설정(API 키)·AI 초안은 계정별로 격리되며, 다른 기기나 브라우저로 옮길 때는 집필실 서재·즐겨찾기·이어 읽기까지 담는 v2 **백업 파일 만들기 / 되살리기**를 사용하세요.
 - JSON 백업 파일에는 브라우저(`IndexedDB`)에 저장된 웹툰 컷 이미지도 Base64 형식으로 함께 백업·복원됩니다. 다만 웹툰 컷은 브라우저 저장용으로 폭 720px 리사이즈 및 JPEG 압축이 적용되므로, 고해상도 원본 이미지는 별도로 보관하는 것을 권장합니다.
 - AI 집필 에이전트는 사용자가 직접 API 키 또는 서버 주소를 입력해 실행할 때만 입력한 줄거리·회차 문맥을 사용자가 선택한 외부 LLM API로 직접 전송합니다.
-- 첫 화면에는 이 사이트가 직접 기획한 오리지널 공식 연재작(웹소설 44편 450화)이 함께 실립니다. 웹툰 3편은 그림을 준비하는 중이라 아직 공개하지 않습니다. 조회수는 이 브라우저에서 읽은 횟수만 세고 0일 때는 표시하지 않습니다. 홈의 추천 작품은 `src/lib/catalog.json`에 적힌 순서이며 순위가 아닙니다. 스튜디오 설정의 **공식 연재작 함께 표시**를 끄면 내 스튜디오 작품만 볼 수 있습니다.
+- 첫 화면에는 이 사이트가 직접 기획한 오리지널 공식 연재작(공개 49편: 웹소설 48편 490화 + 웹툰 1편 《유리탑의 마지막 시계공》 50화 = 총 540화)이 함께 실립니다. 전체 52편(설정집 48편 + 웹툰 콘티·명세 4편) 중 준비 중인 웹툰 3편은 비공개 상태입니다. 조회수는 이 브라우저에서 읽은 횟수만 세고 0일 때는 표시하지 않습니다. 홈의 추천 작품은 `src/lib/catalog.json`에 적힌 순서이며 순위가 아닙니다. 스튜디오 설정의 **공식 연재작 함께 표시**를 끄면 내 스튜디오 작품만 볼 수 있습니다.
 
 <details>
-<summary>공개 공식 웹소설 44편 목록 (총 450화)</summary>
+<summary>공개 공식 연재작 49편 목록 (웹소설 48편 490화 + 웹툰 1편 50화 = 총 540화)</summary>
 
 | 작품명 | 작가 | 장르 | 회차 |
 | --- | --- | --- | --- |
+| 열 시 전에 초록불 | 편서윤 | 웹소설 · 미스터리 | 10화 완결 |
+| 책등 | 서지담 | 미스터리 | 10화 완결 |
+| 유리탑의 마지막 시계공 (웹툰) | 윤시월 | 판타지 · 미스터리 · 로맨스 | 50화 완결 |
+| 마지막 클릭 | 문가온 | 웹소설 | 10화 완결 |
+| 물꼬 | 탁지유 | 미스터리 · SF | 10화 완결 |
+| 잿빛 왕관의 기록관 | 서윤하 | 판타지 · 미스터리 | 12화 연재 중 |
 | 뒷모습 | 조서완 | 웹소설 | 10화 완결 |
 | 원본 없음 | 하승연 | 미스터리 · SF | 10화 완결 |
-| 잿빛 왕관의 기록관 | 서윤하 | 판타지 · 미스터리 | 12화 연재 중 |
 | 숨소리 | 한유담 | 웹소설 · 미스터리 | 10화 완결 |
 | 밖으로 나간 문장 | 최승아 | 미스터리 | 10화 완결 |
 | 옷깃 | 권유하 | 웹소설 | 10화 완결 |

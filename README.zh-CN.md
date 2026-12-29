@@ -119,10 +119,10 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 仅重新�
 - [`src/lib/agent.js`](src/lib/agent.js)：策划→撰写→润色→拼写校对→摘要 5 阶段 AI 写作代理与网漫分镜生成器
 - [`src/lib/imagestore.js`](src/lib/imagestore.js)：作者上传网漫分镜图的浏览器 `IndexedDB` 存储模块
 - [`src/lib/account.js`](src/lib/account.js)：基于加盐 PBKDF2 的本地账号认证与管理
-- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/)：分镜 → 出图 → 气泡合成 → 章节文件夹生成工具与三部网漫共 30 话的分镜
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/)：分镜 → 出图 → 气泡合成 → 章节文件夹生成工具与 4 部网漫分镜及规格（已公开 1 部 50 话 + 筹备中 3 部 30 话）
 - [`src/lib/spell.js`](src/lib/spell.js)：基于规则的韩语拼写与分词校对引擎
 - [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js)：浏览器 `localStorage` 存储、同意状态管理及官方连载作品目录（[`catalog.json`](src/lib/catalog.json)）
-- [`docs/bibles/`](docs/bibles/)：47 部官方连载作品的设定集（人物口吻与称呼、世界观、逐话剧情）
+- [`docs/bibles/`](docs/bibles/)：48 部官方网络小说的设定集（人物口吻与称呼、世界观、逐话剧情），与 4 部网漫分镜及规格共同构成全部 52 部作品
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/)：内置网页写作室、作品封面与网漫分镜资源
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs)：用于静态托管兼容的 RSC 产物路径扁平化脚本
 
@@ -133,16 +133,21 @@ python scripts/gen_covers.py --only archive-of-ash-crown --force   # 仅重新�
 - 作者账号与连载作品仅保存在**当前浏览器**中。即使在同一浏览器切换多个账号，连载作品、AI 写作设置（含 API 密钥）与 AI 草稿也会按账号严格隔离；迁移设备时请使用包含写作室书库、收藏与阅读记录的 v2 **创建/恢复备份文件**功能。
 - JSON 备份文件也会将 `IndexedDB` 中保存的网漫分镜图以 Base64 数据格式一并备份和恢复。由于上传时会按 720px 宽度缩放并进行 JPEG 压缩以适配浏览器存储，建议另外妥善保留高分辨率原始图稿。
 - AI 写作代理仅在用户主动填写 API 密钥或服务地址并触发执行时，才会将输入的简介与章节上下文直接发送至用户选择的外部 LLM API。
-- 首页展示本站策划的原创官方连载作品（44 部网络小说，共 450 话）。另有 3 部网漫正在准备画稿，暂未公开。阅读量只统计本浏览器中的阅读次数，为 0 时不显示。推荐作品按 `src/lib/catalog.json` 中的顺序排列，并非排名。在工作室设置中关闭 **공식 연재작 함께 표시**（同时显示官方连载作品）后，仅显示自己的作品。
+- 首页展示本站策划的原创官方连载作品（已公开 49 部：网络小说 48 部 490 话 + 网漫 1 部《玻璃塔最后的钟表匠》50 话 = 共 540 话）。全部 52 部作品（小说设定集 48 部 + 网漫分镜及规格 4 部）中，另有 3 部筹备中的网漫暂未公开。阅读量只统计本浏览器中的阅读次数，为 0 时不显示。推荐作品按 `src/lib/catalog.json` 中的顺序排列，并非排名。在工作室设置中关闭 **공식 연재작 함께 표시**（同时显示官方连载作品）后，仅显示自己的作品。
 
 <details>
-<summary>已公开官方网络小说 44 部一览（共 450 话）</summary>
+<summary>已公开官方连载作品 49 部一览（网络小说 48 部 490 话 + 网漫 1 部 50 话 = 共 540 话）</summary>
 
 | 作品名 | 作者 | 题材 | 话数 |
 | --- | --- | --- | --- |
+| 十点前的绿灯（열 시 전에 초록불） | 片书允 | 网络小说 · 悬疑 | 10 话 完结 |
+| 书脊（책등） | 徐智谈 | 悬疑 | 10 话 完结 |
+| 玻璃塔最后的钟表匠（유리탑의 마지막 시계공，网漫） | 尹时月 | 奇幻 · 悬疑 · 言情 | 50 话 完结 |
+| 最后一次点击（마지막 클릭） | 文嘉温 | 网络小说 | 10 话 完结 |
+| 水口（물꼬） | 卓智宥 | 悬疑 · 科幻 | 10 话 完结 |
+| 灰冠记录官（잿빛 왕관의 기록관） | 徐允河 | 奇幻 · 悬疑 | 12 话 连载中 |
 | 背影（뒷모습） | 赵书莞 | 网络小说 | 10 话 完结 |
 | 无原件（원본 없음） | 河承妍 | 悬疑 · 科幻 | 10 话 完结 |
-| 灰冠记录官（잿빛 왕관의 기록관） | 徐允河 | 奇幻 · 悬疑 | 12 话 连载中 |
 | 呼吸声（숨소리） | 韩宥潭 | 网络小说 · 悬疑 | 10 话 完结 |
 | 传到外面的句子（밖으로 나간 문장） | 崔承雅 | 悬疑 | 10 话 完结 |
 | 衣领（옷깃） | 权宥夏 | 网络小说 | 10 话 完结 |

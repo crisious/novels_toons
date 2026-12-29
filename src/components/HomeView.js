@@ -329,7 +329,7 @@ export default function HomeView() {
       .filter(Boolean)
       .slice(0, 4);
   }, [lastRead, visibleAll]);
-  const recommended = ordered.slice(0, 48);
+  const recommended = ordered.slice(0, 49);
   // 분류별 줄은 추천 작품 줄에 없는 작품이 하나라도 있을 때만 싣는다 (같은 작품이 줄마다 반복되지 않게)
   const inRecommended = new Set(recommended.map((n) => n.id));
   const pick = (f) => {
@@ -428,7 +428,7 @@ export default function HomeView() {
             <Hero items={ordered.slice(0, 4)} />
 
             <SectionHead title="추천 작품" onMore={() => setTab("웹소설")} />
-            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-6 md:gap-x-3 md:gap-y-5 md:overflow-visible md:px-0 lg:grid-cols-8 lg:gap-x-2.5 lg:gap-y-5" data-testid="home-recommended">
+            <ul className="-mx-4 flex snap-x scroll-px-4 gap-1 overflow-x-auto no-scrollbar px-4 md:mx-0 md:grid md:grid-cols-6 md:gap-x-3 md:gap-y-5 md:overflow-visible md:px-0 lg:grid-cols-7 lg:gap-x-3 lg:gap-y-5" data-testid="home-recommended">
               {recommended.map((n) => (
                 <li key={n.id} className="shrink-0 snap-start md:shrink">
                   <SmallCard novel={n} />
