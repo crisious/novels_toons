@@ -119,10 +119,10 @@ The novel covers currently online are temporary symbol covers rendered with head
 - [`src/lib/agent.js`](src/lib/agent.js): 5-stage AI Writing Agent (Plan → Draft → Revise → Spellcheck → Summarize) and webtoon storyboard generator
 - [`src/lib/imagestore.js`](src/lib/imagestore.js): Browser `IndexedDB` image store for author-uploaded webtoon panels
 - [`src/lib/account.js`](src/lib/account.js): Salted PBKDF2 local account authentication and management
-- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): Storyboard → panel art → lettering → episode folder pipeline and storyboards for three webtoons (30 episodes)
+- [`scripts/gen_webtoon.py`](scripts/gen_webtoon.py) · [`scripts/webtoons/`](scripts/webtoons/): Storyboard → panel art → lettering → episode folder pipeline and storyboards/specs for 4 webtoons (1 published 50-ep series + 3 upcoming 30-ep series)
 - [`src/lib/spell.js`](src/lib/spell.js): Rule-based Korean spelling and spacing correction engine
 - [`src/lib/store.js`](src/lib/store.js) · [`src/lib/novels.js`](src/lib/novels.js): Browser `localStorage` persistence, consent state helpers, and the official series catalog ([`catalog.json`](src/lib/catalog.json))
-- [`docs/bibles/`](docs/bibles/): Story bibles for the 47 official series (voices, forms of address, world rules, per-episode plots)
+- [`docs/bibles/`](docs/bibles/): Story bibles for the 48 official web novels (voices, forms of address, world rules, per-episode plots), totaling 52 works alongside the 4 webtoon storyboards/specs
 - [`public/writer/`](public/writer/) · [`public/covers/`](public/covers/) · [`public/toons/`](public/toons/): Embedded web Writing Room, series covers, and webtoon panel assets
 - [`scripts/flatten-rsc.mjs`](scripts/flatten-rsc.mjs): Path-flattening script for static hosting RSC compatibility
 
@@ -133,16 +133,21 @@ The novel covers currently online are temporary symbol covers rendered with head
 - Author accounts and serialized works are stored **only in your current browser**. Works, AI settings (including API keys), and AI drafts are isolated per account even when sharing a browser. Use the v2 **Export / Restore Backup** (which also includes Writing Room drafts/wiki, favorites, and reading history) when moving devices.
 - JSON backup files also back up and restore author-uploaded webtoon panel images from `IndexedDB` as Base64 data URLs. Because panels are resized to 720px width and JPEG-compressed for browser storage, keep your high-resolution original artwork separately.
 - The AI Writing Agent sends entered synopsis and episode context directly to your chosen external LLM API only when you explicitly configure an API key or server URL and run it.
-- The home screen features original official series planned for this site (44 web novels, 450 episodes). Three webtoons are held back until their artwork is ready. View counts only cover reads in this browser and stay hidden at zero. Recommended works follow the order in `src/lib/catalog.json`, not a ranking. You can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.
+- The home screen features original official series planned for this site (49 published works: 48 web novels with 490 episodes + 1 webtoon *The Last Clockmaker of the Glass Tower* with 50 episodes = 540 total episodes). Out of 52 total works (48 novel story bibles + 4 webtoon storyboards/specs), 3 upcoming webtoons remain unpublished until their artwork is ready. View counts only cover reads in this browser and stay hidden at zero. Recommended works follow the order in `src/lib/catalog.json`, not a ranking. You can turn off **공식 연재작 함께 표시** (Show official series) in Studio settings to see only your own works.
 
 <details>
-<summary>Published Official Web Novels (44 series, 450 episodes)</summary>
+<summary>Published Official Works (49 series: 48 web novels / 490 ep + 1 webtoon / 50 ep = 540 total episodes)</summary>
 
 | Title | Author | Genres | Episodes |
 | --- | --- | --- | --- |
+| Green Before Ten (열 시 전에 초록불) | Pyeon Seoyoon | Web Novel · Mystery | 10 ep (Completed) |
+| The Spine (책등) | Seo Jidam | Mystery | 10 ep (Completed) |
+| The Last Clockmaker of the Glass Tower (유리탑의 마지막 시계공, Webtoon) | Yoon Siwol | Fantasy · Mystery · Romance | 50 ep (Completed) |
+| The Last Confirmation (마지막 클릭) | Moon Gaon | Web Novel | 10 ep (Completed) |
+| The Headgate (물꼬) | Tak Jiyoo | Mystery · Sci-Fi | 10 ep (Completed) |
+| Archive of the Ash Crown (잿빛 왕관의 기록관) | Seo Yunha | Fantasy · Mystery | 12 ep (Ongoing) |
 | Background (뒷모습) | Jo Seowan | Web Novel | 10 ep (Completed) |
 | No Master (원본 없음) | Ha Seungyeon | Mystery · Sci-Fi | 10 ep (Completed) |
-| Archive of the Ash Crown (잿빛 왕관의 기록관) | Seo Yunha | Fantasy · Mystery | 12 ep (Ongoing) |
 | Breath (숨소리) | Han Yudam | Web Novel · Mystery | 10 ep (Completed) |
 | The Sentence Outside (밖으로 나간 문장) | Choi Seunga | Mystery | 10 ep (Completed) |
 | The Collar (옷깃) | Kwon Yuha | Web Novel | 10 ep (Completed) |
