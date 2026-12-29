@@ -326,7 +326,7 @@ def main():
     specs = sorted(glob.glob(os.path.join(HERE, "webtoons", "*.json")))
     current = {w["id"]: w for w in (json.load(open(MANIFEST, encoding="utf-8")) if os.path.exists(MANIFEST) else [])}
     for sp in specs:
-        if only and only not in sp:
+        if only and only not in os.path.basename(sp):
             continue
         work = build(sp, force, letter_only)
         current[work["id"]] = work

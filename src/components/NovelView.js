@@ -130,7 +130,7 @@ export default function NovelView({ novel }) {
           </div>
           {ranges.length > 0 && (
             <div
-              className="mb-4 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+              className="mb-4 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar md:flex-wrap md:overflow-visible"
               role="tablist"
               aria-label="회차 구간 선택"
               data-testid="episode-range-tabs"

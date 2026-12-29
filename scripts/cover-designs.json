@@ -369,5 +369,15 @@
       { "text": "유리탑의", "scale": 0.78 },
       { "text": "마지막 시계공", "scale": 1.16, "accent": true }
     ]
+  },
+  "toon-not-leaving": {
+    "style": "fantasy",
+    "font": "notoserif",
+    "palette": "silver-amber",
+    "ornament": "diamond",
+    "kicker": "GAME FANTASY WEBTOON · 100화 완결",
+    "lines": [
+      { "text": "가지 않는다", "highlight": "않는다" }
+    ]
   }
 }

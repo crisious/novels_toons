@@ -682,7 +682,7 @@ export default function ReadPage() {
               </button>
             </div>
             {episodes.length > 20 && (
-              <div className="flex gap-1.5 overflow-x-auto border-b border-border px-4 py-2.5 no-scrollbar" data-testid="toc-range-jump">
+              <div className="flex flex-wrap gap-1.5 border-b border-border px-4 py-2.5" data-testid="toc-range-jump">
                 {Array.from({ length: Math.ceil(episodes.length / 10) }, (_, gi) => {
                   const startNo = gi * 10 + 1;
                   const endNo = Math.min(episodes.length, startNo + 9);
